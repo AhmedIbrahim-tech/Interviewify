@@ -1,6 +1,6 @@
 # Interviewify — Engineering Rules
 
-Arabic-only (RTL) interview preparation app: ASP.NET Core 10 API (`API`, `Application`, `Domain`, `Infrastructure`), Next.js 16 client (`Client`), tests in `Tests`.
+Arabic-only (RTL) interview preparation app: ASP.NET Core 10 API (`Backend/API`, `Backend/Application`, `Backend/Domain`, `Backend/Infrastructure`), Next.js 16 client (`Frontend`), tests in `Backend/Tests` and `Frontend`.
 
 The architecture follows `D:\Projects\MasterTemplate` where it fits this product. MasterTemplate is a read-only reference.
 
@@ -43,21 +43,28 @@ The architecture follows `D:\Projects\MasterTemplate` where it fits this product
 
 ## Verification
 
-- `dotnet build API` with 0 warnings; `dotnet test Tests/API.Tests -c Release` (throwaway LocalDB database).
-- In `Client`: `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm audit`.
-- End to end: `dotnet build API -c Release`, `pnpm build`, `pnpm start -p 3100`, then `pnpm test:e2e` (headless Chrome over a throwaway database; needs LocalDB and `sqlcmd`).
+- `dotnet build Backend/API` with 0 warnings; `dotnet test Backend/Tests/API.Tests -c Release` (throwaway LocalDB database).
+- In `Frontend`: `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm audit`.
+- End to end: `dotnet build Backend/API -c Release`, `pnpm --dir Frontend build`, `pnpm --dir Frontend start -p 3100`, then `pnpm --dir Frontend test:e2e` (headless Chrome over a throwaway database; needs LocalDB and `sqlcmd`).
 - Never weaken a test or suppress a diagnostic to make a check pass.
 - No push or deployment without the owner's explicit approval.
 
-## MasterTemplate rules not adopted
+## MasterTemplate rules adopted vs. preserved Interviewify choices
 
-| MasterTemplate | Interviewify | Reason |
+The owner approved full architectural alignment with `D:\Projects\MasterTemplate` (strictly read-only reference), preserving Interviewify's .NET 10, React 19.3.1, Next.js 16.5.3, pnpm, Arabic-only RTL, Ink & Cream UI/UX, and JWT + BCrypt auth stack:
+
+| Area | Adopted from MasterTemplate | Notes |
 |---|---|---|
-| MediatR, CQRS folders, validation behaviors | Services + `ValidationFilter` | Owner decision: no MediatR until licensing is evaluated |
-| `GenericBaseResponse<T>`, RFC 7807 | `ApiResult<T>` | Replacing the response contract is not approved |
-| ASP.NET Core Identity, lockout, permissions | Existing JWT + BCrypt, login rate limit | Replacing authentication is not approved |
-| MUI, Modernize, dark theme (MT-002, 011, 014, 032) | Tailwind and Ink & Cream | Approved Interviewify identity |
-| Arabic/English and translation parity (MT-003, 008, 009) | Arabic only | Owner decision |
-| Unit of Work post-commit actions, `StoredFiles`, SignalR | Not used | No feature needs them |
-| `GlobalUsings.cs` | File-level `using` directives | Optional style change, not yet approved |
-| `api/v1/` route prefix | `api/` | Would break the client contract |
+| CQRS & MediatR | `MediatR` 12.4.1 (Apache-2.0) + `ValidationBehavior` + `Features/<F>/{Commands,Queries}` | Free open-source version; no paid MediatR 14 license |
+| API response contract | `GenericBaseResponse<T>` + `ValidationError` + `ResponseHandler` | Client `lib/api/errors.ts` and tests updated in lockstep |
+| Controllers | `ApiControllerBase` delegating via `_mediator.Send(...)` | Route prefix remains `api/` |
+| Data access & UoW | `IGenericRepository<T>`, `IUnitOfWork` (transactions + post-commit), EF `IEntityTypeConfiguration<T>` | Existing schema and database data preserved |
+| Style | `GlobalUsings.cs` per project, `sealed` handlers, primary constructors | Consistent with MasterTemplate `.agents/rules/backend-dotnet.md` |
+| Preserved UI / Auth | Tailwind + Ink & Cream (`DESIGN.md`), Arabic-only RTL, existing JWT + BCrypt | No MUI, Modernize, ASP.NET Core Identity, or English UI |
+
+## Cross-tool continuity and documentation
+
+- Both Claude Code and Antigravity must keep repository documentation as the shared source of truth for implementation progress, approved requirements, verification evidence, and remaining tasks. Conversation history is never the sole record.
+- Continuously maintain `docs/handover/RESUME-INSTRUCTIONS.md`, `docs/handover/HANDOVER.md`, `docs/handover/TASK-TRACKER.md`, `docs/handover/OWNER-DECISIONS.md`, `docs/handover/VERIFICATION-REPORT.md`, `docs/handover/ANTIGRAVITY-INSTRUCTIONS.md`, and `docs/redesign/TRACKER.md`.
+- Update documentation before starting a new task, after completing each task or milestone, after integrating subagent work, after running verification, and after discovering a blocker or receiving a new owner decision.
+- Only `VERIFIED` tasks with recorded verification evidence (executed against the current source) count as completed. Mark historical verification results as outdated if source files change afterward.

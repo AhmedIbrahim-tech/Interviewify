@@ -1,7 +1,7 @@
 # Interviewify
 
 <p align="center">
-  <img src="Client/public/images/interviewify-banner.png" alt="Interviewify - .NET Core Interview Prep" width="720" />
+  <img src="Frontend/public/images/interviewify-banner.png" alt="Interviewify - .NET Core Interview Prep" width="720" />
 </p>
 
 **Interviewify** is a full-stack interview preparation platform for .NET Core developers. It helps candidates master technical interviews and gives companies a structured way to browse categories, subcategories, and curated Q&A.
@@ -47,11 +47,15 @@ Interviewify combines a **.NET Core Web API** backend with a **Next.js** fronten
 
 ```
 Interviewify/
-├── API/                 # ASP.NET Core Web API (controllers, Program.cs)
-├── Application/         # CQRS-style services, DTOs, validators, interfaces
-├── Domain/               # Domain entities (User, Category, SubCategory, Question, etc.)
-├── Infrastructure/      # EF Core DbContext, repositories, JWT service, file uploads
-└── Client/              # Next.js app (pages, components, store, services)
+├── Backend/
+│   ├── API/                 # ASP.NET Core Web API (controllers, Program.cs)
+│   ├── Application/         # CQRS handlers, DTOs, validators, interfaces
+│   ├── Domain/              # Domain entities (User, Category, SubCategory, Question, etc.)
+│   ├── Infrastructure/      # EF Core DbContext, repositories, JWT service, file uploads
+│   ├── Tests/               # Backend integration & unit tests
+│   ├── Interviewify.slnx    # .NET solution file
+│   └── Dockerfile           # Backend container definition
+└── Frontend/                # Next.js app (app, modules, shared, store, lib)
 ```
 
 ---
@@ -62,9 +66,9 @@ Interviewify/
 
 The landing page lists categories and subcategories so users can start their .NET Core interview prep.
 
-![Home / categories](Client/public/images/home-categories.png)
+![Home / categories](Frontend/public/images/home-categories.png)
 
-*Add a screenshot of the home page and save it as `Client/public/images/home-categories.png`.*
+*Add a screenshot of the home page and save it as `Frontend/public/images/home-categories.png`.*
 
 ---
 
@@ -72,9 +76,9 @@ The landing page lists categories and subcategories so users can start their .NE
 
 Admins can manage categories, subcategories, questions, and users from the dashboard.
 
-![Dashboard](Client/public/images/dashboard.png)
+![Dashboard](Frontend/public/images/dashboard.png)
 
-*Add a screenshot of the dashboard and save it as `Client/public/images/dashboard.png`.*
+*Add a screenshot of the dashboard and save it as `Frontend/public/images/dashboard.png`.*
 
 ---
 
@@ -82,9 +86,9 @@ Admins can manage categories, subcategories, questions, and users from the dashb
 
 Drill down from a category to subcategories, then view and practice questions with answers.
 
-![Categories and questions](Client/public/images/categories-questions.png)
+![Categories and questions](Frontend/public/images/categories-questions.png)
 
-*Add a screenshot of category/subcategory/questions flow and save it as `Client/public/images/categories-questions.png`.*
+*Add a screenshot of category/subcategory/questions flow and save it as `Frontend/public/images/categories-questions.png`.*
 
 ---
 
@@ -92,23 +96,23 @@ Drill down from a category to subcategories, then view and practice questions wi
 
 ### Prerequisites
 
-- .NET 8 SDK  
-- Node.js 18+  
-- SQL Server (or use existing connection string)
+- .NET 10 SDK  
+- Node.js 20+ and pnpm  
+- SQL Server / LocalDB (or use existing connection string)
 
 ### Backend (API)
 
-1. Open the solution and set **API** as the startup project.
-2. Update `API/appsettings.json` (or `appsettings.Development.json`):
+1. Open `Backend/Interviewify.slnx` and set **API** as the startup project.
+2. Update `Backend/API/appsettings.json` (or `appsettings.Development.json`):
    - `ConnectionStrings:DefaultConnection` — your SQL Server connection.
    - `Jwt:Key` — a secure key (min 32 characters) for production.
-3. Run migrations from the **Infrastructure** project (or API if it references it).
-4. Run the API (e.g. F5 or `dotnet run` from the API folder).
+3. Migrations live in `Backend/Infrastructure` and run automatically at startup (`MigrateAsync`).
+4. Run the API (`dotnet run --project Backend/API`).
 
-### Frontend (Client)
+### Frontend
 
 ```bash
-cd Client
+cd Frontend
 pnpm install
 pnpm dev
 ```
@@ -117,11 +121,11 @@ Open the URL shown (e.g. `http://localhost:3000`).
 
 ### Optional: Add your own screenshots
 
-Place images in `Client/public/images/` and reference them in this README, for example:
+Place images in `Frontend/public/images/` and reference them in this README, for example:
 
-- `Client/public/images/home-categories.png` — home page
-- `Client/public/images/dashboard.png` — dashboard
-- `Client/public/images/categories-questions.png` — categories/questions flow
+- `Frontend/public/images/home-categories.png` — home page
+- `Frontend/public/images/dashboard.png` — dashboard
+- `Frontend/public/images/categories-questions.png` — categories/questions flow
 
 ---
 

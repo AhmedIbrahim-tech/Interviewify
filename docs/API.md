@@ -1,6 +1,6 @@
 # API conventions
 
-Base path `api/`. Routes are declared in `API/Routing/Router.cs`.
+Base path `api/`. Routes are declared in `Backend/API/Routing/Router.cs`.
 
 ## Envelope
 
@@ -44,4 +44,4 @@ Login is limited per client address (`RateLimiting:LoginPerMinute`, default 10).
 
 ## Development data
 
-`dotnet run --project API -- --seed-drafts` (Development only) adds sample draft questions once and exits. Drafts are invisible to visitors until an administrator publishes them.
+`dotnet run --project Backend/API -- --seed-drafts` (Development only) adds sample draft questions once and exits. Drafts are invisible to visitors until an administrator publishes them.

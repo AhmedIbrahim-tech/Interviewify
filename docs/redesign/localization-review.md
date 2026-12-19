@@ -1,6 +1,6 @@
-# Context-aware technical localization: proposed corrections
+# Context-aware technical localization: approved rules
 
-**Status: waiting for approval. Nothing here has been applied to the database, the seeder or `content-ar.txt`.**
+**Status: approved by the owner (`OWNER-DECISIONS.md`).** Database content migration (`db/migrate-content-ar.ps1`) was rehearsed on a backup; existing 73 + 20 draft rows are preserved unless explicitly scheduled for a content update.
 
 ## Findings
 
@@ -21,10 +21,10 @@ C#, .NET, ASP.NET Core, EF Core, React, TypeScript, JavaScript, SQL, System Desi
 
 Arabic (general words): السؤال، الإجابة، الفرق، البيانات، الأداء، قاعدة البيانات، المستوى، الوحدة، التصنيف.
 
-## Open decisions
+## Resolved decisions (Owner approved)
 
-- **Descriptive module names** (Language Basics, Query Performance, JavaScript Fundamentals, SQL & Database…): proposed to stay English, following the "category names in English" rule. The alternative is «أساسيات اللغة» style for the purely descriptive ones.
-- **Level names**: currently «حديث التخرج / مبتدئ / متوسط / خبير» in the UI. Proposed to keep Arabic; the alternative is Fresh / Junior / Mid-Level / Senior.
+- **Descriptive module names** (Language Basics, Query Performance, JavaScript Fundamentals, SQL & Database…): **Approved: stay English**, following the "category and module names in English" rule.
+- **Level names**: **Approved: Arabic** («حديث التخرج / مبتدئ / متوسط / خبير»).
 
 ## Source statements to review (translated faithfully, not changed)
 

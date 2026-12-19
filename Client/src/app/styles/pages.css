@@ -2259,7 +2259,6 @@
 }
 .page-question__badge--accent svg {
   color: var(--primary);
-}er-color: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 .page-question__answer-card {
   padding: 2rem;

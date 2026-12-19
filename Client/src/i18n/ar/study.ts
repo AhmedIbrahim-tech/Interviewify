@@ -1,5 +1,5 @@
 /** Arabic copy for study, practice and review. */
-import type { Rating } from "@/lib/progress";
+import type { Rating } from "@/shared/utils/progress";
 
 export const ratingLabels: Record<Rating, string> = { known: "عرفتها", unsure: "متردد", missed: "لم أعرفها" };
 

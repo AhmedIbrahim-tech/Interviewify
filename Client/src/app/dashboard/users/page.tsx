@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/i18n/ar/dashboard";
-import UserManagementPage from "@/features/dashboard/pages/UserManagementPage";
+import UserManagementView from "@/modules/dashboard/users/views/UserManagementView";
 
 export const metadata: Metadata = {
     title: { absolute: `${t.nav.users} | ${t.brand}` },
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-    return <UserManagementPage />;
+    return <UserManagementView />;
 }

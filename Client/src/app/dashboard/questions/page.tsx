@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/i18n/ar/dashboard";
-import QuestionManagementPage from "@/features/dashboard/pages/QuestionManagementPage";
+import QuestionManagementView from "@/modules/dashboard/questions/views/QuestionManagementView";
 
 export const metadata: Metadata = {
     title: { absolute: `${t.nav.questions} | ${t.brand}` },
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-    return <QuestionManagementPage />;
+    return <QuestionManagementView />;
 }

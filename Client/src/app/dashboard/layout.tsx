@@ -1,6 +1,6 @@
 'use client';
 
-import { DashboardAuthGuard } from '@/components/layout/DashboardAuthGuard';
+import { DashboardAuthGuard } from '@/shared/layouts/DashboardAuthGuard';
 
 export default function DashboardLayout({
     children,

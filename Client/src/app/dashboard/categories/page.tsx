@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/i18n/ar/dashboard";
-import CategoryManagementPage from "@/features/dashboard/pages/CategoryManagementPage";
+import CategoryManagementView from "@/modules/dashboard/categories/views/CategoryManagementView";
 
 export const metadata: Metadata = {
     title: { absolute: `${t.nav.categories} | ${t.brand}` },
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-    return <CategoryManagementPage />;
+    return <CategoryManagementView />;
 }

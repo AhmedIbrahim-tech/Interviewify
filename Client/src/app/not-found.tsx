@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { Brand } from "@/components/layout/Brand";
+import { Brand } from "@/shared/components/Brand";
 import { common } from "@/i18n/ar/common";
 import { notFound } from "@/i18n/ar/public";
 

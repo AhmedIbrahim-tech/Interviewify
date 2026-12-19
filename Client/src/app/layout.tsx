@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Providers } from "@/components/layout/Providers";
-import { siteConfig } from "@/config/site";
+import { Providers } from "@/shared/components/Providers";
+import { siteConfig } from "@/shared/config/site";
 import { arabic, body, display } from "./fonts";
 
 export const metadata: Metadata = {

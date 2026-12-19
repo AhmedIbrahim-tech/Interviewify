@@ -1,5 +1,5 @@
-import SubCategoryQuestionsPage from "@/features/questions/pages/SubCategoryQuestionsPage";
+import SubCategoryQuestionsView from "@/modules/catalog/views/SubCategoryQuestionsView";
 
 export default function Page() {
-    return <SubCategoryQuestionsPage />;
+    return <SubCategoryQuestionsView />;
 }

@@ -10,8 +10,8 @@ import {
     REGISTER,
 } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
-import authReducer from '@/store/slices/authSlice';
-import lookupReducer from '@/store/slices/lookupSlice';
+import authReducer from '@/store/slices/auth.slice';
+import lookupReducer from '@/store/slices/lookup.slice';
 
 const persistConfig = {
     key: 'root',

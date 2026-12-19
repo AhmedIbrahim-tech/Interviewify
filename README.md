@@ -15,7 +15,7 @@ Interviewify combines a **.NET Core Web API** backend with a **Next.js** fronten
 - **Categories & subcategories** — Organize topics (e.g. C# Mastery, ASP.NET Core, Entity Framework Core).
 - **Curated questions & answers** — Technical interview Q&A with model answers.
 - **User accounts & dashboard** — JWT-based auth, profile, and admin-style management.
-- **Responsive UI** — Modern dark theme with Tailwind CSS.
+- **Responsive UI** — Modern light and dark themes with Tailwind CSS.
 
 ---
 
@@ -109,8 +109,8 @@ Drill down from a category to subcategories, then view and practice questions wi
 
 ```bash
 cd Client
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open the URL shown (e.g. `http://localhost:3000`).

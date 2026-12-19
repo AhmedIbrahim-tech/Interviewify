@@ -1,5 +1,5 @@
-import CategoryDetailsPage from "@/features/categories/pages/CategoryDetailsPage";
+import CategoryDetailsView from "@/modules/catalog/views/CategoryDetailsView";
 
 export default function Page() {
-    return <CategoryDetailsPage />;
+    return <CategoryDetailsView />;
 }

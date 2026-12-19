@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/i18n/ar/dashboard";
-import SettingsPage from "@/features/dashboard/pages/SettingsPage";
+import SettingsView from "@/modules/account/views/SettingsView";
 
 export const metadata: Metadata = {
     title: { absolute: `${t.nav.settings} | ${t.brand}` },
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-    return <SettingsPage />;
+    return <SettingsView />;
 }

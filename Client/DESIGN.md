@@ -55,12 +55,12 @@ Two modes of surface:
 
 ## Brand icon
 
-Lowercase "ify", bold and slightly slanted, dark ink `#1A1523` on mint `#2EE6A6`, inside a rounded square with an ink outline and a hard offset shadow. The letters are paths, not a font. Sources: `components/layout/Brand.tsx` (inline; the shadow follows `--shadow`) and `app/icon.svg` (same drawing; also rendered to `icon.png` and `favicon.ico`). Minimum size 16px. The wordmark is unchanged and always laid out left-to-right.
+Lowercase "ify", bold and slightly slanted, dark ink `#1A1523` on mint `#2EE6A6`, inside a rounded square with an ink outline and a hard offset shadow. The letters are paths, not a font. Sources: `src/shared/components/Brand.tsx` (inline; the shadow follows `--shadow`) and `src/app/icon.svg` (same drawing; also rendered to `icon.png` and `favicon.ico`). Minimum size 16px. The wordmark is unchanged and always laid out left-to-right.
 
 ## Arabic and RTL
 
 - The document is `lang="ar" dir="rtl"`. Use logical properties; mirror only navigational glyphs (arrows, chevrons, sign-in/out), with `.flip-rtl` where the glyph itself must flip.
-- Code blocks, inline code, emails, passwords and URLs are left-to-right and isolated. Names ending in symbols (`C#`, `.NET`) pass through `lib/bidi.ts`.
+- Code blocks, inline code, emails, passwords and URLs are left-to-right and isolated. Names ending in symbols (`C#`, `.NET`) pass through `src/shared/utils/bidi.ts`.
 - Cairo renders Arabic; Nunito and Bricolage Grotesque render Latin. Font stacks name those families directly (`--stack-body`, `--stack-display`) so Arial-based metric fallbacks never capture Arabic.
 - No letter-spacing on Arabic; heading line-height 1.3 or more.
 - Terminology follows `docs/redesign/localization-review.md` once approved.

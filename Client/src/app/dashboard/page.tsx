@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { t } from "@/i18n/ar/dashboard";
-import DashboardHome from "@/features/dashboard/pages/DashboardHome";
+import OverviewView from "@/modules/dashboard/overview/views/OverviewView";
 
 export const metadata: Metadata = {
     title: { absolute: `${t.home.title} | ${t.brand}` },
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-    return <DashboardHome />;
+    return <OverviewView />;
 }

@@ -1,5 +1,5 @@
-import QuestionDetailPage from "@/features/questions/pages/QuestionDetailPage";
+import QuestionDetailView from "@/modules/questions/views/QuestionDetailView";
 
 export default function Page() {
-    return <QuestionDetailPage />;
+    return <QuestionDetailView />;
 }

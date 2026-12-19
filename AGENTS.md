@@ -21,7 +21,8 @@ The architecture follows `D:\Projects\MasterTemplate` where it fits this product
 ## Frontend
 
 - `app/` holds routes and layouts only. A page renders a view from `modules/<feature>/views`.
-- A feature owns `modules/<feature>/{views,components,hooks,services,types}`. Code used by two or more features lives in `shared/`.
+- A feature owns `modules/<feature>/{views,components,hooks,services,types}`. Code used by two or more features lives in `shared/` (`components`, `layouts`, `hooks`, `utils`, `services`, `types`). A module never imports another module.
+- The Axios client, error helpers and every endpoint path live in `lib/api/{api,errors,router}.ts`.
 - Views compose; hooks hold state and data loading; services are the only callers of the Axios client; endpoint paths come from one router file.
 - No `any`, no `eslint-disable`. Filters, search, sort and page are kept in the URL.
 - All UI text is Arabic. Technology names and established technical terms stay in English, isolated with `dir="ltr"` or `<bdi>`.
@@ -44,6 +45,7 @@ The architecture follows `D:\Projects\MasterTemplate` where it fits this product
 
 - `dotnet build API` with 0 warnings; `dotnet test Tests/API.Tests -c Release` (throwaway LocalDB database).
 - In `Client`: `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm audit`.
+- End to end: `dotnet build API -c Release`, `pnpm build`, `pnpm start -p 3100`, then `pnpm test:e2e` (headless Chrome over a throwaway database; needs LocalDB and `sqlcmd`).
 - Never weaken a test or suppress a diagnostic to make a check pass.
 - No push or deployment without the owner's explicit approval.
 

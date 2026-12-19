@@ -1,5 +1,5 @@
-import LoginPage from "@/features/auth/pages/LoginPage";
+import LoginView from "@/modules/auth/views/LoginView";
 
 export default function Page() {
-    return <LoginPage />;
+    return <LoginView />;
 }

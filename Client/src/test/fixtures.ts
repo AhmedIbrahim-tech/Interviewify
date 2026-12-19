@@ -1,4 +1,4 @@
-import type { Question } from '@/types/question';
+import type { Question } from '@/shared/types/question';
 
 export const ok = <T,>(data: T) => ({ isSuccess: true as const, data });
 

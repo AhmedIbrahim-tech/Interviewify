@@ -105,3 +105,5 @@ Captured six real Reader screenshots under docs/redesign/evidence/examples-20261
 ## T55-T58: Bulk actions, Angular order, dropdown fix, dark mode (2026-12-19)
 
 T55-T57 verified, T58 awaits owner visual approval; all uncommitted on `work/redesign`. Details in `TASK-TRACKER.md` and `VERIFICATION-REPORT.md`. Next: owner restarts the app, reviews dark mode, then decides on commit. T29/T30 (final gate, cleanup) remain.
+
+T59 (README and `docs/screenshots/`) is done and uncommitted; awaiting owner review.

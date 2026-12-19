@@ -234,3 +234,6 @@ Publish, unpublish, delete, change level, topic, category+topic; page and all-fi
 
 ### T58 Dark mode on the portfolio theme - IMPLEMENTED (pending owner visual approval)
 Tokens in `globals.css`; light theme colors unchanged. Evidence: `docs/redesign/evidence/dark-portfolio-20261219/{before,after}`.
+
+### T59 Product README with real screenshots - VERIFIED
+`README.md` rewritten as a user guide; 13 screenshots in `docs/screenshots/` captured from the current source over a throwaway database. Checked: relative paths, anchors, no unused image. Not checked: rendering on GitHub (nothing pushed).

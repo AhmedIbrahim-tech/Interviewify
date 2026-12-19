@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { categoryService } from "@/services/categoryService";
-import { Category, SubCategory } from "@/types/category";
+import { SubCategory } from "@/types/category";
 import { notify } from "@/lib/notify";
 import { questionService } from "@/services/questionService";
-import { Question } from "@/types/question";
+import { unwrap } from "@/lib/apiError";
+import { useQuery } from "@/lib/useQuery";
 import { ArrowLeft } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -17,36 +18,27 @@ import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { common, counts } from "@/i18n/ar/common";
 import { topicPage as t } from "@/i18n/ar/public";
 import { bidi } from "@/lib/bidi";
+import { study } from "@/i18n/ar/study";
 
 const CategoryDetailsPage = () => {
   const { id } = useParams();
   const router = useRouter();
-  const [category, setCategory] = useState<Category | null>(null);
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [loading, setLoading] = useState(true);
+  const topic = useQuery(String(id), async (signal) => {
+    const [category, questions] = await Promise.all([
+      unwrap(categoryService.getById(Number(id), signal), t.loadFailed),
+      unwrap(questionService.getByCategory(Number(id), signal), t.loadFailed),
+    ]);
+    return { category, questions };
+  }, t.loadFailed);
+  const category = topic.data && String(topic.data.category.id) === String(id) ? topic.data.category : null;
+  const questions = category ? topic.data!.questions : [];
+  const loading = topic.loading;
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [catRes, quesRes] = await Promise.all([
-          categoryService.getCategoryById(Number(id)),
-          questionService.getQuestionsByCategory(Number(id)),
-        ]);
-        if (catRes.isSuccess) setCategory(catRes.data);
-        if (quesRes.isSuccess) setQuestions(quesRes.data);
-        if (!catRes.isSuccess) {
-          notify.error(catRes.message);
-          router.push("/");
-        }
-      } catch {
-        notify.error(t.loadFailed);
-        router.push("/");
-      } finally {
-        setLoading(false);
-      }
-    };
-    if (id) loadData();
-  }, [id, router]);
+    if (!topic.error) return;
+    notify.error(topic.error.message);
+    router.replace("/");
+  }, [topic.error, router]);
 
   const handleStartJourney = () => {
     if (questions.length > 0) {
@@ -77,6 +69,9 @@ const CategoryDetailsPage = () => {
                 <h1>{bidi(category.name)}</h1>
                 <p>{category.description || t.fallbackDescription}</p>
               </div>
+              {questions.length > 0 && (
+                <Link href={`/practice?set=category:${category.id}`} className="btn">{study.practiseTopic}</Link>
+              )}
               <button type="button" onClick={handleStartJourney} className="btn">
                 {t.startFirst} <ArrowLeft size={18} aria-hidden />
               </button>

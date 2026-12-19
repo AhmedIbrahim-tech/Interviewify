@@ -1,35 +1,26 @@
 import api from '@/config/api';
-import { User, CreateUserDto, UpdateUserDto } from '@/types/user';
-import { ApiResponse } from '@/types/api';
+import { User, CreateUserDto, UpdateUserDto, UserSummary, UsersQuery } from '@/types/user';
+import { ApiResponse, PagedResult } from '@/types/api';
 
 export const userService = {
-    getAllUsers: async (): Promise<ApiResponse<User[]>> => {
-        const response = await api.get<ApiResponse<User[]>>('/users');
-        return response.data;
-    },
+    getPaged: async (params: UsersQuery, signal?: AbortSignal): Promise<ApiResponse<PagedResult<User>>> =>
+        (await api.get<ApiResponse<PagedResult<User>>>('/users', { params, signal })).data,
 
-    getUserById: async (id: number): Promise<ApiResponse<User>> => {
-        const response = await api.get<ApiResponse<User>>(`/users/${id}`);
-        return response.data;
-    },
+    getSummary: async (signal?: AbortSignal): Promise<ApiResponse<UserSummary>> =>
+        (await api.get<ApiResponse<UserSummary>>('/users/summary', { signal })).data,
 
-    createUser: async (data: CreateUserDto): Promise<ApiResponse<User>> => {
-        const response = await api.post<ApiResponse<User>>('/users', data);
-        return response.data;
-    },
+    getById: async (id: number): Promise<ApiResponse<User>> =>
+        (await api.get<ApiResponse<User>>(`/users/${id}`)).data,
 
-    updateUser: async (id: number, data: UpdateUserDto): Promise<ApiResponse<User>> => {
-        const response = await api.put<ApiResponse<User>>(`/users/${id}`, data);
-        return response.data;
-    },
+    create: async (data: CreateUserDto): Promise<ApiResponse<User>> =>
+        (await api.post<ApiResponse<User>>('/users', data)).data,
 
-    deleteUser: async (id: number): Promise<ApiResponse<boolean>> => {
-        const response = await api.delete<ApiResponse<boolean>>(`/users/${id}`);
-        return response.data;
-    },
+    update: async (id: number, data: UpdateUserDto): Promise<ApiResponse<User>> =>
+        (await api.put<ApiResponse<User>>(`/users/${id}`, data)).data,
 
-    toggleStatus: async (id: number): Promise<ApiResponse<User>> => {
-        const response = await api.patch<ApiResponse<User>>(`/users/${id}/toggle-status`);
-        return response.data;
-    }
+    remove: async (id: number): Promise<ApiResponse<boolean>> =>
+        (await api.delete<ApiResponse<boolean>>(`/users/${id}`)).data,
+
+    toggleStatus: async (id: number): Promise<ApiResponse<User>> =>
+        (await api.patch<ApiResponse<User>>(`/users/${id}/toggle-status`)).data,
 };

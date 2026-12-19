@@ -1,35 +1,20 @@
 import api from '@/config/api';
-import { SubCategory } from '@/types/category';
-import { ApiResponse } from '@/types/api';
+import { ModulesQuery, SubCategory, UpdateModulePayload } from '@/types/category';
+import { ApiResponse, PagedResult } from '@/types/api';
 
 export const subCategoryService = {
-    getAllSubCategories: async (): Promise<ApiResponse<SubCategory[]>> => {
-        const response = await api.get<ApiResponse<SubCategory[]>>('/subcategories');
-        return response.data;
-    },
+    getPaged: async (params: ModulesQuery, signal?: AbortSignal): Promise<ApiResponse<PagedResult<SubCategory>>> =>
+        (await api.get<ApiResponse<PagedResult<SubCategory>>>('/subcategories/paged', { params, signal })).data,
 
-    getSubCategoryById: async (id: number): Promise<ApiResponse<SubCategory>> => {
-        const response = await api.get<ApiResponse<SubCategory>>(`/subcategories/${id}`);
-        return response.data;
-    },
+    getById: async (id: number, signal?: AbortSignal): Promise<ApiResponse<SubCategory>> =>
+        (await api.get<ApiResponse<SubCategory>>(`/subcategories/${id}`, { signal })).data,
 
-    getSubCategoriesByCategoryId: async (categoryId: number): Promise<ApiResponse<SubCategory[]>> => {
-        const response = await api.get<ApiResponse<SubCategory[]>>(`/subcategories/by-category/${categoryId}`);
-        return response.data;
-    },
+    create: async (data: { name: string; categoryId: number; displayOrder?: number }): Promise<ApiResponse<SubCategory>> =>
+        (await api.post<ApiResponse<SubCategory>>('/subcategories', data)).data,
 
-    createSubCategory: async (data: { name: string; categoryId: number; displayOrder?: number }): Promise<ApiResponse<SubCategory>> => {
-        const response = await api.post<ApiResponse<SubCategory>>('/subcategories', data);
-        return response.data;
-    },
+    update: async (id: number, data: UpdateModulePayload): Promise<ApiResponse<SubCategory>> =>
+        (await api.put<ApiResponse<SubCategory>>(`/subcategories/${id}`, data)).data,
 
-    updateSubCategory: async (id: number, data: { name: string; displayOrder?: number }): Promise<ApiResponse<SubCategory>> => {
-        const response = await api.put<ApiResponse<SubCategory>>(`/subcategories/${id}`, data);
-        return response.data;
-    },
-
-    deleteSubCategory: async (id: number): Promise<ApiResponse<void>> => {
-        const response = await api.delete<ApiResponse<void>>(`/subcategories/${id}`);
-        return response.data;
-    }
+    remove: async (id: number): Promise<ApiResponse<boolean>> =>
+        (await api.delete<ApiResponse<boolean>>(`/subcategories/${id}`)).data,
 };

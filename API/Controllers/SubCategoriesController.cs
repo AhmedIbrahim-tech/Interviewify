@@ -1,36 +1,44 @@
+using API.Routing;
 using Application.Common;
-using Application.Features.SubCategories;
-using API.Routes;
+using Application.Features.SubCategories.DTOs.Requests;
+using Application.Features.SubCategories.DTOs.Responses;
+using Application.Features.SubCategories.Queries;
+using Application.Features.SubCategories.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
 [ApiController]
-[Route(ApiRoutes.SubCategories.Controller)]
-public class SubCategoriesController(ISubCategoryService service) : ControllerBase
+[Route(Router.SubCategories.Controller)]
+public sealed class SubCategoriesController(ISubCategoryService service) : ControllerBase
 {
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<IReadOnlyList<SubCategoryResponseDto>>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<IReadOnlyList<SubCategoryResponse>>>> GetAll(CancellationToken cancellationToken)
     {
         var result = await service.GetAllAsync(cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpGet(ApiRoutes.SubCategories.Id)]
+    [HttpGet(Router.SubCategories.Paged)]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<SubCategoryResponseDto>>> GetById(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetPaged([FromQuery] SubCategoryQuery query, CancellationToken cancellationToken) =>
+        Ok(await service.GetPagedAsync(query, cancellationToken));
+
+    [HttpGet(Router.SubCategories.Id)]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResult<SubCategoryResponse>>> GetById(int id, CancellationToken cancellationToken)
     {
         var result = await service.GetByIdAsync(id, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpGet(ApiRoutes.SubCategories.ByCategoryId)]
+    [HttpGet(Router.SubCategories.ByCategoryId)]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<IReadOnlyList<SubCategoryResponseDto>>>> GetByCategoryId(int categoryId, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<IReadOnlyList<SubCategoryResponse>>>> GetByCategoryId(int categoryId, CancellationToken cancellationToken)
     {
         var result = await service.GetByCategoryIdAsync(categoryId, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
@@ -39,7 +47,7 @@ public class SubCategoriesController(ISubCategoryService service) : ControllerBa
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResult<SubCategoryResponseDto>>> Create([FromBody] CreateSubCategoryDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<SubCategoryResponse>>> Create([FromBody] CreateSubCategoryRequest dto, CancellationToken cancellationToken)
     {
         var result = await service.CreateAsync(dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
@@ -47,16 +55,16 @@ public class SubCategoriesController(ISubCategoryService service) : ControllerBa
         return CreatedAtAction(nameof(GetByCategoryId), new { categoryId = data.CategoryId }, result);
     }
 
-    [HttpPut(ApiRoutes.SubCategories.Id)]
+    [HttpPut(Router.SubCategories.Id)]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResult<SubCategoryResponseDto>>> Update(int id, [FromBody] UpdateSubCategoryDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<SubCategoryResponse>>> Update(int id, [FromBody] UpdateSubCategoryRequest dto, CancellationToken cancellationToken)
     {
         var result = await service.UpdateAsync(id, dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpDelete(ApiRoutes.SubCategories.Id)]
+    [HttpDelete(Router.SubCategories.Id)]
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResult<bool>>> Delete(int id, CancellationToken cancellationToken)
     {

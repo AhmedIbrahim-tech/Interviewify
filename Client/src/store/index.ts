@@ -11,10 +11,6 @@ import {
 } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 import authReducer from '@/store/slices/authSlice';
-import categoryReducer from '@/store/slices/categorySlice';
-import subCategoryReducer from '@/store/slices/subCategorySlice';
-import questionReducer from '@/store/slices/questionSlice';
-import userReducer from '@/store/slices/userSlice';
 import lookupReducer from '@/store/slices/lookupSlice';
 
 const persistConfig = {
@@ -26,10 +22,6 @@ const persistConfig = {
 
 const rootReducer = combineReducers({
     auth: authReducer,
-    categories: categoryReducer,
-    subCategories: subCategoryReducer,
-    questions: questionReducer,
-    users: userReducer,
     lookups: lookupReducer,
 });
 

@@ -4,46 +4,38 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { questionService } from "@/services/questionService";
-import { Question } from "@/types/question";
+import { unwrap } from "@/lib/apiError";
+import { useQuery } from "@/lib/useQuery";
 import { AnswerContent } from "@/components/shared/AnswerContent";
-import { notify } from "@/lib/notify";
 import { ArrowLeft, ArrowRight, List } from "lucide-react";
 import { LevelBadge } from "@/components/shared/LevelBadge";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Dialog } from "@/components/ui/Dialog";
 import { common } from "@/i18n/ar/common";
 import { reader as t } from "@/i18n/ar/public";
-import { questionTitle } from "@/lib/content";
+import { questionTitle } from "@/lib/content";
 import { bidi } from "@/lib/bidi";
+import { ReviewToggle } from "@/features/study/ReviewToggle";
+import { rememberQuestion } from "@/lib/progress";
 
 const QuestionDetailPage = () => {
   const { id } = useParams();
-  const [question, setQuestion] = useState<Question | null>(null);
-  const [siblings, setSiblings] = useState<Question[]>([]);
-  const [loading, setLoading] = useState(true);
+  const page = useQuery(String(id), async (signal) => {
+    const question = await unwrap(questionService.getById(Number(id), signal), t.loadFailed);
+    // The module list is a convenience: the question is still readable without it.
+    const siblings = await unwrap(questionService.getBySubCategory(question.subCategoryId, signal)).catch(() => []);
+    return { question, siblings };
+  }, t.loadFailed);
+  const loaded = page.data && String(page.data.question.id) === String(id) ? page.data : null;
+  const question = loaded?.question ?? null;
+  const siblings = loaded?.siblings ?? [];
+  const loading = page.loading;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  const readId = question?.id;
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      try {
-        const response = await questionService.getQuestionById(Number(id));
-        if (response.isSuccess) {
-          const currentQ = response.data;
-          setQuestion(currentQ);
-          const siblingsRes = await questionService.getQuestionsBySubCategory(currentQ.subCategoryId);
-          if (siblingsRes.isSuccess) setSiblings(siblingsRes.data);
-        } else {
-          notify.error(response.message);
-        }
-      } catch {
-        notify.error(t.loadFailed);
-      } finally {
-        setLoading(false);
-      }
-    };
-    if (id) loadData();
-  }, [id]);
+    if (readId !== undefined) rememberQuestion(readId);
+  }, [readId]);
 
   const currentIndex = siblings.findIndex((s) => String(s.id) === String(id));
   const nextQuestion = currentIndex !== -1 && currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null;
@@ -57,6 +49,19 @@ const QuestionDetailPage = () => {
           <span className="skeleton h-8 w-1/3" />
           <span className="skeleton h-24" />
           <span className="skeleton h-72" />
+        </main>
+      </div>
+    );
+  }
+  if (page.error && page.error.status !== 404) {
+    return (
+      <div className="site">
+        <SiteHeader />
+        <main id="main" className="site-wrap site-wrap--narrow site-main">
+          <div className="alert" role="alert">
+            <span>{page.error.message}</span>
+            <button type="button" className="btn btn--sm" onClick={page.reload}>{common.retry}</button>
+          </div>
         </main>
       </div>
     );
@@ -119,6 +124,7 @@ const QuestionDetailPage = () => {
           <div className="reader__meta">
             {currentIndex !== -1 && <span className="chip chip--muted">{t.position(currentIndex + 1, siblings.length)}</span>}
             <LevelBadge level={question.level} />
+            <ReviewToggle questionId={question.id} />
             {siblings.length > 1 && (
               <button type="button" className="btn btn--sm reader__index-btn" onClick={() => setIsSidebarOpen(true)}>
                 <List size={16} aria-hidden /> {t.allInModule}

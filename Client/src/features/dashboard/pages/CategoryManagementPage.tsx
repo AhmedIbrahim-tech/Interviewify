@@ -12,14 +12,27 @@ import { LookupSelect } from '@/components/shared/LookupSelect';
 import { Dialog } from '@/components/ui/Dialog';
 import { SearchField } from '@/features/dashboard/components/SearchField';
 import { LoadError } from '@/features/dashboard/components/states';
+import { CustomSelect } from '@/components/shared/CustomSelect';
+import { FieldError, invalidProps } from '@/components/shared/FieldError';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
-import { fetchCategories, addCategory, editCategory, removeCategory } from '@/store/slices/categorySlice';
-import { fetchSubCategories, addSubCategory, editSubCategory, removeSubCategory } from '@/store/slices/subCategorySlice';
 import { fetchCategories as fetchCategoriesLookup } from '@/store/slices/lookupSlice';
+import { categoryService } from '@/services/categoryService';
+import { subCategoryService } from '@/services/subCategoryService';
+import { toApiError, unwrap } from '@/lib/apiError';
+import { attempt } from '@/lib/attempt';
+import { categoryUpdate, moduleUpdate, toCategoryForm, type CategoryForm } from '@/lib/formPayloads';
+import { readInt, readOption, readPage, readPageSize, readSort } from '@/lib/listQuery';
 import { notify } from '@/lib/notify';
+import { useQuery } from '@/lib/useQuery';
+import { usePageInRange, useSearchBox, useUrlQuery } from '@/lib/useUrlQuery';
 import { arabicValidity } from '@/features/dashboard/components/validity';
-import { t, arabicOr } from '@/i18n/ar/dashboard';
-import { Category, SubCategory } from '@/types/category';
+import { t, bidiSafe } from '@/i18n/ar/dashboard';
+import { CategoriesQuery, Category, ModulesQuery, SubCategory } from '@/types/category';
+
+const CATEGORY_SORTS = ['DisplayOrder', 'Name', 'Id'] as const;
+const MODULE_SORTS = ['DisplayOrder', 'Name', 'Category'] as const;
+const STATES = ['active', 'inactive'] as const;
+const emptyCategory: CategoryForm = { name: '', description: '', isActive: true };
 
 const activeChip = (cat: Category) => (
     <StatusBadge label={cat.isActive !== false ? t.status.active : t.status.inactive} variant={cat.isActive !== false ? 'success' : 'secondary'} />
@@ -28,16 +41,48 @@ const moduleCount = (cat: Category) => t.counts.modules(cat.subCategories?.lengt
 
 const CategoryManagementPage = () => {
     const dispatch = useAppDispatch();
-    const { items: categories, loading, error } = useAppSelector(state => state.categories);
-    const { items: subCategories, loading: subLoading, error: subError } = useAppSelector(state => state.subCategories);
+    const categoryOptions = useAppSelector((state) => state.lookups.categories);
+    const { params, setQuery } = useUrlQuery();
+    const { draft, setDraft, search } = useSearchBox();
+    const tab = params.get('tab') === 'modules' ? 'modules' : 'categories';
+    const isCategories = tab === 'categories';
+    const state = readOption(params, 'status', STATES);
+    const categoryId = readInt(params, 'category');
+    const categorySort = readSort(params, CATEGORY_SORTS, 'DisplayOrder', 'asc');
+    const moduleSort = readSort(params, MODULE_SORTS, 'DisplayOrder', 'asc');
+    const page = readPage(params);
+    const pageSize = readPageSize(params);
 
-    const [tab, setTab] = useState<'categories' | 'modules'>('categories');
-    const [search, setSearch] = useState('');
+    const categoryQuery: CategoriesQuery = {
+        search: search || undefined, isActive: state && state === 'active',
+        sortBy: categorySort.sortBy, sortDescending: categorySort.sortDescending, page, pageSize,
+    };
+    const moduleQuery: ModulesQuery = {
+        search: search || undefined, categoryId,
+        sortBy: moduleSort.sortBy, sortDescending: moduleSort.sortDescending, page, pageSize,
+    };
+    const categoryList = useQuery(isCategories ? JSON.stringify(categoryQuery) : null,
+        (signal) => unwrap(categoryService.getPaged(categoryQuery, signal), t.categories.loadFailed), t.categories.loadFailed);
+    const moduleList = useQuery(isCategories ? null : JSON.stringify(moduleQuery),
+        (signal) => unwrap(subCategoryService.getPaged(moduleQuery, signal), t.categories.modulesLoadFailed), t.categories.modulesLoadFailed);
+    // The tabs show how many there are in all, whatever is filtered.
+    const totals = useQuery('totals', async (signal) => {
+        const [categories, modules] = await Promise.all([
+            unwrap(categoryService.getPaged({ pageSize: 1 }, signal)),
+            unwrap(subCategoryService.getPaged({ pageSize: 1 }, signal)),
+        ]);
+        return { categories: categories.totalCount, modules: modules.totalCount };
+    });
+    const list = isCategories ? categoryList : moduleList;
+    usePageInRange(page, list.data?.totalPages, list.loading);
+    const categories = categoryList.data?.items ?? [];
+    const subCategories = moduleList.data?.items ?? [];
+
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSubModalOpen, setIsSubModalOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<Category | null>(null);
     const [editingSubCategory, setEditingSubCategory] = useState<SubCategory | null>(null);
-    const [formData, setFormData] = useState({ name: '', description: '', isActive: true });
+    const [formData, setFormData] = useState<CategoryForm>(emptyCategory);
     const [subFormData, setSubFormData] = useState({ name: '', categoryId: '' });
     const [viewMode, setViewMode] = useState<ViewMode>('table');
     const [confirmState, setConfirmState] = useState<{ open: boolean; id: number | null; type: 'category' | 'module' }>({ open: false, id: null, type: 'category' });
@@ -45,128 +90,134 @@ const CategoryManagementPage = () => {
     const [viewingSubCategory, setViewingSubCategory] = useState<SubCategory | null>(null);
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState('');
+    const [fields, setFields] = useState<Record<string, string>>({});
 
     useEffect(() => {
-        dispatch(fetchCategories());
-        dispatch(fetchSubCategories());
         dispatch(fetchCategoriesLookup());
     }, [dispatch]);
 
-    const isCategories = tab === 'categories';
-
-    const fail = (message: string) => {
-        setFormError(message);
-        notify.error(message);
+    /** After any change: the list, the tab counts and the category pickers. */
+    const refresh = () => {
+        list.reload();
+        totals.reload();
+        dispatch(fetchCategoriesLookup());
     };
+    const fail = (failure: unknown, fallback: string) => {
+        const { message, fieldErrors } = toApiError(failure, fallback);
+        setFormError(message);
+        setFields(fieldErrors);
+    };
+    const clearFailure = () => { setFormError(''); setFields({}); };
 
     const handleDelete = async () => {
         const { id, type } = confirmState;
         if (id === null) return;
         setConfirmState({ ...confirmState, open: false });
-        const resultAction = type === 'category'
-            ? await dispatch(removeCategory(id))
-            : await dispatch(removeSubCategory(id));
-        if (removeCategory.fulfilled.match(resultAction) || removeSubCategory.fulfilled.match(resultAction)) {
-            notify.success(type === 'category' ? t.categories.categoryDeleted : t.categories.moduleDeleted);
-        } else {
-            notify.error(arabicOr(resultAction.payload, t.categories.deleteFailed));
-        }
+        const removed = await attempt(
+            unwrap(type === 'category' ? categoryService.remove(id) : subCategoryService.remove(id)),
+            type === 'category' ? t.categories.categoryDeleted : t.categories.moduleDeleted,
+            t.categories.deleteFailed,
+        );
+        if (removed) refresh();
     };
 
-    const openCategoryForm = (cat: Category | null = null) => {
-        setEditingCategory(cat);
-        setFormData(cat
-            ? { name: cat.name, description: cat.description ?? '', isActive: cat.isActive !== false }
-            : { name: '', description: '', isActive: true });
-        setFormError('');
+    const showCategoryForm = (record: Category | null) => {
+        setEditingCategory(record);
+        setFormData(record ? toCategoryForm(record) : emptyCategory);
+        clearFailure();
         setIsModalOpen(true);
     };
-
-    const openModuleForm = (sub: SubCategory | null = null) => {
-        setEditingSubCategory(sub);
-        setSubFormData(sub
-            ? { name: sub.name, categoryId: sub.categoryId.toString() }
-            : { name: '', categoryId: categories[0]?.id?.toString() || '' });
-        setFormError('');
+    const showModuleForm = (record: SubCategory | null) => {
+        setEditingSubCategory(record);
+        setSubFormData(record
+            ? { name: record.name, categoryId: String(record.categoryId) }
+            : { name: '', categoryId: String(categoryId ?? categoryOptions[0]?.value ?? '') });
+        clearFailure();
         setIsSubModalOpen(true);
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setFormError('');
-        setSaving(true);
-        const payload = {
-            name: formData.name,
-            description: formData.description || null,
-            isActive: formData.isActive,
-            displayOrder: editingCategory?.displayOrder ?? 0,
-        };
-        const resultAction = editingCategory
-            ? await dispatch(editCategory({ id: Number(editingCategory.id), data: payload }))
-            : await dispatch(addCategory(payload));
-        setSaving(false);
-
-        if (addCategory.fulfilled.match(resultAction) || editCategory.fulfilled.match(resultAction)) {
-            notify.success(editingCategory ? t.categories.categoryUpdated : t.categories.categoryCreated);
-            setIsModalOpen(false);
-        } else {
-            fail(arabicOr(resultAction.payload, t.categories.categorySaveFailed));
+    // Editing starts from the record as it is now, so its version is current.
+    const openCategoryForm = async (cat: Category | null = null) => {
+        if (!cat) return showCategoryForm(null);
+        try {
+            showCategoryForm(await unwrap(categoryService.getById(Number(cat.id)), t.categories.loadFailed));
+        } catch (failure) {
+            notify.error(toApiError(failure, t.categories.loadFailed).message);
+        }
+    };
+    const openModuleForm = async (sub: SubCategory | null = null) => {
+        if (!sub) return showModuleForm(null);
+        try {
+            showModuleForm(await unwrap(subCategoryService.getById(Number(sub.id)), t.categories.modulesLoadFailed));
+        } catch (failure) {
+            notify.error(toApiError(failure, t.categories.modulesLoadFailed).message);
         }
     };
 
-    const handleSubSubmit = async (e: React.FormEvent) => {
+    const save = async (change: () => Promise<unknown>, success: string, fallback: string, close: () => void) => {
+        clearFailure();
+        setSaving(true);
+        try {
+            await change();
+            notify.success(success);
+            close();
+            refresh();
+        } catch (failure) {
+            fail(failure, fallback);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        save(
+            () => unwrap(editingCategory
+                ? categoryService.update(Number(editingCategory.id), categoryUpdate(formData, editingCategory))
+                : categoryService.create({ ...formData, description: formData.description || undefined }), t.categories.categorySaveFailed),
+            editingCategory ? t.categories.categoryUpdated : t.categories.categoryCreated,
+            t.categories.categorySaveFailed,
+            () => setIsModalOpen(false),
+        );
+    };
+
+    const handleSubSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!subFormData.categoryId) {
             setFormError(t.categories.chooseParent);
             return;
         }
-        setFormError('');
-        setSaving(true);
-        const resultAction = editingSubCategory
-            ? await dispatch(editSubCategory({
-                id: Number(editingSubCategory.id),
-                data: { name: subFormData.name, displayOrder: editingSubCategory.displayOrder ?? 0 },
-            }))
-            : await dispatch(addSubCategory({
-                name: subFormData.name,
-                categoryId: parseInt(subFormData.categoryId),
-                displayOrder: 0,
-            }));
-        setSaving(false);
-
-        if (addSubCategory.fulfilled.match(resultAction) || editSubCategory.fulfilled.match(resultAction)) {
-            notify.success(editingSubCategory ? t.categories.moduleUpdated : t.categories.moduleCreated);
-            setIsSubModalOpen(false);
-        } else {
-            fail(arabicOr(resultAction.payload, t.categories.moduleSaveFailed));
-        }
+        save(
+            () => unwrap(editingSubCategory
+                ? subCategoryService.update(Number(editingSubCategory.id), moduleUpdate(subFormData.name, editingSubCategory))
+                : subCategoryService.create({ name: subFormData.name, categoryId: Number(subFormData.categoryId) }), t.categories.moduleSaveFailed),
+            editingSubCategory ? t.categories.moduleUpdated : t.categories.moduleCreated,
+            t.categories.moduleSaveFailed,
+            () => setIsSubModalOpen(false),
+        );
     };
 
-    const term = search.toLowerCase();
-    const filteredCategories = categories.filter(cat => cat.name.toLowerCase().includes(term));
-    const filteredSubCategories = subCategories.filter(sub =>
-        sub.name.toLowerCase().includes(term) || sub.categoryName?.toLowerCase().includes(term));
-
-    const showModules = (cat: Category) => {
-        setTab('modules');
-        setSearch(cat.name);
-    };
+    const switchTab = (next: 'categories' | 'modules', category?: string | number) =>
+        setQuery({ tab: next === 'modules' ? next : null, category, q: null, status: null, sort: null, dir: null });
+    const showModules = (cat: Category) => switchTab('modules', cat.id);
+    const filtered = Boolean(search || (isCategories ? state : categoryId));
+    const clearFilters = () => { setDraft(''); setQuery({ q: null, status: null, category: null }); };
 
     const categoryColumns: Column<Category>[] = [
-        { header: t.categories.category, key: 'name', render: (cat) => <span className="table__title" dir="auto">{cat.name}</span> },
+        { header: t.categories.category, key: 'Name', sortable: true, render: (cat) => <span className="table__title" dir="auto">{cat.name}</span> },
         { header: t.categories.modules, key: 'subCategories', render: (cat) => <span className="table__date">{moduleCount(cat)}</span> },
         { header: t.categories.state, key: 'status', render: activeChip },
     ];
     const moduleColumns: Column<SubCategory>[] = [
-        { header: t.categories.module, key: 'name', render: (sub) => <span className="table__title" dir="auto">{sub.name}</span> },
-        { header: t.categories.category, key: 'categoryName', render: (sub) => <span dir="auto">{sub.categoryName || '—'}</span> },
+        { header: t.categories.module, key: 'Name', sortable: true, render: (sub) => <span className="table__title" dir="auto">{sub.name}</span> },
+        { header: t.categories.category, key: 'Category', sortable: true, render: (sub) => <span dir="auto">{sub.categoryName || '—'}</span> },
     ];
 
-    const emptyState = (noMatch: string, title: string, hint: string, addLabel: string, hasError: boolean, total: number, create: () => void) =>
-        hasError ? null : total > 0 ? (
+    const emptyState = (noMatch: string, title: string, hint: string, addLabel: string, hasError: boolean, create: () => void) =>
+        hasError ? null : filtered ? (
             <div className="empty">
                 <h2>{noMatch}</h2>
-                <button type="button" className="btn" onClick={() => setSearch('')}>{t.common.clearSearch}</button>
+                <button type="button" className="btn" onClick={clearFilters}>{t.categories.clearFilters}</button>
             </div>
         ) : (
             <div className="empty">
@@ -176,27 +227,40 @@ const CategoryManagementPage = () => {
             </div>
         );
 
+    const paging = {
+        page,
+        pageSize,
+        total: list.data?.totalCount ?? 0,
+        onPage: (next: number) => setQuery({ page: next }),
+        onPageSize: (size: number) => setQuery({ size }),
+    };
+    const sorting = (sort: { sortBy: string; direction: 'asc' | 'desc' }) => ({
+        sortKey: sort.sortBy,
+        sortDirection: sort.direction,
+        onSort: (key: string, direction: 'asc' | 'desc') => setQuery({ sort: key, dir: direction }),
+    });
     const categoryProps = {
-        data: filteredCategories,
-        loading: loading && categories.length === 0,
-        empty: emptyState(t.categories.noMatchCategories(search), t.categories.noCategoriesTitle, t.categories.noCategoriesText, t.categories.addCategory, Boolean(error), categories.length, () => openCategoryForm()),
+        data: categories,
+        paging,
+        loading: categoryList.loading && !categoryList.data,
+        empty: emptyState(search ? t.categories.noMatchCategories(search) : t.categories.noMatchFilters,
+            t.categories.noCategoriesTitle, t.categories.noCategoriesText, t.categories.addCategory, Boolean(categoryList.error), () => openCategoryForm()),
         itemName: (cat: Category) => cat.name,
         onView: setViewingCategory,
         onEdit: openCategoryForm,
         onDelete: (id: string | number) => setConfirmState({ open: true, id: Number(id), type: 'category' }),
     };
     const moduleProps = {
-        data: filteredSubCategories,
-        loading: subLoading && subCategories.length === 0,
-        empty: emptyState(t.categories.noMatchModules(search), t.categories.noModulesTitle, t.categories.noModulesText, t.categories.addModule, Boolean(subError), subCategories.length, () => openModuleForm()),
+        data: subCategories,
+        paging,
+        loading: moduleList.loading && !moduleList.data,
+        empty: emptyState(search ? t.categories.noMatchModules(search) : t.categories.noMatchFilters,
+            t.categories.noModulesTitle, t.categories.noModulesText, t.categories.addModule, Boolean(moduleList.error), () => openModuleForm()),
         itemName: (sub: SubCategory) => sub.name,
         onView: setViewingSubCategory,
         onEdit: openModuleForm,
         onDelete: (id: string | number) => setConfirmState({ open: true, id: Number(id), type: 'module' }),
     };
-
-    const failure = isCategories ? error : subError;
-    const loadError = failure && arabicOr(failure, isCategories ? t.categories.loadFailed : t.categories.modulesLoadFailed);
 
     return (
         <DashboardLayout>
@@ -211,17 +275,15 @@ const CategoryManagementPage = () => {
                 }
             />
 
-            {loadError && (
-                <LoadError message={loadError} onRetry={() => isCategories ? dispatch(fetchCategories()) : dispatch(fetchSubCategories())} />
-            )}
+            {list.error && <LoadError message={list.error.message} onRetry={list.reload} />}
 
             <div className="toolbar">
                 <div className="segmented" role="group" aria-label={t.categories.listLabel}>
-                    <button type="button" aria-pressed={isCategories} onClick={() => setTab('categories')}>
-                        {t.categories.categoriesTab} <span className="tabular-nums">{categories.length}</span>
+                    <button type="button" aria-pressed={isCategories} onClick={() => switchTab('categories')}>
+                        {t.categories.categoriesTab} <span className="tabular-nums">{totals.data?.categories}</span>
                     </button>
-                    <button type="button" aria-pressed={!isCategories} onClick={() => setTab('modules')}>
-                        {t.categories.modulesTab} <span className="tabular-nums">{subCategories.length}</span>
+                    <button type="button" aria-pressed={!isCategories} onClick={() => switchTab('modules')}>
+                        {t.categories.modulesTab} <span className="tabular-nums">{totals.data?.modules}</span>
                     </button>
                 </div>
                 <div className="toolbar__end">
@@ -229,7 +291,24 @@ const CategoryManagementPage = () => {
                 </div>
             </div>
             <div className="toolbar">
-                <SearchField value={search} onChange={setSearch} label={isCategories ? t.categories.searchCategories : t.categories.searchModules} />
+                <SearchField value={draft} onChange={setDraft} label={isCategories ? t.categories.searchCategories : t.categories.searchModules} />
+            </div>
+            <div className="filters">
+                {isCategories ? (
+                    <CustomSelect
+                        label={t.categories.state}
+                        options={[{ value: '', label: t.categories.allStates }, { value: 'active', label: t.status.active }, { value: 'inactive', label: t.status.inactive }]}
+                        value={state ?? ''}
+                        onChange={(value) => setQuery({ status: value })}
+                    />
+                ) : (
+                    <CustomSelect
+                        label={t.categories.category}
+                        options={[{ value: '', label: t.categories.allCategories }, ...categoryOptions.map((o) => ({ ...o, label: bidiSafe(o.label) }))]}
+                        value={String(categoryId ?? '')}
+                        onChange={(value) => setQuery({ category: value })}
+                    />
+                )}
             </div>
 
             {isCategories ? (
@@ -248,7 +327,7 @@ const CategoryManagementPage = () => {
                         )}
                     />
                 ) : (
-                    <DataTable {...categoryProps} label={t.categories.categoriesTab} columns={categoryColumns} />
+                    <DataTable {...categoryProps} {...sorting(categorySort)} label={t.categories.categoriesTab} columns={categoryColumns} />
                 )
             ) : viewMode === 'grid' ? (
                 <DataGrid
@@ -261,7 +340,7 @@ const CategoryManagementPage = () => {
                     )}
                 />
             ) : (
-                <DataTable {...moduleProps} label={t.categories.modulesTab} columns={moduleColumns} />
+                <DataTable {...moduleProps} {...sorting(moduleSort)} label={t.categories.modulesTab} columns={moduleColumns} />
             )}
 
             <Dialog
@@ -275,11 +354,13 @@ const CategoryManagementPage = () => {
                     <div className="dialog__body">
                         <div className="field">
                             <label className="label" htmlFor="category-name">{t.categories.categoryName}</label>
-                            <input id="category-name" className="input" required {...arabicValidity} dir="auto" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder={t.categories.categoryNamePlaceholder} />
+                            <input id="category-name" className="input" required {...arabicValidity} dir="auto" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder={t.categories.categoryNamePlaceholder} {...invalidProps(fields.name, 'category-name')} />
+                            <FieldError field="category-name" message={fields.name} />
                         </div>
                         <div className="field">
                             <label className="label" htmlFor="category-description">{t.categories.description} <small>{t.common.optional}</small></label>
-                            <textarea id="category-description" className="textarea" dir="auto" rows={4} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder={t.categories.descriptionPlaceholder} />
+                            <textarea id="category-description" className="textarea" dir="auto" rows={4} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder={t.categories.descriptionPlaceholder} {...invalidProps(fields.description, 'category-description')} />
+                            <FieldError field="category-description" message={fields.description} />
                         </div>
                         <label className="switch">
                             <input type="checkbox" role="switch" checked={formData.isActive} onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })} />
@@ -322,9 +403,11 @@ const CategoryManagementPage = () => {
                             disabled={!!editingSubCategory}
                             placeholder={t.categories.selectCategory}
                         />
+                        <FieldError field="module-category" message={fields.categoryId} />
                         <div className="field">
                             <label className="label" htmlFor="module-name">{t.categories.moduleName}</label>
-                            <input id="module-name" className="input" required {...arabicValidity} dir="auto" value={subFormData.name} onChange={(e) => setSubFormData({ ...subFormData, name: e.target.value })} placeholder={t.categories.moduleNamePlaceholder} />
+                            <input id="module-name" className="input" required {...arabicValidity} dir="auto" value={subFormData.name} onChange={(e) => setSubFormData({ ...subFormData, name: e.target.value })} placeholder={t.categories.moduleNamePlaceholder} {...invalidProps(fields.name, 'module-name')} />
+                            <FieldError field="module-name" message={fields.name} />
                         </div>
                         {formError && <p className="alert" role="alert">{formError}</p>}
                     </div>

@@ -1,4 +1,4 @@
-using Application.Interfaces;
+using Application.Abstractions;
 using FluentValidation;
 using Infrastructure.Data;
 using Infrastructure.Repositories;

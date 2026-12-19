@@ -1,48 +1,45 @@
+using API.Extensions;
+using API.Routing;
 using Application.Common;
-using Application.Features.Auth;
-using API.Routes;
-using FluentValidation;
+using Application.Features.Auth.DTOs.Requests;
+using Application.Features.Auth.DTOs.Responses;
+using Application.Features.Auth.Services;
+using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace API.Controllers;
 
 [ApiController]
-[Route(ApiRoutes.Auth.Controller)]
-public class AuthController(IAuthService authService) : ControllerBase
+[Route(Router.Auth.Controller)]
+public sealed class AuthController(IAuthService authService) : ControllerBase
 {
-    [HttpPost(ApiRoutes.Auth.Login)]
+    [HttpPost(Router.Auth.Login)]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<AuthResponseDto>>> Login([FromBody] LoginDto dto, [FromServices] IValidator<LoginDto> validator, CancellationToken cancellationToken)
+    [EnableRateLimiting(ServiceCollectionExtensions.LoginPolicy)]
+    public async Task<ActionResult<ApiResult<AuthResponse>>> Login([FromBody] LoginRequest dto, CancellationToken cancellationToken)
     {
-        var validation = await validator.ValidateAsync(dto, cancellationToken);
-        if (!validation.IsValid)
-            return BadRequest(ApiResult<AuthResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await authService.LoginAsync(dto, cancellationToken);
-        if (!result.IsSuccess) return Unauthorized(result);
+        if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpPost(ApiRoutes.Auth.Refresh)]
+    [HttpPost(Router.Auth.Refresh)]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<AuthResponseDto>>> RefreshToken([FromBody] RefreshTokenRequestDto dto, [FromServices] IValidator<RefreshTokenRequestDto> validator, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<AuthResponse>>> RefreshToken([FromBody] RefreshTokenRequest dto, CancellationToken cancellationToken)
     {
-        var validation = await validator.ValidateAsync(dto, cancellationToken);
-        if (!validation.IsValid)
-            return BadRequest(ApiResult<AuthResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await authService.RefreshTokenAsync(dto.RefreshToken, cancellationToken);
-        if (!result.IsSuccess) return Unauthorized(result);
+        if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpPost(ApiRoutes.Auth.Logout)]
+    [HttpPost(Router.Auth.Logout)]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<bool>>> Logout([FromBody] RefreshTokenRequestDto dto, [FromServices] IValidator<RefreshTokenRequestDto> validator, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<bool>>> Logout([FromBody] RefreshTokenRequest dto, CancellationToken cancellationToken)
     {
-        var validation = await validator.ValidateAsync(dto, cancellationToken);
-        if (!validation.IsValid)
-            return BadRequest(ApiResult<bool>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await authService.LogoutAsync(dto.RefreshToken, cancellationToken);
+        result.Message = Messages.LoggedOut;
         return Ok(result);
     }
 }

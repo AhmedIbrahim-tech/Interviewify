@@ -1,27 +1,29 @@
+using API.Routing;
 using Application.Common;
-using Application.Features.Users;
-using API.Routes;
-using FluentValidation;
+using Application.Features.Users.DTOs.Requests;
+using Application.Features.Users.DTOs.Responses;
+using Application.Features.Users.Queries;
+using Application.Features.Users.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
 [ApiController]
-[Route(ApiRoutes.Users.Controller)]
+[Route(Router.Users.Controller)]
 [Authorize(Roles = "Admin")]
-public class UsersController(IUserService userService) : ControllerBase
+public sealed class UsersController(IUserService userService) : ControllerBase
 {
-    [HttpGet(ApiRoutes.Users.GetAll)]
-    public async Task<ActionResult<ApiResult<IReadOnlyList<UserResponseDto>>>> GetAll(CancellationToken cancellationToken)
-    {
-        var result = await userService.GetAllAsync(cancellationToken);
-        if (!result.IsSuccess) return BadRequest(result);
-        return Ok(result);
-    }
+    [HttpGet(Router.Users.GetAll)]
+    public async Task<IActionResult> GetAll([FromQuery] UserQuery query, CancellationToken cancellationToken) =>
+        Ok(await userService.GetPagedAsync(query, cancellationToken));
 
-    [HttpGet(ApiRoutes.Users.Id)]
-    public async Task<ActionResult<ApiResult<UserResponseDto?>>> GetById(int id, CancellationToken cancellationToken)
+    [HttpGet(Router.Users.Summary)]
+    public async Task<IActionResult> GetSummary(CancellationToken cancellationToken) =>
+        Ok(await userService.GetSummaryAsync(cancellationToken));
+
+    [HttpGet(Router.Users.Id)]
+    public async Task<ActionResult<ApiResult<UserResponse?>>> GetById(int id, CancellationToken cancellationToken)
     {
         var result = await userService.GetByIdAsync(id, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
@@ -30,28 +32,22 @@ public class UsersController(IUserService userService) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<ApiResult<UserResponseDto>>> CreateUser([FromBody] CreateUserDto dto, [FromServices] IValidator<CreateUserDto> validator, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<UserResponse>>> CreateUser([FromBody] CreateUserRequest dto, CancellationToken cancellationToken)
     {
-        var validation = await validator.ValidateAsync(dto, cancellationToken);
-        if (!validation.IsValid)
-            return BadRequest(ApiResult<UserResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await userService.CreateUserAsync(dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return CreatedAtAction(nameof(GetById), new { id = result.Data!.Id }, result);
     }
 
-    [HttpPut(ApiRoutes.Users.Id)]
-    public async Task<ActionResult<ApiResult<UserResponseDto>>> UpdateUser(int id, [FromBody] UpdateUserDto dto, [FromServices] IValidator<UpdateUserDto> validator, CancellationToken cancellationToken)
+    [HttpPut(Router.Users.Id)]
+    public async Task<ActionResult<ApiResult<UserResponse>>> UpdateUser(int id, [FromBody] UpdateUserRequest dto, CancellationToken cancellationToken)
     {
-        var validation = await validator.ValidateAsync(dto, cancellationToken);
-        if (!validation.IsValid)
-            return BadRequest(ApiResult<UserResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await userService.UpdateUserAsync(id, dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpDelete(ApiRoutes.Users.Id)]
+    [HttpDelete(Router.Users.Id)]
     public async Task<ActionResult<ApiResult<bool>>> DeleteUser(int id, CancellationToken cancellationToken)
     {
         var result = await userService.DeleteUserAsync(id, cancellationToken);
@@ -59,8 +55,8 @@ public class UsersController(IUserService userService) : ControllerBase
         return Ok(result);
     }
 
-    [HttpPatch(ApiRoutes.Users.ToggleStatus)]
-    public async Task<ActionResult<ApiResult<UserResponseDto>>> ToggleStatus(int id, CancellationToken cancellationToken)
+    [HttpPatch(Router.Users.ToggleStatus)]
+    public async Task<ActionResult<ApiResult<UserResponse>>> ToggleStatus(int id, CancellationToken cancellationToken)
     {
         var result = await userService.ToggleStatusAsync(id, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);

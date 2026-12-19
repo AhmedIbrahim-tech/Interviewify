@@ -1,88 +1,68 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Shuffle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { CategoryIcon, categoryTone } from "@/components/shared/CategoryIcon";
-import { LevelBadge } from "@/components/shared/LevelBadge";
-import { QUESTION_LEVELS, getQuestionLevelLabel, getQuestionLevelRank } from "@/constants/questionLevels";
+import { QuestionRow } from "@/components/shared/QuestionRow";
 import { common, counts } from "@/i18n/ar/common";
 import { home as t } from "@/i18n/ar/public";
 import { bidi } from "@/lib/bidi";
-import { matchesSearch, questionTitle } from "@/lib/content";
+import { matchesSearch } from "@/lib/content";
 import { loadQuestions } from "@/lib/questionBank";
+import { useQuery } from "@/lib/useQuery";
 import type { Category } from "@/types/category";
-import type { Question } from "@/types/question";
 
-const LevelBars = ({ rank }: { rank: number }) => (
-  <span className="level__bars" aria-hidden>
-    {[1, 2, 3, 4].map((i) => <i key={i} data-on={i <= rank ? "" : undefined} />)}
-  </span>
-);
-
-const pickOther = (list: Question[], current?: Question["id"]) => {
-  const pool = list.length > 1 ? list.filter((q) => q.id !== current) : list;
-  return pool[Math.floor(Math.random() * pool.length)];
-};
+const PREVIEW = 5;
 
 /**
- * The home curriculum: technologies as tabs, every published question as a tile inside its module,
- * and one card that asks the selected question the way an interviewer would.
+ * The home curriculum: pick a technology, optionally a module, and read the actual questions.
+ * One button turns the current selection into a practice session.
  */
 export function TopicMap({ categories, query }: { categories: Category[]; query: string }) {
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-  const [chosenId, setChosenId] = useState<string>("");
-  const [askedId, setAskedId] = useState<Question["id"]>();
-  const [level, setLevel] = useState(0);
-  const card = useRef<HTMLElement>(null);
+  const bank = useQuery(categories.map((c) => c.id).join(","), (signal) => loadQuestions(categories, signal));
+  const questions = bank.data ?? [];
+  const status = bank.error ? "failed" : bank.data ? "ready" : "loading";
+  const [chosenId, setChosenId] = useState("");
+  const [moduleId, setModuleId] = useState("");
+  const [expanded, setExpanded] = useState(false);
 
-  const load = useCallback(
-    () =>
-      loadQuestions(categories).then(
-        (list) => { setQuestions(list); setStatus("ready"); },
-        () => setStatus("failed"),
-      ),
-    [categories],
-  );
-  useEffect(() => { load(); }, [load]);
-
-  const matching = useMemo(() => {
-    const term = query.trim();
-    return new Set(
-      questions
-        .filter((q) => !term || matchesSearch(term, [q.categoryName, q.subCategoryName, q.titleAr, q.title]))
-        .filter((q) => !level || getQuestionLevelRank(q.level) === level)
-        .map((q) => q.id),
-    );
-  }, [questions, query, level]);
-
+  const term = query.trim();
+  const found = term
+    ? questions.filter((q) => matchesSearch(term, [q.categoryName, q.subCategoryName, q.titleAr, q.title]))
+    : questions;
   const visible = categories.filter(
     (c) =>
-      !query.trim() ||
-      matchesSearch(query, [c.name, c.description, ...c.subCategories.map((s) => s.name)]) ||
-      questions.some((q) => String(q.categoryId) === String(c.id) && matchesSearch(query, [q.titleAr, q.title])),
+      !term ||
+      matchesSearch(term, [c.name, c.description, ...c.subCategories.map((s) => s.name)]) ||
+      found.some((q) => String(q.categoryId) === String(c.id)),
   );
   const selected = visible.find((c) => String(c.id) === chosenId) ?? visible[0];
 
   if (!selected) {
     return (
       <div className="empty">
-        <h3>{t.noMatch(query.trim())}</h3>
+        <h3>{t.noMatch(term)}</h3>
         <p>{t.noMatchText}</p>
-        <Link href={`/questions?q=${encodeURIComponent(query.trim())}`} className="btn btn--sm btn--primary">{t.searchInBank}</Link>
+        <Link href={`/questions?q=${encodeURIComponent(term)}`} className="btn btn--sm btn--primary">{t.searchInBank}</Link>
       </div>
     );
   }
 
-  const inCategory = questions.filter((q) => String(q.categoryId) === String(selected.id));
-  const askable = inCategory.filter((q) => matching.has(q.id));
-  const asked = askable.find((q) => q.id === askedId) ?? askable[0];
-  const title = asked && questionTitle(asked);
+  const inCategory = found.filter((q) => String(q.categoryId) === String(selected.id));
+  const activeModule = selected.subCategories.find((s) => String(s.id) === moduleId);
+  const inView = activeModule ? inCategory.filter((q) => String(q.subCategoryId) === String(activeModule.id)) : inCategory;
+  const shown = expanded ? inView : inView.slice(0, PREVIEW);
+  const practiceSet = activeModule ? `module:${activeModule.id}` : `category:${selected.id}`;
 
   const choose = (category: Category) => {
     setChosenId(String(category.id));
-    setAskedId(pickOther(questions.filter((q) => String(q.categoryId) === String(category.id) && matching.has(q.id)))?.id);
+    setModuleId("");
+    setExpanded(false);
+  };
+  const chooseModule = (id: string) => {
+    setModuleId(id);
+    setExpanded(false);
   };
 
   const onTabKey = (e: React.KeyboardEvent, index: number) => {
@@ -92,14 +72,6 @@ export function TopicMap({ categories, query }: { categories: Category[]; query:
     const next = visible[(index + step + visible.length) % visible.length];
     choose(next);
     document.getElementById(`tech-tab-${next.id}`)?.focus();
-  };
-
-  /** Without hover, a first tap shows the question on the card; the card opens it. */
-  const onTile = (e: React.MouseEvent, id: Question["id"]) => {
-    if (!window.matchMedia("(hover: none)").matches) return;
-    e.preventDefault();
-    setAskedId(id);
-    card.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
 
   return (
@@ -132,91 +104,57 @@ export function TopicMap({ categories, query }: { categories: Category[]; query:
       <div id="tech-panel" role="tabpanel" aria-labelledby={`tech-tab-${selected.id}`} className="tmap__panel">
         {status === "loading" ? (
           <div className="skeleton-list" aria-busy="true" aria-label={t.loadingTopics}>
-            <span className="skeleton h-40" />
-            <span className="skeleton h-24" />
+            <span className="skeleton h-16" />
+            <span className="skeleton h-72" />
           </div>
         ) : status === "failed" ? (
           <div className="alert" role="alert">
             <span>{t.questionsFailed}</span>
-            <button type="button" className="btn btn--sm" onClick={() => { setStatus("loading"); load(); }}>{common.retry}</button>
+            <button type="button" className="btn btn--sm" onClick={bank.reload}>{common.retry}</button>
           </div>
-        ) : asked && title ? (
-          <article ref={card} className="ask" aria-label={t.askedCard}>
-            <div className="ask__body" key={asked.id}>
-              <p className="ask__meta">
-                <LevelBadge level={asked.level} />
-                <span>{bidi(asked.subCategoryName ?? "")}</span>
-              </p>
-              <h3 className="ask__title" dir={title.dir} lang={title.lang}>{title.text}</h3>
-            </div>
-            <div className="ask__actions">
-              <Link href={`/question/${asked.id}`} className="btn btn--sm btn--primary">
-                {t.checkAnswer} <ArrowLeft size={16} aria-hidden />
-              </Link>
-              {askable.length > 1 && (
-                <button type="button" className="btn btn--sm" onClick={() => setAskedId(pickOther(askable, asked.id)?.id)}>
-                  <Shuffle size={16} aria-hidden /> {t.another}
-                </button>
+        ) : (
+          <>
+            <div className="tmap__head">
+              <h3>{bidi(activeModule?.name ?? selected.name)}</h3>
+              {inView.length > 0 && (
+                <Link href={`/practice?set=${practiceSet}`} className="btn btn--primary">
+                  {t.practise(counts.questions(questions.filter((q) => (activeModule ? String(q.subCategoryId) === String(activeModule.id) : String(q.categoryId) === String(selected.id))).length))}
+                  <ArrowLeft size={18} aria-hidden />
+                </Link>
               )}
             </div>
-          </article>
-        ) : (
-          <p className="tmap__none">{t.noneAtLevel}</p>
-        )}
 
-        <div className="tmap__bar">
-          <div className="tmap__levels" role="group" aria-label={common.filterByLevel}>
-            {QUESTION_LEVELS.map(({ value, label }) => {
-              const rank = getQuestionLevelRank(value);
-              return (
-                <button key={value} type="button" className="tmap__level" data-level={rank} aria-pressed={level === rank} onClick={() => setLevel(level === rank ? 0 : rank)}>
-                  <LevelBars rank={rank} /> {label}
+            {selected.subCategories.length > 1 && (
+              <div className="tmap__modules" role="group" aria-label={t.pickModule}>
+                {[{ id: "", name: t.allModules }, ...selected.subCategories].map((s) => (
+                  <button key={s.id} type="button" className="filter-key" aria-pressed={String(s.id) === String(activeModule?.id ?? "")} onClick={() => chooseModule(String(s.id))}>
+                    {bidi(s.name)}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {inView.length === 0 ? (
+              <p className="tmap__none">{t.noneHere}</p>
+            ) : (
+              <ol className="rows tmap__rows">
+                {shown.map((q, i) => (
+                  <QuestionRow key={q.id} question={q} number={i + 1} show={activeModule ? [] : ["module"]} />
+                ))}
+              </ol>
+            )}
+
+            <div className="tmap__foot">
+              {inView.length > PREVIEW && (
+                <button type="button" className="btn btn--sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+                  {expanded ? t.showLess : t.showAll(counts.questions(inView.length))}
                 </button>
-              );
-            })}
-          </div>
-          <Link href={`/category/${selected.id}`} className="link">{t.openTopic(bidi(selected.name))}</Link>
-        </div>
-
-        <p className="tmap__hint">{t.tilesHint}</p>
-
-        {selected.subCategories.length === 0 ? (
-          <p className="tmap__none">{t.modulesPending}</p>
-        ) : (
-          <ul className="tmap__modules">
-            {selected.subCategories.map((sub) => {
-              const own = inCategory.filter((q) => String(q.subCategoryId) === String(sub.id));
-              return (
-                <li key={sub.id}>
-                  <Link href={`/subcategory/${sub.id}`} className="tmap__module">{bidi(sub.name)}</Link>
-                  <ul className="tmap__tiles">
-                    {own.map((q) => {
-                      const item = questionTitle(q);
-                      const rank = getQuestionLevelRank(q.level);
-                      return (
-                        <li key={q.id}>
-                          <Link
-                            href={`/question/${q.id}`}
-                            className="tile"
-                            data-level={rank}
-                            data-dim={matching.has(q.id) ? undefined : ""}
-                            data-asked={asked?.id === q.id ? "" : undefined}
-                            aria-label={`${item.text}، ${getQuestionLevelLabel(q.level)}`}
-                            title={item.text}
-                            onMouseEnter={() => matching.has(q.id) && setAskedId(q.id)}
-                            onFocus={() => matching.has(q.id) && setAskedId(q.id)}
-                            onClick={(e) => onTile(e, q.id)}
-                          >
-                            <LevelBars rank={rank} />
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </li>
-              );
-            })}
-          </ul>
+              )}
+              <Link href={activeModule ? `/subcategory/${activeModule.id}` : `/category/${selected.id}`} className="link">
+                {activeModule ? t.studyModule : t.openTopic(bidi(selected.name))}
+              </Link>
+            </div>
+          </>
         )}
       </div>
     </div>

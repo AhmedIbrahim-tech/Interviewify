@@ -1,12 +1,11 @@
 "use client";
 
-import { t, arabicOr, formatDate, bidiSafe } from '@/i18n/ar/dashboard';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { t, formatDate, bidiSafe } from '@/i18n/ar/dashboard';
+import React, { useState, useEffect } from 'react';
 import { Plus, X } from 'lucide-react';
 import DashboardLayout from '@/features/dashboard/DashboardLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { DataTable, Column, SortDirection } from '@/components/shared/DataTable';
+import { DataTable, Column } from '@/components/shared/DataTable';
 import { DataGrid, ViewToggle, type ViewMode } from '@/components/shared/DataGrid';
 import { ConfirmModal } from '@/components/shared/ConfirmModal';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -17,54 +16,72 @@ import { QuestionEditor } from '@/features/dashboard/components/QuestionEditor';
 import { SearchField } from '@/features/dashboard/components/SearchField';
 import { LoadError } from '@/features/dashboard/components/states';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
-import { fetchQuestions, removeQuestion, toggleQuestionStatus } from '@/store/slices/questionSlice';
 import { fetchCategories, fetchSubCategories } from '@/store/slices/lookupSlice';
-import { Question } from '@/types/question';
-import { QUESTION_LEVELS, getQuestionLevelLabel, getQuestionLevelRank } from '@/constants/questionLevels';
-import { notify } from '@/lib/notify';
+import { questionService } from '@/services/questionService';
+import { unwrap } from '@/lib/apiError';
+import { attempt } from '@/lib/attempt';
+import { readInt, readOption, readPage, readPageSize, readSort } from '@/lib/listQuery';
+import { useQuery } from '@/lib/useQuery';
+import { usePageInRange, useSearchBox, useUrlQuery } from '@/lib/useUrlQuery';
+import { Question, QuestionListItem, QuestionsQuery } from '@/types/question';
+import { QUESTION_LEVELS, QUESTION_LEVEL_VALUES } from '@/constants/questionLevels';
 
-type Status = 'all' | 'active' | 'draft';
+const STATUSES = ['published', 'draft'] as const;
+const SORTS = ['CreatedAt', 'Title', 'Level', 'Status'] as const;
 
 const displayTitle = (q: Question) => bidiSafe(q.titleAr?.trim() || q.title);
 const displayTitleDir = (q: Question) => (q.titleAr?.trim() ? 'rtl' : 'ltr');
+const toRow = (item: QuestionListItem): Question => ({ ...item, answer: '' });
 const statusChip = (q: Question) => <StatusBadge label={q.isActive ? t.status.published : t.status.draft} variant={q.isActive ? 'success' : 'warning'} />;
 
 const QuestionManagementPage = () => {
-    const searchParams = useSearchParams();
     const dispatch = useAppDispatch();
-    const { items: questions, loading, error } = useAppSelector(state => state.questions);
+    const isAdmin = useAppSelector((state) => state.auth.user?.role === 'Admin');
     const { categories, subCategories } = useAppSelector(state => state.lookups);
-
-    const [search, setSearch] = useState(searchParams.get('search') || '');
+    const { params, setQuery } = useUrlQuery();
+    const { draft, setDraft, search } = useSearchBox();
     const [viewMode, setViewMode] = useState<ViewMode>('table');
     const [editor, setEditor] = useState<{ question: Question | null } | null>(null);
     const [confirmState, setConfirmState] = useState<{ open: boolean; id: number | null }>({ open: false, id: null });
     const [viewingQuestion, setViewingQuestion] = useState<Question | null>(null);
-    const [filterLevel, setFilterLevel] = useState('');
-    const [filterCategoryId, setFilterCategoryId] = useState('');
-    const [filterSubCategoryId, setFilterSubCategoryId] = useState('');
-    const [filterStatus, setFilterStatus] = useState<Status>('all');
-    const [sortKey, setSortKey] = useState('createdAt');
-    const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
-    const [pageSize, setPageSize] = useState(10);
+
+    const status = isAdmin ? readOption(params, 'status', STATUSES) : undefined;
+    const level = readInt(params, 'level', 0, 3);
+    const categoryId = readInt(params, 'categoryId');
+    const subCategoryId = readInt(params, 'subCategoryId');
+    const sort = readSort(params, SORTS, 'CreatedAt', 'desc');
+    const page = readPage(params);
+    const pageSize = readPageSize(params);
+    const query: QuestionsQuery = {
+        search: search || undefined, level, categoryId, subCategoryId,
+        isActive: status && status === 'published',
+        sortBy: sort.sortBy, sortDescending: sort.sortDescending, page, pageSize,
+    };
+
+    const list = useQuery(JSON.stringify(query),
+        (signal) => unwrap(questionService.getPaged(query, signal), t.questions.loadFailed), t.questions.loadFailed);
+    // Draft counts are for admins only.
+    const statusCounts = useQuery(isAdmin ? 'counts' : null, (signal) => unwrap(questionService.getStatusCounts(signal)));
+    usePageInRange(page, list.data?.totalPages, list.loading);
+    const questions = list.data?.items.map(toRow) ?? [];
+    const refresh = () => { list.reload(); statusCounts.reload(); };
 
     useEffect(() => {
-        dispatch(fetchQuestions());
         dispatch(fetchCategories());
     }, [dispatch]);
 
     // The editor shares the module lookup, so reload the filter's modules once it closes.
     const editorOpen = editor !== null;
     useEffect(() => {
-        if (filterCategoryId && !editorOpen) {
-            dispatch(fetchSubCategories(parseInt(filterCategoryId)));
+        if (categoryId && !editorOpen) {
+            dispatch(fetchSubCategories(categoryId));
         }
-    }, [dispatch, filterCategoryId, editorOpen]);
+    }, [dispatch, categoryId, editorOpen]);
 
     const columns: Column<Question>[] = [
         {
             header: t.questions.question,
-            key: 'title',
+            key: 'Title',
             sortable: true,
             render: (q) => (
                 <>
@@ -73,74 +90,34 @@ const QuestionManagementPage = () => {
                 </>
             ),
         },
-        { header: t.questions.level, key: 'level', sortable: true, render: (q) => <LevelBadge level={q.level} /> },
-        { header: t.questions.created, key: 'createdAt', sortable: true, render: (q) => <span className="table__date">{formatDate(q.createdAt)}</span> },
-        { header: t.questions.state, key: 'isActive', sortable: true, render: statusChip },
+        { header: t.questions.level, key: 'Level', sortable: true, render: (q) => <LevelBadge level={q.level} /> },
+        { header: t.questions.created, key: 'CreatedAt', sortable: true, render: (q) => <span className="table__date">{formatDate(q.createdAt)}</span> },
+        { header: t.questions.state, key: 'Status', sortable: true, render: statusChip },
     ];
 
     const handleDelete = async (id: number) => {
         setConfirmState({ open: false, id: null });
-        const resultAction = await dispatch(removeQuestion(id));
-        if (removeQuestion.fulfilled.match(resultAction)) {
-            notify.success(t.questions.deleted);
-        } else {
-            notify.error(arabicOr(resultAction.payload, t.questions.deleteFailed));
-        }
+        if (await attempt(unwrap(questionService.remove(id)), t.questions.deleted, t.questions.deleteFailed)) refresh();
     };
 
-    const handleToggleStatus = useCallback(async (q: Question) => {
-        const resultAction = await dispatch(toggleQuestionStatus(Number(q.id)));
-        if (toggleQuestionStatus.fulfilled.match(resultAction)) {
-            notify.success(q.isActive ? t.questions.nowDraft : t.questions.nowPublished);
-        } else {
-            notify.error(arabicOr(resultAction.payload, t.questions.toggleFailed));
-        }
-    }, [dispatch]);
+    const handleToggleStatus = async (q: Question) => {
+        const success = q.isActive ? t.questions.nowDraft : t.questions.nowPublished;
+        if (await attempt(unwrap(questionService.toggleStatus(Number(q.id))), success, t.questions.toggleFailed)) refresh();
+    };
 
-    const filteredQuestions = useMemo(() => {
-        const s = search.toLowerCase();
-        const list = questions.filter(q => {
-            const matchesSearch = q.title.toLowerCase().includes(s) ||
-                (q.titleAr?.toLowerCase().includes(s) ?? false) ||
-                q.categoryName?.toLowerCase().includes(s) ||
-                q.subCategoryName?.toLowerCase().includes(s) ||
-                getQuestionLevelLabel(q.level).toLowerCase().includes(s) ||
-                String(q.level ?? '').toLowerCase().includes(s);
-            if (!matchesSearch) return false;
-            if (filterLevel !== '' && getQuestionLevelRank(q.level) !== getQuestionLevelRank(filterLevel)) return false;
-            if (filterCategoryId !== '' && Number(q.categoryId) !== Number(filterCategoryId)) return false;
-            if (filterSubCategoryId !== '' && Number(q.subCategoryId) !== Number(filterSubCategoryId)) return false;
-            if (filterStatus === 'active' && !q.isActive) return false;
-            if (filterStatus === 'draft' && q.isActive) return false;
-            return true;
-        });
-        const mult = sortDirection === 'desc' ? -1 : 1;
-        const value = (q: Question): number =>
-            sortKey === 'level' ? getQuestionLevelRank(q.level)
-                : sortKey === 'isActive' ? Number(q.isActive)
-                    : new Date(q.createdAt).getTime();
-        return list.sort((a, b) => mult * (sortKey === 'title'
-            ? displayTitle(a).localeCompare(displayTitle(b), 'ar')
-            : value(a) - value(b)));
-    }, [questions, search, filterLevel, filterCategoryId, filterSubCategoryId, filterStatus, sortKey, sortDirection]);
-
-    const filtered = Boolean(search || filterLevel || filterCategoryId || filterSubCategoryId || filterStatus !== 'all');
+    const filtered = Boolean(search || level !== undefined || categoryId || subCategoryId || status);
     const resetFilters = () => {
-        setSearch('');
-        setFilterLevel('');
-        setFilterCategoryId('');
-        setFilterSubCategoryId('');
-        setFilterStatus('all');
+        setDraft('');
+        setQuery({ q: null, level: null, categoryId: null, subCategoryId: null, status: null });
     };
 
-    const published = questions.filter(q => q.isActive).length;
-    const statusTabs: { value: Status; label: string; count: number }[] = [
-        { value: 'all', label: t.questions.all, count: questions.length },
-        { value: 'active', label: t.questions.publishedTab, count: published },
-        { value: 'draft', label: t.questions.drafts, count: questions.length - published },
+    const statusTabs = [
+        { value: undefined, label: t.questions.all, count: statusCounts.data?.total },
+        { value: 'published', label: t.questions.publishedTab, count: statusCounts.data?.published },
+        { value: 'draft', label: t.questions.drafts, count: statusCounts.data?.drafts },
     ];
 
-    const empty = error ? null : filtered ? (
+    const empty = list.error ? null : filtered ? (
         <div className="empty">
             <h2>{t.questions.noMatchTitle}</h2>
             <p>{t.questions.noMatchText}</p>
@@ -163,7 +140,14 @@ const QuestionManagementPage = () => {
         isPublished: (q: Question) => q.isActive,
         openHref: (q: Question) => `/question/${q.id}`,
     };
-    const firstLoad = loading && questions.length === 0;
+    const firstLoad = list.loading && !list.data;
+    const paging = {
+        page,
+        pageSize,
+        total: list.data?.totalCount ?? 0,
+        onPage: (next: number) => setQuery({ page: next }),
+        onPageSize: (size: number) => setQuery({ size }),
+    };
 
     return (
         <DashboardLayout>
@@ -178,43 +162,45 @@ const QuestionManagementPage = () => {
                 }
             />
 
-            {error && <LoadError message={arabicOr(error, t.questions.loadFailed)} onRetry={() => dispatch(fetchQuestions())} />}
+            {list.error && <LoadError message={list.error.message} onRetry={list.reload} />}
 
             <div className="toolbar">
-                <div className="segmented" role="group" aria-label={t.questions.statusLabel}>
-                    {statusTabs.map((tab) => (
-                        <button key={tab.value} type="button" aria-pressed={filterStatus === tab.value} onClick={() => setFilterStatus(tab.value)}>
-                            {tab.label} <span className="tabular-nums">{tab.count}</span>
-                        </button>
-                    ))}
-                </div>
+                {isAdmin && (
+                    <div className="segmented" role="group" aria-label={t.questions.statusLabel}>
+                        {statusTabs.map((tab) => (
+                            <button key={tab.label} type="button" aria-pressed={status === tab.value} onClick={() => setQuery({ status: tab.value })}>
+                                {tab.label} <span className="tabular-nums">{tab.count}</span>
+                            </button>
+                        ))}
+                    </div>
+                )}
                 <div className="toolbar__end">
                     <ViewToggle value={viewMode} onChange={setViewMode} />
                 </div>
             </div>
 
             <div className="toolbar">
-                <SearchField value={search} onChange={setSearch} label={t.questions.search} />
+                <SearchField value={draft} onChange={setDraft} label={t.questions.search} />
             </div>
             <div className="filters">
                 <CustomSelect
                     label={t.questions.level}
-                    options={[{ value: '', label: t.questions.allLevels }, ...QUESTION_LEVELS]}
-                    value={filterLevel}
-                    onChange={(v) => setFilterLevel(String(v))}
+                    options={[{ value: '', label: t.questions.allLevels }, ...QUESTION_LEVELS.map((o) => ({ value: String(QUESTION_LEVEL_VALUES[o.value]), label: o.label }))]}
+                    value={String(level ?? '')}
+                    onChange={(value) => setQuery({ level: value })}
                 />
                 <CustomSelect
                     label={t.questions.category}
                     options={[{ value: '', label: t.questions.allCategories }, ...categories.map((o) => ({ ...o, label: bidiSafe(o.label) }))]}
-                    value={filterCategoryId}
-                    onChange={(v) => { setFilterCategoryId(String(v)); setFilterSubCategoryId(''); }}
+                    value={String(categoryId ?? '')}
+                    onChange={(value) => setQuery({ categoryId: value, subCategoryId: null })}
                 />
                 <CustomSelect
                     label={t.questions.module}
-                    options={[{ value: '', label: t.questions.allModules }, ...(filterCategoryId ? subCategories.map((o) => ({ ...o, label: bidiSafe(o.label) })) : [])]}
-                    value={filterSubCategoryId}
-                    onChange={(v) => setFilterSubCategoryId(String(v))}
-                    disabled={!filterCategoryId}
+                    options={[{ value: '', label: t.questions.allModules }, ...(categoryId ? subCategories.map((o) => ({ ...o, label: bidiSafe(o.label) })) : [])]}
+                    value={String(subCategoryId ?? '')}
+                    onChange={(value) => setQuery({ subCategoryId: value })}
+                    disabled={!categoryId}
                 />
                 {filtered && (
                     <button type="button" className="btn" onClick={resetFilters}>
@@ -224,11 +210,12 @@ const QuestionManagementPage = () => {
                 )}
             </div>
 
-            <p className="summary" role="status">{firstLoad ? '' : t.questions.shown(filteredQuestions.length, questions.length)}</p>
+            <p className="summary" role="status">{list.data ? t.questions.found(list.data.totalCount) : ''}</p>
 
             {viewMode === 'grid' ? (
                 <DataGrid
-                    data={filteredQuestions}
+                    data={questions}
+                    paging={paging}
                     loading={firstLoad}
                     empty={empty}
                     {...actions}
@@ -247,20 +234,19 @@ const QuestionManagementPage = () => {
             ) : (
                 <DataTable
                     label={t.questions.title}
-                    data={filteredQuestions}
+                    data={questions}
+                    paging={paging}
                     columns={columns}
                     loading={firstLoad}
                     empty={empty}
-                    pageSize={pageSize}
-                    onPageSizeChange={setPageSize}
-                    sortKey={sortKey}
-                    sortDirection={sortDirection}
-                    onSort={(key, direction) => { setSortKey(key); setSortDirection(direction); }}
+                    sortKey={sort.sortBy}
+                    sortDirection={sort.direction}
+                    onSort={(key, direction) => setQuery({ sort: key, dir: direction })}
                     {...actions}
                 />
             )}
 
-            {editor && <QuestionEditor question={editor.question} onClose={() => setEditor(null)} />}
+            {editor && <QuestionEditor question={editor.question} onClose={() => setEditor(null)} onSaved={refresh} />}
             {viewingQuestion && <QuestionViewModal question={viewingQuestion} onClose={() => setViewingQuestion(null)} />}
 
             <ConfirmModal

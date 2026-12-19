@@ -6,7 +6,7 @@ namespace Infrastructure.Data;
 /// <summary>
 /// Main database context. Database is created at runtime via EnsureCreatedAsync (no migrations).
 /// </summary>
-public class ApplicationDbContext : DbContext
+public sealed class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 

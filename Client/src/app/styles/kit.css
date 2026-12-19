@@ -15,6 +15,7 @@
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; box-shadow: none; cursor: not-allowed; pointer-events: none; }
   .btn--primary { background: var(--mint); color: var(--on-accent); }
   .btn--sun { background: var(--sun); color: var(--on-accent); }
+  .btn--coral { background: var(--coral); color: var(--on-accent); }
   .btn--danger { background: var(--coral); color: var(--on-accent); }
   .btn--ink { background: var(--ink); color: var(--cream); }
   .btn--ghost { border-color: transparent; background: transparent; box-shadow: none; }
@@ -49,6 +50,8 @@
     transition: box-shadow var(--dur) var(--ease);
   }
   .textarea { min-height: 12rem; resize: vertical; line-height: 1.7; }
+  .field__error { padding-inline-start: 0.5rem; border-inline-start: 4px solid var(--coral); font-weight: 700; font-size: 0.8125rem; }
+  .input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--coral); }
   .input::placeholder, .textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--mint), 0 0 0 5px var(--ink); }
   .input:disabled, .select:disabled { opacity: 0.55; cursor: not-allowed; background: var(--band); }

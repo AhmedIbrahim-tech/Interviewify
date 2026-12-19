@@ -1,5 +1,6 @@
 import { t } from '@/i18n/ar/dashboard';
 import React from "react";
+import { TableFoot, type Paging } from "./TableFoot";
 import { CircleCheck, CircleDashed, ExternalLink, Eye, LayoutGrid, List, Pencil, Trash2 } from "lucide-react";
 
 export interface RowActionHandlers<T> {
@@ -63,9 +64,10 @@ interface DataGridProps<T> extends RowActionHandlers<T> {
     loading?: boolean;
     empty: React.ReactNode;
     renderItem: (item: T) => React.ReactNode;
+    paging: Paging;
 }
 
-export function DataGrid<T extends { id: string | number }>({ data, loading = false, empty, renderItem, ...handlers }: DataGridProps<T>) {
+export function DataGrid<T extends { id: string | number }>({ data, loading = false, empty, renderItem, paging, ...handlers }: DataGridProps<T>) {
     if (loading) {
         return (
             <div className="cards" role="status">
@@ -77,6 +79,7 @@ export function DataGrid<T extends { id: string | number }>({ data, loading = fa
     if (data.length === 0) return <>{empty}</>;
 
     return (
+        <>
         <ul className="cards">
             {data.map((item) => (
                 <li key={item.id} className="panel">
@@ -85,5 +88,9 @@ export function DataGrid<T extends { id: string | number }>({ data, loading = fa
                 </li>
             ))}
         </ul>
+        <div className="table-wrap cards__pages">
+            <TableFoot {...paging} shown={data.length} />
+        </div>
+        </>
     );
 }

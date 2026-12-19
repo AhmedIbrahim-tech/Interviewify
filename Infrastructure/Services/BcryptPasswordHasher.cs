@@ -1,8 +1,8 @@
-using Application.Interfaces;
+using Application.Abstractions;
 
 namespace Infrastructure.Services;
 
-public class BcryptPasswordHasher : IPasswordHasher
+public sealed class BcryptPasswordHasher : IPasswordHasher
 {
     public string Hash(string password) => BCrypt.Net.BCrypt.HashPassword(password);
 

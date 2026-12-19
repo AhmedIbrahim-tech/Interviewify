@@ -5,20 +5,39 @@ export interface User {
     email: string;
     role: string;
     status: string;
-    profilePicture?: string;
+    profilePicture?: string | null;
+    version?: string | null;
+}
+
+export interface UsersQuery {
+    search?: string;
+    role?: 'Admin' | 'User';
+    status?: 'Active' | 'Inactive';
+    sortBy?: 'Name' | 'Email' | 'Role' | 'Status';
+    sortDescending?: boolean;
+    page?: number;
+    pageSize?: number;
+}
+
+export interface UserSummary {
+    total: number;
+    active: number;
+    admins: number;
 }
 
 export interface CreateUserDto {
     fullName: string;
     email: string;
-    password?: string;
+    password: string;
     role: string;
     profilePicture?: string;
 }
 
+/** Update semantics: an absent field is left as it is, an empty string clears it. */
 export interface UpdateUserDto {
     fullName: string;
     email: string;
-    role: string;
+    role?: string;
     profilePicture?: string;
+    version?: string | null;
 }

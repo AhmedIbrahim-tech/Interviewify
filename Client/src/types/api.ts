@@ -1,16 +1,12 @@
-/** Standard API response body. statusCode is not sent by the backend; use axios response.status when needed. */
+/** The one response envelope of the API, for success and failure alike. */
 export interface ApiResponse<T> {
-    data: T;
     isSuccess: boolean;
-    message: string;
-    statusCode?: number;
-    errors?: string[];
-}
-
-export interface PaginatedResponse<T> extends ApiResponse<T[]> {
-    pageIndex: number;
-    pageSize: number;
-    count: number;
+    data: T;
+    message?: string | null;
+    errors?: string[] | null;
+    code?: string | null;
+    fieldErrors?: Record<string, string[]> | null;
+    traceId?: string | null;
 }
 
 export interface PagedResult<T> {
@@ -18,5 +14,5 @@ export interface PagedResult<T> {
     totalCount: number;
     pageIndex: number;
     pageSize: number;
-    totalPages?: number;
+    totalPages: number;
 }

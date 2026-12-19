@@ -1,9 +1,9 @@
+using Application.Abstractions;
 using System.Security.Claims;
-using Application.Interfaces;
 
 namespace API.Services;
 
-public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
+public sealed class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
 {
     public int GetUserId()
     {

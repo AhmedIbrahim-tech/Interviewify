@@ -1,19 +1,14 @@
+using Application.Abstractions;
+using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using Application.Interfaces;
-using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Services;
 
-public class JwtTokenService : ITokenService
+public sealed class JwtTokenService(Microsoft.Extensions.Options.IOptions<JwtSettings> options) : ITokenService
 {
-    private readonly JwtSettings _settings;
-
-    public JwtTokenService(Microsoft.Extensions.Options.IOptions<JwtSettings> options)
-    {
-        _settings = options.Value;
-    }
+    private readonly JwtSettings _settings = options.Value;
 
     public string GenerateAccessToken(int userId, string email, string fullName, string role)
     {
@@ -49,7 +44,7 @@ public class JwtTokenService : ITokenService
         DateTime.UtcNow.AddMinutes(_settings.ExpiryMinutes);
 }
 
-public class JwtSettings
+public sealed class JwtSettings
 {
     public const string SectionName = "Jwt";
     public string Key { get; set; } = string.Empty;

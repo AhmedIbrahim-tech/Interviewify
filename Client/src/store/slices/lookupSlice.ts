@@ -7,6 +7,8 @@ interface LookupState {
     subCategories: LookupDto[];
     users: LookupDto[];
     statuses: LookupDto[];
+    /** Only the newest module request may fill the list. */
+    subCategoriesRequest: string | null;
     loading: boolean;
     error: string | null;
 }
@@ -17,6 +19,7 @@ const initialState: LookupState = {
     subCategories: [],
     users: [],
     statuses: [],
+    subCategoriesRequest: null,
     loading: false,
     error: null,
 };
@@ -61,8 +64,12 @@ const lookupSlice = createSlice({
                 state.categories = action.payload;
             })
             // Sub Categories
+            .addCase(fetchSubCategories.pending, (state, action) => {
+                state.subCategoriesRequest = action.meta.requestId;
+                state.subCategories = [];
+            })
             .addCase(fetchSubCategories.fulfilled, (state, action) => {
-                state.subCategories = action.payload;
+                if (state.subCategoriesRequest === action.meta.requestId) state.subCategories = action.payload;
             })
             // Users
             .addCase(fetchUsers.fulfilled, (state, action) => {

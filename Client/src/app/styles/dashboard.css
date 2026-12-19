@@ -72,6 +72,8 @@
   .table__date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
   .table .table__actions { text-align: end; }
   .row-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; }
+  .cards__pages { margin-top: 1rem; }
+  .cards__pages .table-foot { border-top: 0; }
   .table-foot__size { display: flex; align-items: center; gap: 0.5rem; }
   .table-foot__size .select { width: 5.5rem; }
   .identity { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }

@@ -1,6 +1,7 @@
 import { t } from '@/i18n/ar/dashboard';
-import React, { useId, useState } from "react";
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
+import React from "react";
+import { ArrowUpDown, ChevronDown, ChevronUp } from "lucide-react";
+import { TableFoot, type Paging } from "./TableFoot";
 import { RowActions, type RowActionHandlers } from "./DataGrid";
 
 export interface Column<T> {
@@ -11,7 +12,9 @@ export interface Column<T> {
     render?: (item: T) => React.ReactNode;
 }
 
-export type SortDirection = "asc" | "desc";
+import type { SortDirection } from "@/lib/listQuery";
+
+export type { SortDirection };
 
 interface DataTableProps<T> extends RowActionHandlers<T> {
     data: T[];
@@ -20,8 +23,7 @@ interface DataTableProps<T> extends RowActionHandlers<T> {
     label: string;
     empty: React.ReactNode;
     loading?: boolean;
-    pageSize?: number;
-    onPageSizeChange?: (size: number) => void;
+    paging: Paging;
     sortKey?: string;
     sortDirection?: SortDirection;
     onSort?: (key: string, direction: SortDirection) => void;
@@ -33,23 +35,12 @@ export function DataTable<T extends { id: string | number }>({
     label,
     empty,
     loading = false,
-    pageSize: givenPageSize = 10,
-    onPageSizeChange,
+    paging,
     sortKey,
     sortDirection,
     onSort,
     ...handlers
 }: DataTableProps<T>) {
-    const sizeId = useId();
-    const [internalPageSize, setInternalPageSize] = useState(givenPageSize);
-    const pageSize = onPageSizeChange ? givenPageSize : internalPageSize;
-    const [page, setPage] = useState(1);
-    const [seenLength, setSeenLength] = useState(data.length);
-    if (seenLength !== data.length) {
-        setSeenLength(data.length);
-        setPage(1);
-    }
-
     if (loading) {
         return (
             <div className="skeleton-list" role="status">
@@ -59,16 +50,6 @@ export function DataTable<T extends { id: string | number }>({
         );
     }
     if (data.length === 0) return <>{empty}</>;
-
-    const totalPages = Math.ceil(data.length / pageSize);
-    const current = Math.min(page, totalPages);
-    const start = (current - 1) * pageSize;
-    const rows = data.slice(start, start + pageSize);
-
-    const changePageSize = (size: number) => {
-        (onPageSizeChange ?? setInternalPageSize)(size);
-        setPage(1);
-    };
 
     return (
         <div className="table-wrap">
@@ -96,7 +77,7 @@ export function DataTable<T extends { id: string | number }>({
                         </tr>
                     </thead>
                     <tbody role="rowgroup">
-                        {rows.map((item) => (
+                        {data.map((item) => (
                             <tr key={item.id} role="row">
                                 {columns.map((col, i) => (
                                     <td key={col.key as string} role="cell" data-label={col.header} className={i === 0 ? "table__main" : undefined}>
@@ -112,23 +93,7 @@ export function DataTable<T extends { id: string | number }>({
                 </table>
             </div>
 
-            <div className="table-foot">
-                <div className="table-foot__size">
-                    <label htmlFor={sizeId}>{t.table.rowsPerPage}</label>
-                    <select id={sizeId} className="select" value={pageSize} onChange={(e) => changePageSize(Number(e.target.value))}>
-                        {[10, 25, 50].map((n) => <option key={n} value={n}>{n}</option>)}
-                    </select>
-                </div>
-                <div className="pagination__nav">
-                    <span className="tabular-nums"><bdi dir="ltr">{start + 1}-{start + rows.length}</bdi> {t.table.of} {data.length}</span>
-                    <button type="button" className="icon-btn" disabled={current <= 1} onClick={() => setPage(current - 1)} aria-label={t.table.previous}>
-                        <ChevronLeft size={18} className="icon-dir" />
-                    </button>
-                    <button type="button" className="icon-btn" disabled={current >= totalPages} onClick={() => setPage(current + 1)} aria-label={t.table.next}>
-                        <ChevronRight size={18} className="icon-dir" />
-                    </button>
-                </div>
-            </div>
+            <TableFoot {...paging} shown={data.length} />
         </div>
     );
 }

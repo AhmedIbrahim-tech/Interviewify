@@ -2,6 +2,7 @@ import { t } from '@/i18n/ar/dashboard';
 import { useEffect, useRef, useState } from 'react';
 import { questionService } from '@/services/questionService';
 import { notify } from '@/lib/notify';
+import { toApiError, unwrap } from '@/lib/apiError';
 import type { Question } from '@/types/question';
 
 /**
@@ -16,20 +17,16 @@ export function useQuestionDetail(id: number | null, onFail: () => void) {
 
     useEffect(() => {
         if (id === null) return;
-        let cancelled = false;
-        const failed = () => {
-            if (cancelled) return;
-            notify.error(t.questions.detailFailed);
-            fail.current();
-        };
-        questionService.getQuestionById(id)
-            .then((res) => {
-                if (cancelled) return;
-                if (res.isSuccess && res.data) setDetail(res.data);
-                else failed();
-            })
-            .catch(failed);
-        return () => { cancelled = true; };
+        const controller = new AbortController();
+        unwrap(questionService.getById(id, controller.signal)).then(
+            (question) => { if (!controller.signal.aborted) setDetail(question); },
+            (error: unknown) => {
+                if (controller.signal.aborted) return;
+                notify.error(toApiError(error, t.questions.detailFailed).message);
+                fail.current();
+            },
+        );
+        return () => controller.abort();
     }, [id]);
 
     return detail;

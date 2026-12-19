@@ -9,11 +9,14 @@ import { logout, logoutUser } from "@/store/slices/authSlice";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Brand } from "@/components/layout/Brand";
 import { common } from "@/i18n/ar/common";
+import { review } from "@/i18n/ar/study";
+import { needsReview, useProgress } from "@/lib/progress";
 
 export function SiteHeader() {
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const { user, isAuthenticated } = useAppSelector((state) => state.auth);
+  const due = Object.values(useProgress().ratings).filter(needsReview).length;
 
   const handleLogout = async () => {
     await dispatch(logoutUser());
@@ -28,6 +31,10 @@ export function SiteHeader() {
         <nav className="site-header__nav" aria-label={common.mainNav}>
           <Link href="/questions" className="site-header__link" aria-current={pathname === "/questions" ? "page" : undefined}>
             {common.questionBank}
+          </Link>
+          <Link href="/review" className="site-header__link" aria-current={pathname === "/review" ? "page" : undefined}>
+            {review.nav}
+            {due > 0 && <span className="chip chip--sun">{due}</span>}
           </Link>
           <ThemeToggle />
           {isAuthenticated ? (

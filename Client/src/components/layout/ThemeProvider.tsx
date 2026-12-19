@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useSyncExternalStore } from 'react';
 
 const THEME_KEY = 'interviewify-theme';
 
@@ -14,13 +14,13 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
-  const stored = localStorage.getItem(THEME_KEY) as Theme | null;
-  if (stored === 'light' || stored === 'dark') return stored;
-  if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
-  return 'light';
-}
+// The <html> class is the source of truth: the inline script in the root layout sets it before paint.
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+const currentTheme = (): Theme => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
@@ -28,32 +28,18 @@ function applyTheme(theme: Theme) {
   root.classList.add(theme);
   try {
     localStorage.setItem(THEME_KEY, theme);
-  } catch (_) {}
+  } catch {
+    // Storage can be blocked; the theme then lasts only for this visit.
+  }
+  listeners.forEach((listener) => listener());
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('light');
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    const initial = getInitialTheme();
-    setThemeState(initial);
-    applyTheme(initial);
-    setMounted(true);
-  }, []);
-
-  const setTheme = (next: Theme) => {
-    setThemeState(next);
-    applyTheme(next);
-  };
-
-  const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-  };
+  const theme = useSyncExternalStore(subscribe, currentTheme, (): Theme => 'light');
+  const toggleTheme = () => applyTheme(theme === 'light' ? 'dark' : 'light');
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme: applyTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

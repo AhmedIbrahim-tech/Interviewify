@@ -1,6 +1,9 @@
+using API.Routing;
 using Application.Common;
-using Application.Features.Questions;
-using API.Routes;
+using Application.Features.Questions.DTOs.Requests;
+using Application.Features.Questions.DTOs.Responses;
+using Application.Features.Questions.Queries;
+using Application.Features.Questions.Services;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,46 +11,48 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers;
 
 [ApiController]
-[Route(ApiRoutes.Questions.Controller)]
-public class QuestionsController(IQuestionService service) : ControllerBase
+[Route(Router.Questions.Controller)]
+public sealed class QuestionsController(IQuestionService service) : ControllerBase
 {
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> GetAll([FromQuery] QuestionListFilter? filter, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetAll([FromQuery] QuestionQuery query, CancellationToken cancellationToken = default)
     {
-        var f = filter ?? new QuestionListFilter();
-        // Drafts are for admins: they see everything unless they filter; everyone else sees published only.
-        var isActive = User.IsInRole("Admin") ? (Request.Query.ContainsKey("isActive") ? f.IsActive : null) : true;
-        var page = f.Page < 1 ? 1 : f.Page;
-        var pageSize = f.PageSize is < 1 or > 100 ? 20 : f.PageSize;
-        var filterApplied = f with { IsActive = isActive, Page = page, PageSize = pageSize, SortBy = f.SortBy ?? "CreatedAt" };
-        var result = await service.GetPagedAsync(filterApplied, cancellationToken);
+        // Drafts are for admins; everyone else sees published questions whatever they ask for.
+        if (!User.IsInRole("Admin")) (query.IsActive, query.PublicOnly) = (true, true);
+        var result = await service.GetPagedAsync(query, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
-    [HttpGet(ApiRoutes.Questions.ByCategoryId)]
+
+    [HttpGet(Router.Questions.StatusCounts)]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetStatusCounts(CancellationToken cancellationToken) =>
+        Ok(await service.GetStatusCountsAsync(cancellationToken));
+
+    [HttpGet(Router.Questions.ByCategoryId)]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<IReadOnlyList<QuestionResponseDto>>>> GetByCategoryId(int categoryId, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<IReadOnlyList<QuestionResponse>>>> GetByCategoryId(int categoryId, CancellationToken cancellationToken)
     {
         var result = await service.GetByCategoryIdAsync(categoryId, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpGet(ApiRoutes.Questions.BySubCategoryId)]
+    [HttpGet(Router.Questions.BySubCategoryId)]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<IReadOnlyList<QuestionResponseDto>>>> GetBySubCategoryId(int subCategoryId, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<IReadOnlyList<QuestionResponse>>>> GetBySubCategoryId(int subCategoryId, CancellationToken cancellationToken)
     {
         var result = await service.GetBySubCategoryIdAsync(subCategoryId, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpGet(ApiRoutes.Questions.Id)]
+    [HttpGet(Router.Questions.Id)]
     [AllowAnonymous]
-    public async Task<ActionResult<ApiResult<QuestionResponseDto?>>> GetById(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<QuestionResponse?>>> GetById(int id, CancellationToken cancellationToken)
     {
-        var result = await service.GetByIdAsync(id, cancellationToken);
+        var result = await service.GetByIdAsync(id, User.IsInRole("Admin"), cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         if (result.Data == null) return NotFound(result);
         return Ok(result);
@@ -55,32 +60,32 @@ public class QuestionsController(IQuestionService service) : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResult<QuestionResponseDto>>> Create([FromBody] CreateQuestionDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<QuestionResponse>>> Create([FromBody] CreateQuestionRequest dto, CancellationToken cancellationToken)
     {
         var result = await service.CreateAsync(dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return CreatedAtAction(nameof(GetById), new { id = result.Data!.Id }, result);
     }
 
-    [HttpPut(ApiRoutes.Questions.Id)]
+    [HttpPut(Router.Questions.Id)]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResult<QuestionResponseDto>>> Update(int id, [FromBody] UpdateQuestionDto dto, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<QuestionResponse>>> Update(int id, [FromBody] UpdateQuestionRequest dto, CancellationToken cancellationToken)
     {
         var result = await service.UpdateAsync(id, dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpPatch(ApiRoutes.Questions.ToggleStatus)]
+    [HttpPatch(Router.Questions.ToggleStatus)]
     [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<ApiResult<QuestionResponseDto>>> ToggleStatus(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResult<QuestionResponse>>> ToggleStatus(int id, CancellationToken cancellationToken)
     {
         var result = await service.ToggleStatusAsync(id, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpDelete(ApiRoutes.Questions.Id)]
+    [HttpDelete(Router.Questions.Id)]
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ApiResult<bool>>> Delete(int id, CancellationToken cancellationToken)
     {

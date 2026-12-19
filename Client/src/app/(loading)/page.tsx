@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Search } from "lucide-react";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { fetchCategories } from "@/store/slices/categorySlice";
+import { unwrap } from "@/lib/apiError";
+import { useQuery } from "@/lib/useQuery";
+import { categoryService } from "@/services/categoryService";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { TopicMap } from "@/features/home/TopicMap";
@@ -13,16 +14,17 @@ import { common } from "@/i18n/ar/common";
 import { home as t } from "@/i18n/ar/public";
 import { normalizeSearch } from "@/lib/content";
 import { bidi } from "@/lib/bidi";
+import { study } from "@/i18n/ar/study";
+import { useProgress } from "@/lib/progress";
 
 const QUICK_FILTERS = ["C#", "ASP.NET", "SQL", "EF Core", "React"];
 
 export default function Home() {
-  const dispatch = useAppDispatch();
-  const { items: categories, loading, error } = useAppSelector((state) => state.categories);
+  const topics = useQuery("topics", (signal) => unwrap(categoryService.getAll(true, signal)));
+  const categories = topics.data ?? [];
+  const loading = topics.loading && !topics.data;
   const [search, setSearch] = useState("");
-
-  const load = useCallback(() => { dispatch(fetchCategories({ activeOnly: true })); }, [dispatch]);
-  useEffect(() => { load(); }, [load]);
+  const { lastQuestionId } = useProgress();
 
   const matches = (term: string) => {
     const q = normalizeSearch(term);
@@ -47,6 +49,11 @@ export default function Home() {
             <p className="hero__lead">
               {t.lead}
             </p>
+            {lastQuestionId && (
+              <Link href={`/question/${lastQuestionId}`} className="btn btn--sm btn--sun mt-4">
+                {study.resume}
+              </Link>
+            )}
             <div className="hero__search input-wrap">
               <Search size={20} aria-hidden />
               <input
@@ -101,10 +108,10 @@ export default function Home() {
             <div className="skeleton-list" aria-busy="true" aria-label={t.loadingTopics}>
               {[1, 2].map((i) => <span key={i} className="skeleton h-32" />)}
             </div>
-          ) : error ? (
+          ) : topics.error ? (
             <div className="alert" role="alert">
-              <span>{t.loadFailed} {error}</span>
-              <button type="button" className="btn btn--sm" onClick={load}>{common.retry}</button>
+              <span>{t.loadFailed} {topics.error.message}</span>
+              <button type="button" className="btn btn--sm" onClick={topics.reload}>{common.retry}</button>
             </div>
           ) : categories.length === 0 ? (
             <div className="empty">

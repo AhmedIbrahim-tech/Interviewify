@@ -7,36 +7,17 @@ import { CustomSelect } from '@/components/shared/CustomSelect';
 import { AnswerContent } from '@/components/shared/AnswerContent';
 import { QUESTION_LEVELS } from '@/constants/questionLevels';
 import type { QuestionLevel } from '@/constants/questionLevels';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { addQuestion, editQuestion } from '@/store/slices/questionSlice';
+import { useAppSelector } from '@/store/hooks';
+import { toApiError, unwrap } from '@/lib/apiError';
+import { questionCreate, questionUpdate, toQuestionForm, type QuestionForm as FormData } from '@/lib/formPayloads';
+import { questionService } from '@/services/questionService';
+import { FieldError, invalidProps } from '@/components/shared/FieldError';
 import { notify } from '@/lib/notify';
 import type { Question } from '@/types/question';
 import { useQuestionDetail } from './useQuestionDetail';
 import { Skeletons } from './states';
 import { arabicValidity } from './validity';
-import { t, arabicOr, bidiSafe } from '@/i18n/ar/dashboard';
-
-interface FormData {
-    title: string;
-    titleAr: string;
-    answer: string;
-    answerAr: string;
-    categoryId: string;
-    subCategoryId: string;
-    level: QuestionLevel;
-    isActive: boolean;
-}
-
-const toForm = (q: Question): FormData => ({
-    title: q.title,
-    titleAr: q.titleAr ?? '',
-    answer: q.answer ?? '',
-    answerAr: q.answerAr ?? '',
-    categoryId: q.categoryId.toString(),
-    subCategoryId: q.subCategoryId.toString(),
-    level: (q.level ?? 'Junior') as QuestionLevel,
-    isActive: q.isActive,
-});
+import { t, bidiSafe } from '@/i18n/ar/dashboard';
 
 const SNIPPETS = [
     { label: t.questions.code, name: t.questions.codeBlock, text: '\n```\n\n```\n' },
@@ -44,7 +25,7 @@ const SNIPPETS = [
     { label: 'JavaScript', name: `${t.questions.codeBlock} JavaScript`, text: '\n```javascript\n\n```\n' },
 ];
 
-function AnswerField({ lang, value, onChange }: { lang: 'en' | 'ar'; value: string; onChange: (value: string) => void }) {
+function AnswerField({ lang, value, onChange, error }: { lang: 'en' | 'ar'; value: string; onChange: (value: string) => void; error?: string }) {
     const ref = useRef<HTMLTextAreaElement>(null);
     const [preview, setPreview] = useState(false);
     const id = `question-answer-${lang}`;
@@ -83,7 +64,9 @@ function AnswerField({ lang, value, onChange }: { lang: 'en' | 'ar'; value: stri
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={lang === 'ar' ? t.questions.answerArPlaceholder : undefined}
+                {...invalidProps(error, id)}
             />
+            <FieldError field={id} message={error} />
             {preview && (
                 <div className="editor__preview">
                     {value.trim() ? <AnswerContent content={value} lang={lang} compact /> : <p className="hint">{t.questions.nothingToPreview}</p>}
@@ -93,10 +76,9 @@ function AnswerField({ lang, value, onChange }: { lang: 'en' | 'ar'; value: stri
     );
 }
 
-function QuestionForm({ question, detail, onClose }: { question: Question | null; detail: Question | null; onClose: () => void }) {
-    const dispatch = useAppDispatch();
+function QuestionFields({ detail, onClose, onSaved }: { detail: Question | null; onClose: () => void; onSaved: () => void }) {
     const categories = useAppSelector((state) => state.lookups.categories);
-    const [formData, setFormData] = useState<FormData>(() => detail ? toForm(detail) : {
+    const [formData, setFormData] = useState<FormData>(() => detail ? toQuestionForm(detail) : {
         title: '',
         titleAr: '',
         answer: '',
@@ -108,6 +90,7 @@ function QuestionForm({ question, detail, onClose }: { question: Question | null
     });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
+    const [fields, setFields] = useState<Record<string, string>>({});
     const set = (patch: Partial<FormData>) => setFormData((prev) => ({ ...prev, ...patch }));
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -117,29 +100,24 @@ function QuestionForm({ question, detail, onClose }: { question: Question | null
             return;
         }
         setError('');
+        setFields({});
         setSaving(true);
-        const data = {
-            title: formData.title,
-            titleAr: formData.titleAr || null,
-            answer: formData.answer,
-            answerAr: formData.answerAr || null,
-            categoryId: parseInt(formData.categoryId),
-            subCategoryId: parseInt(formData.subCategoryId),
-            level: formData.level,
-            isActive: formData.isActive,
-        };
-        const result = question
-            ? await dispatch(editQuestion({ id: Number(question.id), data }))
-            : await dispatch(addQuestion(data));
-        setSaving(false);
-
-        if (addQuestion.fulfilled.match(result) || editQuestion.fulfilled.match(result)) {
-            notify.success(question ? t.questions.updated : t.questions.created_);
+        try {
+            await unwrap(
+                detail
+                    ? questionService.update(Number(detail.id), questionUpdate(formData, detail))
+                    : questionService.create(questionCreate(formData)),
+                t.questions.saveFailed,
+            );
+            notify.success(detail ? t.questions.updated : t.questions.created_);
+            onSaved();
             onClose();
-        } else {
-            const message = arabicOr(result.payload, t.questions.saveFailed);
+        } catch (failure) {
+            const { message, fieldErrors } = toApiError(failure, t.questions.saveFailed);
             setError(message);
-            notify.error(message);
+            setFields(fieldErrors);
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -165,17 +143,22 @@ function QuestionForm({ question, detail, onClose }: { question: Question | null
                     />
                     <CustomSelect label={t.questions.level} options={QUESTION_LEVELS} value={formData.level} onChange={(val) => set({ level: val as QuestionLevel })} />
                 </div>
+                <FieldError field="question-category" message={fields.categoryId} />
+                <FieldError field="question-module" message={fields.subCategoryId} />
+                <FieldError field="question-level" message={fields.level} />
                 <div className="field">
                     <label className="label" htmlFor="question-title-ar">{t.questions.titleAr}</label>
-                    <input id="question-title-ar" className="input" required {...arabicValidity} dir="rtl" lang="ar" value={formData.titleAr} onChange={(e) => set({ titleAr: e.target.value })} placeholder={t.questions.titleArPlaceholder} />
+                    <input id="question-title-ar" className="input" required {...arabicValidity} dir="rtl" lang="ar" value={formData.titleAr} onChange={(e) => set({ titleAr: e.target.value })} placeholder={t.questions.titleArPlaceholder} {...invalidProps(fields.titleAr, 'question-title-ar')} />
+                    <FieldError field="question-title-ar" message={fields.titleAr} />
                 </div>
-                <AnswerField lang="ar" value={formData.answerAr} onChange={(answerAr) => set({ answerAr })} />
+                <AnswerField lang="ar" error={fields.answerAr} value={formData.answerAr} onChange={(answerAr) => set({ answerAr })} />
                 <h3 className="source__title">{t.questions.sourceText}</h3>
                 <div className="field">
                     <label className="label" htmlFor="question-title">{t.questions.titleEn}</label>
-                    <input id="question-title" className="input" required {...arabicValidity} dir="ltr" lang="en" value={formData.title} onChange={(e) => set({ title: e.target.value })} />
+                    <input id="question-title" className="input" required {...arabicValidity} dir="ltr" lang="en" value={formData.title} onChange={(e) => set({ title: e.target.value })} {...invalidProps(fields.title, 'question-title')} />
+                    <FieldError field="question-title" message={fields.title} />
                 </div>
-                <AnswerField lang="en" value={formData.answer} onChange={(answer) => set({ answer })} />
+                <AnswerField lang="en" error={fields.answer} value={formData.answer} onChange={(answer) => set({ answer })} />
                 <label className="switch">
                     <input type="checkbox" role="switch" checked={formData.isActive} onChange={(e) => set({ isActive: e.target.checked })} />
                     <span>
@@ -188,7 +171,7 @@ function QuestionForm({ question, detail, onClose }: { question: Question | null
             <div className="dialog__foot">
                 <button type="button" className="btn" onClick={onClose}>{t.common.cancel}</button>
                 <button type="submit" className="btn btn--primary" disabled={saving}>
-                    {saving ? t.common.saving : question ? t.questions.save : t.questions.create}
+                    {saving ? t.common.saving : detail ? t.questions.save : t.questions.create}
                 </button>
             </div>
         </form>
@@ -196,7 +179,7 @@ function QuestionForm({ question, detail, onClose }: { question: Question | null
 }
 
 /** Drawer for creating (question = null) or editing a question. */
-export function QuestionEditor({ question, onClose }: { question: Question | null; onClose: () => void }) {
+export function QuestionEditor({ question, onClose, onSaved }: { question: Question | null; onClose: () => void; onSaved: () => void }) {
     const detail = useQuestionDetail(question ? Number(question.id) : null, onClose);
 
     return (
@@ -206,7 +189,7 @@ export function QuestionEditor({ question, onClose }: { question: Question | nul
                     <Skeletons rows={5} label={t.questions.loadingQuestion} />
                 </div>
             ) : (
-                <QuestionForm question={question} detail={detail} onClose={onClose} />
+                <QuestionFields detail={detail} onClose={onClose} onSaved={onSaved} />
             )}
         </Dialog>
     );

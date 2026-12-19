@@ -1,0 +1,3 @@
+# sharp ships prebuilt binaries as optional dependencies, so its install script is not needed.
+allowBuilds:
+  sharp: false

@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { authService, LoginRequest } from '@/services/authService';
-import type { RootState } from '@/store';
+import type { RootState } from '@/store';
+import { ApiError, unwrap } from '@/lib/apiError';
 import { errors } from '@/i18n/ar/common';
 
 // ── Types ───────────────────────────────────────────────────────────
@@ -17,6 +18,8 @@ interface AuthState {
     token: string | null;
     refreshToken: string | null;
     isAuthenticated: boolean;
+    /** Set when the refresh token was refused, until the next sign-in attempt. */
+    sessionExpired: boolean;
     loading: boolean;
     error: string | null;
 }
@@ -26,32 +29,36 @@ const initialState: AuthState = {
     token: null,
     refreshToken: null,
     isAuthenticated: false,
+    sessionExpired: false,
     loading: false,
     error: null,
 };
 
 // ── Async Thunks ────────────────────────────────────────────────────
 
+export interface LoginFailure {
+    message: string;
+    fieldErrors: Record<string, string>;
+}
+
 export const loginUser = createAsyncThunk<
     { user: AuthUser; token: string; refreshToken: string },
     LoginRequest,
-    { rejectValue: string }
+    { rejectValue: LoginFailure }
 >(
     'auth/loginUser',
     async (credentials, { rejectWithValue }) => {
         try {
-            const response = await authService.login(credentials);
-            if (response.isSuccess && response.data) {
-                const { accessToken, refreshToken, userName, role, email, profilePicture, id } = response.data;
-                return {
-                    user: { id, name: userName, role, email, profilePicture },
-                    token: accessToken,
-                    refreshToken,
-                };
-            }
-            return rejectWithValue(response.message || errors.login);
-        } catch (err: any) {
-            return rejectWithValue(err.response?.data?.message || errors.generic);
+            const { accessToken, refreshToken, userName, role, email, profilePicture, id } =
+                await unwrap(authService.login(credentials), errors.login);
+            return {
+                user: { id, name: userName, role, email, profilePicture },
+                token: accessToken,
+                refreshToken,
+            };
+        } catch (error) {
+            const { message, fieldErrors } = error instanceof ApiError ? error : new ApiError(errors.login);
+            return rejectWithValue({ message, fieldErrors });
         }
     }
 );
@@ -64,7 +71,7 @@ export const logoutUser = createAsyncThunk<void, void, { state: RootState }>(
             if (refreshToken) {
                 await authService.logout(refreshToken);
             }
-        } catch (_) {
+        } catch {
             // Silently fail — still log out client-side
         }
         dispatch(logout());
@@ -81,12 +88,10 @@ const authSlice = createSlice({
             state.token = action.payload.token;
             state.refreshToken = action.payload.refreshToken;
         },
-        updateCredentials: (state, action: PayloadAction<{ user: AuthUser; token: string; refreshToken: string }>) => {
-            state.user = action.payload.user;
-            state.token = action.payload.token;
-            state.refreshToken = action.payload.refreshToken;
-            state.isAuthenticated = true;
+        userUpdated: (state, action: PayloadAction<AuthUser>) => {
+            state.user = action.payload;
         },
+        sessionExpired: () => ({ ...initialState, sessionExpired: true }),
         logout: (state) => {
             state.user = null;
             state.token = null;
@@ -102,6 +107,7 @@ const authSlice = createSlice({
             .addCase(loginUser.pending, (state) => {
                 state.loading = true;
                 state.error = null;
+                state.sessionExpired = false;
             })
             .addCase(loginUser.fulfilled, (state, action) => {
                 state.loading = false;
@@ -112,7 +118,7 @@ const authSlice = createSlice({
             })
             .addCase(loginUser.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload || errors.login;
+                state.error = action.payload?.message || errors.login;
             })
             // logoutUser
             .addCase(logoutUser.fulfilled, (state) => {
@@ -126,5 +132,5 @@ const authSlice = createSlice({
     },
 });
 
-export const { tokenRefreshed, logout, updateCredentials } = authSlice.actions;
+export const { tokenRefreshed, sessionExpired, logout, userUpdated } = authSlice.actions;
 export default authSlice.reducer;

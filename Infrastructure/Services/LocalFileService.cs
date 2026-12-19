@@ -1,73 +1,42 @@
-using Application.Interfaces;
+using Application.Abstractions;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
 
 namespace Infrastructure.Services;
 
-public class LocalFileService(IWebHostEnvironment webHostEnvironment) : IFileService
+public sealed class LocalFileService(IWebHostEnvironment environment) : IFileService
 {
-    private string GetRootPath()
+    private string RootPath
     {
-        var currentDir = Directory.GetCurrentDirectory();
-        if (string.IsNullOrEmpty(currentDir)) throw new InvalidOperationException("Current directory is null.");
-        
-        var root = webHostEnvironment.WebRootPath;
-        if (string.IsNullOrWhiteSpace(root))
+        get
         {
-            root = Path.Combine(currentDir, "wwwroot");
-        }
-        
-        if (string.IsNullOrEmpty(root)) throw new InvalidOperationException("Root path decided is null.");
-
-        if (!Directory.Exists(root))
-        {
+            var root = string.IsNullOrWhiteSpace(environment.WebRootPath)
+                ? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
+                : environment.WebRootPath;
             Directory.CreateDirectory(root);
+            return root;
         }
-        return root;
     }
 
-    public async Task<string> SaveFileAsync(IFormFile file, string folderName, CancellationToken cancellationToken = default)
+    public async Task<string> SaveFileAsync(Stream content, string extension, string folderName, CancellationToken cancellationToken = default)
     {
-        if (file == null) throw new ArgumentNullException(nameof(file));
-        if (string.IsNullOrEmpty(folderName)) folderName = "general";
+        var folder = Path.Combine(RootPath, folderName);
+        Directory.CreateDirectory(folder);
+        var fileName = $"{Guid.NewGuid()}{extension}";
 
-        var fileName = file.FileName ?? "unknown.bin";
-        var extension = Path.GetExtension(fileName).ToLowerInvariant();
-        
-        var rootPath = GetRootPath();
-        var uploadsPath = Path.Combine(rootPath, folderName);
-        
-        if (!Directory.Exists(uploadsPath))
-            Directory.CreateDirectory(uploadsPath);
-
-        var finalFileName = $"{Guid.NewGuid()}{extension}";
-        var filePath = Path.Combine(uploadsPath, finalFileName);
-
-        using (var stream = new FileStream(filePath, FileMode.Create))
-        {
-            await file.CopyToAsync(stream, cancellationToken);
-        }
-
-        return $"/{folderName.Trim('/')}/{finalFileName}";
+        await using var file = new FileStream(Path.Combine(folder, fileName), FileMode.CreateNew);
+        await content.CopyToAsync(file, cancellationToken);
+        return $"/{folderName.Trim('/')}/{fileName}";
     }
 
-    public void DeleteFile(string filePath)
-    {
-        if (string.IsNullOrWhiteSpace(filePath)) return;
-        
-        var rootPath = GetRootPath();
-        var fullPath = Path.Combine(rootPath, filePath.TrimStart('/'));
-        if (File.Exists(fullPath))
-        {
-            File.Delete(fullPath);
-        }
-    }
-
-    public bool Exists(string filePath)
+    public bool DeleteFile(string filePath)
     {
         if (string.IsNullOrWhiteSpace(filePath)) return false;
-        var rootPath = GetRootPath();
-        var fullPath = Path.Combine(rootPath, filePath.TrimStart('/'));
-        return File.Exists(fullPath);
+
+        var uploads = Path.GetFullPath(Path.Combine(RootPath, "uploads")) + Path.DirectorySeparatorChar;
+        var fullPath = Path.GetFullPath(Path.Combine(RootPath, filePath.TrimStart('/', '\\')));
+        if (!fullPath.StartsWith(uploads, StringComparison.OrdinalIgnoreCase)) return false;
+
+        if (File.Exists(fullPath)) File.Delete(fullPath);
+        return true;
     }
 }

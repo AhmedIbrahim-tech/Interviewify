@@ -1,3 +1,5 @@
+using Domain.Enums;
+
 namespace Domain.Entities;
 
 public class User
@@ -12,15 +14,4 @@ public class User
 
     public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }
-
-public enum Role
-{
-    Admin,
-    User
-}   
-
-public enum UserStatus
-{
-    Active,
-    Inactive
-}
+   

@@ -1,53 +1,47 @@
-using Application.Interfaces;
+using API.Routing;
+using Application.Features.Lookups.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
-public class LookupsController : ControllerBase
+[Route(Router.Lookups.Controller)]
+public sealed class LookupsController(ILookupService lookupService) : ControllerBase
 {
-    private readonly ILookupService _lookupService;
-
-    public LookupsController(ILookupService lookupService)
-    {
-        _lookupService = lookupService;
-    }
-
-    [HttpGet("roles")]
+    [HttpGet(Router.Lookups.Roles)]
     public async Task<IActionResult> GetRoles(CancellationToken cancellationToken)
     {
-        var result = await _lookupService.GetRolesAsync(cancellationToken);
+        var result = await lookupService.GetRolesAsync(cancellationToken);
         return Ok(result);
     }
 
-    [HttpGet("categories")]
+    [HttpGet(Router.Lookups.Categories)]
     public async Task<IActionResult> GetCategories(CancellationToken cancellationToken)
     {
-        var result = await _lookupService.GetCategoriesAsync(cancellationToken);
+        var result = await lookupService.GetCategoriesAsync(cancellationToken);
         return Ok(result);
     }
 
-    [HttpGet("sub-categories")]
+    [HttpGet(Router.Lookups.SubCategories)]
     public async Task<IActionResult> GetSubCategories([FromQuery] int? categoryId, CancellationToken cancellationToken)
     {
-        var result = await _lookupService.GetSubCategoriesAsync(categoryId, cancellationToken);
+        var result = await lookupService.GetSubCategoriesAsync(categoryId, cancellationToken);
         return Ok(result);
     }
 
-    [HttpGet("users")]
+    [HttpGet(Router.Lookups.Users)]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetUsers(CancellationToken cancellationToken)
     {
-        var result = await _lookupService.GetUsersAsync(cancellationToken);
+        var result = await lookupService.GetUsersAsync(cancellationToken);
         return Ok(result);
     }
 
-    [HttpGet("statuses")]
+    [HttpGet(Router.Lookups.Statuses)]
     public async Task<IActionResult> GetStatuses(CancellationToken cancellationToken)
     {
-        var result = await _lookupService.GetStatusesAsync(cancellationToken);
+        var result = await lookupService.GetStatusesAsync(cancellationToken);
         return Ok(result);
     }
 }

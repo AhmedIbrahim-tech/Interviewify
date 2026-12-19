@@ -15,7 +15,8 @@ export const notify = {
   },
 
   error: (message: string) => {
-    toast.error(message, { duration: ERROR_DURATION_MS });
+    // The id folds identical failures (several requests failing together) into one toast.
+    toast.error(message, { id: message, duration: ERROR_DURATION_MS });
   },
 
   warning: (message: string) => {

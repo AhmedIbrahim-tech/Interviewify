@@ -133,6 +133,10 @@ const ar = {
         state: 'الحالة',
         noMatchCategories: (term: string) => `لا يوجد تصنيف يطابق «${term}»`,
         noMatchModules: (term: string) => `لا توجد وحدة تطابق «${term}»`,
+        allStates: 'كل الحالات',
+        allCategories: 'كل التصنيفات',
+        noMatchFilters: 'لا توجد نتائج تطابق عوامل التصفية',
+        clearFilters: 'إزالة عوامل التصفية',
         noCategoriesTitle: 'لا توجد تصنيفات بعد',
         noCategoriesText: 'التصنيف موضوع رئيسي. أضف داخله وحدات لتضم الأسئلة.',
         noModulesTitle: 'لا توجد وحدات بعد',
@@ -185,7 +189,7 @@ const ar = {
         all: 'الكل',
         publishedTab: 'منشورة',
         drafts: 'مسودات',
-        search: 'ابحث بالعنوان أو التصنيف أو الوحدة أو المستوى',
+        search: 'ابحث في العنوان أو الإجابة أو التصنيف أو الوحدة',
         level: 'المستوى',
         category: 'التصنيف',
         module: 'الوحدة',
@@ -193,10 +197,11 @@ const ar = {
         allCategories: 'كل التصنيفات',
         allModules: 'كل الوحدات',
         reset: 'إزالة عوامل التصفية',
-        shown: (shown: number, total: number) => `المعروض: ${shown} من ${total}`,
         question: 'السؤال',
         created: 'تاريخ الإنشاء',
         state: 'الحالة',
+        found: (n: number) => `النتائج: ${counts.questions(n)}`,
+        allStatuses: 'كل الحالات',
         noMatchTitle: 'لا توجد أسئلة مطابقة',
         noMatchText: 'غيّر كلمة البحث أو عوامل التصفية لعرض المزيد.',
         emptyTitle: 'لا توجد أسئلة بعد',
@@ -253,7 +258,11 @@ const ar = {
         role: 'الدور',
         state: 'الحالة',
         accountActive: (name: string) => `الحساب نشط: ${name}`,
+        allRoles: 'كل الأدوار',
+        allStates: 'كل الحالات',
         noMatch: (term: string) => `لا يوجد مستخدم يطابق «${term}»`,
+        noMatchFilters: 'لا يوجد مستخدمون يطابقون عوامل التصفية',
+        clearFilters: 'إزالة عوامل التصفية',
         emptyTitle: 'لا يوجد مستخدمون بعد',
         emptyText: 'أضف حسابًا وحدّد دوره.',
         editTitle: 'تعديل المستخدم',
@@ -304,10 +313,6 @@ const dateFormat = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { year: 'numeric',
 export const formatDate = (value: string) => dateFormat.format(new Date(value));
 
 export const roleLabel = (role: string) => t.roles[role] ?? role;
-
-/** Server and store messages are shown only when they are already Arabic. */
-export const arabicOr = (message: unknown, fallback: string) =>
-    typeof message === 'string' && /[\u0600-\u06FF]/.test(message) ? message : fallback;
 
 /** Display only: keeps "C#", "F#" and "C++" from flipping to "#C" inside right-to-left text. */
 export const bidiSafe = (value: string) => value.replace(/([#+]+)(?![A-Za-z0-9#+])/g, '$1\u200E');

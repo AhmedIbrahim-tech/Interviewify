@@ -1,7 +1,7 @@
 "use client";
 
 import { t } from '@/i18n/ar/dashboard';
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import DashboardLayout from '@/features/dashboard/DashboardLayout';
@@ -9,45 +9,23 @@ import { PageHeader } from '@/components/shared/PageHeader';
 import { StatsCard } from '@/components/shared/StatsCard';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { LoadError, Skeletons } from '@/features/dashboard/components/states';
-import { accountService, StatsDto } from '@/services/accountService';
+import { accountService } from '@/services/accountService';
 import { categoryService } from '@/services/categoryService';
 import { useAppSelector } from '@/store/hooks';
-import { Category } from '@/types/category';
+import { unwrap } from '@/lib/apiError';
+import { useQuery } from '@/lib/useQuery';
 
 const DashboardHome = () => {
     const isAdmin = useAppSelector((state) => state.auth.user?.role === 'Admin');
-    const [stats, setStats] = useState<StatsDto | null>(null);
-    const [recentCategories, setRecentCategories] = useState<Category[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [failed, setFailed] = useState(false);
-    const [attempt, setAttempt] = useState(0);
-
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const [statsRes, catRes] = await Promise.all([
-                    accountService.getStats(),
-                    categoryService.getAllCategories(),
-                ]);
-                if (statsRes.isSuccess && statsRes.data) setStats(statsRes.data);
-                if (catRes.isSuccess && catRes.data) {
-                    setRecentCategories([...catRes.data].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 10));
-                }
-                setFailed(!statsRes.isSuccess || !catRes.isSuccess);
-            } catch {
-                setFailed(true);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
-    }, [attempt]);
-
-    const retry = useCallback(() => {
-        setFailed(false);
-        setLoading(true);
-        setAttempt((n) => n + 1);
-    }, []);
+    const counts = useQuery('stats', (signal) => unwrap(accountService.getStats(signal), t.home.loadError), t.home.loadError);
+    const recent = useQuery('recent', (signal) =>
+        unwrap(categoryService.getPaged({ sortBy: 'Id', sortDescending: true, pageSize: 10 }, signal), t.home.loadError), t.home.loadError);
+    const stats = counts.data;
+    const recentCategories = recent.data?.items ?? [];
+    const loading = counts.loading || recent.loading;
+    const error = counts.error ?? recent.error;
+    const failed = Boolean(error);
+    const retry = () => { counts.reload(); recent.reload(); };
 
     const actions = [
         { href: '/dashboard/questions', title: t.home.questions, detail: t.home.questionsDetail },
@@ -59,7 +37,7 @@ const DashboardHome = () => {
         <DashboardLayout>
             <PageHeader title={t.home.title} subtitle={t.home.subtitle} />
 
-            {failed && <LoadError message={t.home.loadError} onRetry={retry} />}
+            {error && <LoadError message={error.message} onRetry={retry} />}
 
             {loading ? (
                 <div className="counts" aria-hidden>

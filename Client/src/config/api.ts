@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import type { ApiResponse } from '@/types/api';
 
-// Store is injected by Providers to avoid circular dependency: store → categorySlice → categoryService → api → store
+// Store is injected by Providers to avoid circular dependency: store → authSlice → authService → api → store
 type StoreInstance = {
     getState: () => { auth: { token: string | null; refreshToken: string | null } };
     dispatch: (action: unknown) => unknown;
@@ -29,6 +30,9 @@ const api = axios.create({
     headers: {
         'Content-Type': 'application/json',
     },
+    timeout: 20_000,
+    // The API reads repeated keys (ids=1&ids=2), not ids[]=1.
+    paramsSerializer: { indexes: null },
 });
 
 // ── Request Interceptor ─────────────────────────────────────────────
@@ -46,112 +50,57 @@ api.interceptors.request.use(
 );
 
 // ── Response Interceptor (Token Refresh) ────────────────────────────
-// On 401: read refresh_token from Redux (persisted), POST /api/auth/refresh,
-// dispatch tokenRefreshed (redux-persist persists), retry original request.
+// On 401: exchange the refresh token once, shared by every request that failed meanwhile, then retry.
 // Uses dynamic import for auth actions to avoid circular dependency (api → authSlice → authService → api).
 
-let isRefreshing = false;
-let failedQueue: Array<{
-    resolve: (token: string) => void;
-    reject: (error: unknown) => void;
-}> = [];
+/** The dashboard guard then sends the reader to sign in, where the expiry is explained. */
+async function endSession() {
+    const { sessionExpired } = await import('@/store/slices/authSlice');
+    getStore()?.dispatch(sessionExpired());
+}
 
-const processQueue = (error: unknown, token: string | null = null) => {
-    failedQueue.forEach((prom) => {
-        if (error) {
-            prom.reject(error);
-        } else {
-            prom.resolve(token!);
-        }
-    });
-    failedQueue = [];
-};
+async function renewTokens(): Promise<string> {
+    const store = getStore();
+    const refreshToken = store?.getState().auth.refreshToken;
+    if (!store || !refreshToken) throw new Error('No refresh token');
+
+    const { data: result } = await axios.post<ApiResponse<{ accessToken: string; refreshToken: string }>>(
+        `${api.defaults.baseURL}/auth/refresh`,
+        { refreshToken },
+        { timeout: 20_000 },
+    );
+    const { tokenRefreshed } = await import('@/store/slices/authSlice');
+    store.dispatch(tokenRefreshed({ token: result.data.accessToken, refreshToken: result.data.refreshToken }));
+    return result.data.accessToken;
+}
+
+let renewal: Promise<string> | null = null;
+
+/** A refused refresh ends the session; a network failure or a server fault does not. */
+const refused = (error: unknown) =>
+    !axios.isAxiosError(error) || (error.response !== undefined && error.response.status < 500);
 
 api.interceptors.response.use(
     (response) => response,
     async (error: AxiosError) => {
-        const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+        const request = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
 
-        if (
-            error.response?.status !== 401 ||
-            originalRequest._retry ||
-            originalRequest.url?.includes('/auth/refresh') ||
-            originalRequest.url?.includes('/auth/login')
-        ) {
+        // Sign-in and refresh answer 401/403 for their own reasons: never refresh on those.
+        if (!request || error.response?.status !== 401 || request._retry || request.url?.includes('/auth/')) {
             return Promise.reject(error);
         }
+        request._retry = true;
 
-        if (isRefreshing) {
-            return new Promise<string>((resolve, reject) => {
-                failedQueue.push({ resolve, reject });
-            }).then((newToken) => {
-                originalRequest.headers.Authorization = `Bearer ${newToken}`;
-                return api(originalRequest);
-            });
-        }
+        renewal ??= renewTokens()
+            .catch(async (failure: unknown) => {
+                if (refused(failure)) await endSession();
+                throw failure;
+            })
+            .finally(() => { renewal = null; });
 
-        originalRequest._retry = true;
-        isRefreshing = true;
-
-        const store = getStore();
-        const refreshToken = store?.getState().auth.refreshToken ?? null;
-
-        if (!refreshToken || !store) {
-            if (typeof window !== 'undefined' && store) {
-                const { logout } = await import('@/store/slices/authSlice');
-                store.dispatch(logout());
-                window.location.href = '/login';
-            }
-            isRefreshing = false;
-            return Promise.reject(error);
-        }
-
-        try {
-            const { data: result } = await axios.post<{
-                isSuccess: boolean;
-                data?: { accessToken: string; refreshToken: string };
-            }>(
-                `${api.defaults.baseURL}/auth/refresh`,
-                { refreshToken },
-                { headers: { 'Content-Type': 'application/json' } }
-            );
-
-            if (result.isSuccess && result.data) {
-                const newAccessToken = result.data.accessToken;
-                const newRefreshToken = result.data.refreshToken;
-
-                const { tokenRefreshed } = await import('@/store/slices/authSlice');
-                store!.dispatch(
-                    tokenRefreshed({
-                        token: newAccessToken,
-                        refreshToken: newRefreshToken,
-                    })
-                );
-
-                processQueue(null, newAccessToken);
-
-                originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-                return api(originalRequest);
-            } else {
-                processQueue(error, null);
-                if (typeof window !== 'undefined' && store) {
-                    const { logout } = await import('@/store/slices/authSlice');
-                    store.dispatch(logout());
-                    window.location.href = '/login';
-                }
-                return Promise.reject(error);
-            }
-        } catch (refreshError) {
-            processQueue(refreshError, null);
-            if (typeof window !== 'undefined' && store) {
-                const { logout } = await import('@/store/slices/authSlice');
-                store.dispatch(logout());
-                window.location.href = '/login';
-            }
-            return Promise.reject(refreshError);
-        } finally {
-            isRefreshing = false;
-        }
+        const token = await renewal;
+        request.headers.Authorization = `Bearer ${token}`;
+        return api(request);
     }
 );
 

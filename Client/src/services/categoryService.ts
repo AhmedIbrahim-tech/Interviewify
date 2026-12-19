@@ -1,54 +1,23 @@
 import api from '@/config/api';
-import { Category, SubCategory } from '@/types/category';
-import { ApiResponse } from '@/types/api';
-
-export interface CreateCategoryPayload {
-    name: string;
-    description?: string | null;
-    isActive: boolean;
-    displayOrder?: number;
-}
-
-export interface UpdateCategoryPayload {
-    name: string;
-    description?: string | null;
-    isActive: boolean;
-    displayOrder: number;
-}
+import { CategoriesQuery, Category, CreateCategoryPayload, UpdateCategoryPayload } from '@/types/category';
+import { ApiResponse, PagedResult } from '@/types/api';
 
 export const categoryService = {
-    getAllCategories: async (activeOnly = false): Promise<ApiResponse<Category[]>> => {
-        const response = await api.get<ApiResponse<Category[]>>('/categories', {
-            params: activeOnly ? { activeOnly: 'true' } : undefined
-        });
-        return response.data;
-    },
+    getAll: async (activeOnly: boolean, signal?: AbortSignal): Promise<ApiResponse<Category[]>> =>
+        (await api.get<ApiResponse<Category[]>>('/categories', { params: activeOnly ? { activeOnly } : undefined, signal })).data,
 
-    getCategoryById: async (id: number): Promise<ApiResponse<Category>> => {
-        // Backend: api/categories/{id}
-        const response = await api.get<ApiResponse<Category>>(`/categories/${id}`);
-        return response.data;
-    },
+    getPaged: async (params: CategoriesQuery, signal?: AbortSignal): Promise<ApiResponse<PagedResult<Category>>> =>
+        (await api.get<ApiResponse<PagedResult<Category>>>('/categories/paged', { params, signal })).data,
 
-    getSubCategoriesByCategoryId: async (categoryId: number): Promise<ApiResponse<SubCategory[]>> => {
-        // Backend: api/subcategories/by-category/{categoryId}
-        const response = await api.get<ApiResponse<SubCategory[]>>(`/subcategories/by-category/${categoryId}`);
-        return response.data;
-    },
+    getById: async (id: number, signal?: AbortSignal): Promise<ApiResponse<Category>> =>
+        (await api.get<ApiResponse<Category>>(`/categories/${id}`, { signal })).data,
 
-    createCategory: async (data: CreateCategoryPayload): Promise<ApiResponse<Category>> => {
-        const response = await api.post<ApiResponse<Category>>('/categories', data);
-        return response.data;
-    },
+    create: async (data: CreateCategoryPayload): Promise<ApiResponse<Category>> =>
+        (await api.post<ApiResponse<Category>>('/categories', data)).data,
 
-    updateCategory: async (id: number, data: UpdateCategoryPayload): Promise<ApiResponse<Category>> => {
-        const response = await api.put<ApiResponse<Category>>(`/categories/${id}`, data);
-        return response.data;
-    },
+    update: async (id: number, data: UpdateCategoryPayload): Promise<ApiResponse<Category>> =>
+        (await api.put<ApiResponse<Category>>(`/categories/${id}`, data)).data,
 
-    deleteCategory: async (id: number): Promise<ApiResponse<void>> => {
-        // Backend: api/categories/{id}
-        const response = await api.delete<ApiResponse<void>>(`/categories/${id}`);
-        return response.data;
-    }
+    remove: async (id: number): Promise<ApiResponse<boolean>> =>
+        (await api.delete<ApiResponse<boolean>>(`/categories/${id}`)).data,
 };

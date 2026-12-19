@@ -1,14 +1,15 @@
-using System.Globalization;
-using Application.Features.Auth;
-using Application.Features.Categories;
-using Application.Features.Questions;
-using Application.Features.SubCategories;
-using Application.Features.Lookups;
-using Application.Features.Users;
-using FluentValidation;
 using Application.Common;
+using Application.Features.Account.Services;
+using Application.Features.Auth.Services;
+using Application.Features.Categories.Services;
+using Application.Features.Categories.Validators;
+using Application.Features.Lookups.Services;
+using Application.Features.Questions.Services;
+using Application.Features.SubCategories.Services;
+using Application.Features.Users.Services;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using Application.Interfaces;
+using System.Globalization;
 
 namespace Application;
 
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<ILookupService, LookupService>();
+        services.AddScoped<IAccountStatsService, AccountStatsService>();
 
         // FluentValidation ships Arabic messages; only the field names need translating.
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("ar");

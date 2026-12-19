@@ -1,48 +1,43 @@
+using API.Routing;
+using Application.Abstractions;
 using Application.Common;
-using Application.Interfaces;
-using API.Routes;
+using Application.Features.Uploads.Validators;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
 [ApiController]
-[Route(ApiRoutes.Uploads.Controller)]
+[Route(Router.Uploads.Controller)]
 [Authorize]
-public class UploadsController(IFileService fileService) : ControllerBase
+public sealed class UploadsController(IFileService fileService) : ControllerBase
 {
-    [HttpPost(ApiRoutes.Uploads.General)]
-    public async Task<ActionResult<ApiResult<string>>> UploadGeneral(IFormFile file, [FromQuery] string? folder = "general", CancellationToken cancellationToken = default)
+    private const long RequestOverheadBytes = 64 * 1024;
+
+    [HttpPost(Router.Uploads.General)]
+    [RequestSizeLimit(ImageFileRule.MaxBytes + RequestOverheadBytes)]
+    public async Task<IActionResult> UploadGeneral(IFormFile? file, [FromQuery] string? folder = null, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var sanitizedFolder = "general";
-            if (!string.IsNullOrEmpty(folder)) 
-            {
-                sanitizedFolder = folder.Replace("..", "").Replace("/", "").Replace("\\", "");
-                if (string.IsNullOrEmpty(sanitizedFolder)) sanitizedFolder = "general";
-            }
-            
-            var destination = $"uploads/{sanitizedFolder}";
-            var result = await fileService.SaveFileAsync(file, destination, cancellationToken);
-            return Ok(ApiResult<string>.Success(result, "File uploaded successfully."));
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ApiResult<string>.Failure(Messages.UploadFailed));
-        }
+        if (file is null || file.Length == 0) return BadRequest(ApiResult<string>.InvalidField("file", Messages.FileRequired));
+        if (file.Length > ImageFileRule.MaxBytes) return BadRequest(ApiResult<string>.Failure(Messages.FileTooLarge, ErrorCodes.PayloadTooLarge));
+
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        await using var content = file.OpenReadStream();
+        var header = new byte[ImageFileRule.HeaderLength];
+        var read = await content.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken);
+        if (!ImageFileRule.Matches(header.AsSpan(0, read), extension))
+            return BadRequest(ApiResult<string>.Failure(Messages.FileTypeNotAllowed, ErrorCodes.UnsupportedMediaType));
+        content.Position = 0;
+
+        var name = new string((folder ?? "").Where(char.IsAsciiLetterOrDigit).ToArray());
+        var path = await fileService.SaveFileAsync(content, extension, $"uploads/{(name.Length == 0 ? "general" : name)}", cancellationToken);
+        return Ok(ApiResult<string>.Success(path, Messages.FileUploaded));
     }
 
     [HttpDelete]
-    public IActionResult DeleteFile([FromQuery] string filePath)
-    {
-        if (string.IsNullOrEmpty(filePath)) return BadRequest(ApiResult<bool>.Failure(Messages.FilePathRequired));
-        
-        // Security check - only allow deleting from uploads folder
-        if (!filePath.StartsWith("/uploads/") && !filePath.StartsWith("uploads/"))
-            return BadRequest(ApiResult<bool>.Failure(Messages.ActionNotAllowed));
-
-        fileService.DeleteFile(filePath);
-        return Ok(ApiResult<bool>.Success(true, "File deleted."));
-    }
+    [Authorize(Roles = "Admin")]
+    public IActionResult DeleteFile([FromQuery] string filePath) =>
+        fileService.DeleteFile(filePath)
+            ? Ok(ApiResult<bool>.Success(true, Messages.FileDeleted))
+            : BadRequest(ApiResult<bool>.Failure(Messages.InvalidFilePath));
 }

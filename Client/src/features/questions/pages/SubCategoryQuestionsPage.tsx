@@ -1,74 +1,60 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import { questionService } from "@/services/questionService";
 import { subCategoryService } from "@/services/subCategoryService";
-import { Question } from "@/types/question";
-import { SubCategory } from "@/types/category";
-import { notify } from "@/lib/notify";
+import { unwrap } from "@/lib/apiError";
+import { useQuery } from "@/lib/useQuery";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { QuestionRow } from "@/components/shared/QuestionRow";
-import { Pagination } from "@/components/ui/Pagination";
+import { AnswerContent } from "@/components/shared/AnswerContent";
+import { LevelBadge } from "@/components/shared/LevelBadge";
+import { ReviewToggle } from "@/features/study/ReviewToggle";
 import { QUESTION_LEVELS, QUESTION_LEVEL_VALUES, getQuestionLevelRank } from "@/constants/questionLevels";
 import { common } from "@/i18n/ar/common";
-import { modulePage as t } from "@/i18n/ar/public";
+import { modulePage as t } from "@/i18n/ar/public";
+import { study } from "@/i18n/ar/study";
 import { bidi } from "@/lib/bidi";
+import { questionTitle } from "@/lib/content";
 
-const PAGE_SIZE = 15;
-
+/** A module read as a chapter: every question on one page, each answer opened when the reader is ready. */
 const SubCategoryQuestionsPage = () => {
   const { id } = useParams();
   const searchParams = useSearchParams();
-  const [subCategory, setSubCategory] = useState<SubCategory | null>(null);
-  const [all, setAll] = useState<Question[]>([]);
-  const [loading, setLoading] = useState(true);
+  const chapter = useQuery(String(id), async (signal) => {
+    const [subCategory, questions] = await Promise.all([
+      unwrap(subCategoryService.getById(Number(id), signal), t.loadFailed),
+      unwrap(questionService.getBySubCategory(Number(id), signal), t.loadFailed),
+    ]);
+    return { subCategory, questions };
+  }, t.loadFailed);
+  const loaded = chapter.data && String(chapter.data.subCategory.id) === String(id) ? chapter.data : null;
+  const subCategory = loaded?.subCategory ?? null;
+  const all = loaded?.questions ?? [];
+  const status = chapter.error ? "failed" : loaded ? "ready" : "loading";
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
 
   const levelParam = parseInt(searchParams.get("level") ?? "", 10);
   const levelFilter = Number.isNaN(levelParam) ? null : levelParam;
-  const pageParam = parseInt(searchParams.get("page") ?? "1", 10);
 
-  const load = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    try {
-      const [subRes, res] = await Promise.all([
-        subCategoryService.getSubCategoryById(Number(id)),
-        questionService.getQuestionsBySubCategory(Number(id)),
-      ]);
-      if (subRes.isSuccess) setSubCategory(subRes.data);
-      else notify.error(subRes.message || t.loadFailed);
-      if (res.isSuccess) setAll(res.data);
-    } catch {
-      notify.error(t.loadFailed);
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const filtered = levelFilter === null ? all : all.filter((q) => getQuestionLevelRank(q.level) === levelFilter + 1);
-  const totalCount = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const page = Math.min(Math.max(Number.isNaN(pageParam) ? 1 : pageParam, 1), totalPages);
-  const questions = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
+  const questions = levelFilter === null ? all : all.filter((q) => getQuestionLevelRank(q.level) === levelFilter + 1);
+  const allOpen = questions.length > 0 && questions.every((q) => open.has(String(q.id)));
   const categoryId = subCategory?.categoryId ?? all[0]?.categoryId;
   const categoryName = all[0]?.categoryName ?? common.topic;
   const moduleName = subCategory?.name ?? all[0]?.subCategoryName ?? common.module;
+  const hrefFor = (level: number | null) => (level === null ? `/subcategory/${id}` : `/subcategory/${id}?level=${level}`);
 
-  const hrefFor = (nextPage: number, level: number | null = levelFilter) => {
-    const params = new URLSearchParams();
-    if (level !== null) params.set("level", String(level));
-    if (nextPage > 1) params.set("page", String(nextPage));
-    const qs = params.toString();
-    return qs ? `/subcategory/${id}?${qs}` : `/subcategory/${id}`;
-  };
+  const setItem = (key: string, isOpen: boolean) =>
+    setOpen((current) => {
+      if (current.has(key) === isOpen) return current;
+      const next = new Set(current);
+      if (isOpen) next.add(key);
+      else next.delete(key);
+      return next;
+    });
 
   return (
     <div className="site">
@@ -86,35 +72,72 @@ const SubCategoryQuestionsPage = () => {
         </header>
 
         <nav className="segmented" aria-label={common.filterByLevel}>
-          <Link href={hrefFor(1, null)} aria-current={levelFilter === null ? "page" : undefined}>{common.allLevels}</Link>
+          <Link href={hrefFor(null)} aria-current={levelFilter === null ? "page" : undefined}>{common.allLevels}</Link>
           {QUESTION_LEVELS.map(({ value, label }) => {
             const val = QUESTION_LEVEL_VALUES[value];
             return (
-              <Link key={value} href={hrefFor(1, val)} aria-current={levelFilter === val ? "page" : undefined}>{label}</Link>
+              <Link key={value} href={hrefFor(val)} aria-current={levelFilter === val ? "page" : undefined}>{label}</Link>
             );
           })}
         </nav>
 
+        {status === "ready" && questions.length > 0 && (
+          <div className="study__bar">
+            <Link href={`/practice?set=module:${id}`} className="btn btn--primary">
+              {study.practiseModule} <ArrowLeft size={18} aria-hidden />
+            </Link>
+            <button type="button" className="btn" onClick={() => setOpen(allOpen ? new Set() : new Set(questions.map((q) => String(q.id))))}>
+              {allOpen ? study.closeAll : study.openAll}
+            </button>
+          </div>
+        )}
+
         <div className="mt-5">
-          {loading ? (
+          {status === "loading" ? (
             <div className="skeleton-list" aria-busy="true" aria-label={common.loading}>
               {[1, 2, 3, 4].map((i) => <span key={i} className="skeleton h-20" />)}
+            </div>
+          ) : status === "failed" ? (
+            <div className="alert" role="alert">
+              <span>{chapter.error?.message}</span>
+              <button type="button" className="btn btn--sm" onClick={chapter.reload}>{common.retry}</button>
             </div>
           ) : questions.length === 0 ? (
             <div className="empty">
               <h2>{levelFilter != null ? t.emptyAtLevel : t.empty}</h2>
               <p>{levelFilter != null ? t.tryAnotherLevel : t.pending}</p>
-              <Link href={levelFilter != null ? hrefFor(1, null) : "/"} className="btn btn--sm btn--primary">
+              <Link href={levelFilter != null ? hrefFor(null) : "/"} className="btn btn--sm btn--primary">
                 {levelFilter != null ? t.showAllLevels : t.pickAnother}
               </Link>
             </div>
           ) : (
-            <ol className="rows">
-              {questions.map((q, idx) => <QuestionRow key={q.id} question={q} number={(page - 1) * PAGE_SIZE + idx + 1} />)}
+            <ol className="study">
+              {questions.map((q) => {
+                const key = String(q.id);
+                const title = questionTitle(q);
+                const answer = q.answerAr?.trim() || q.answer?.trim();
+                return (
+                  <li key={key}>
+                    <details open={open.has(key)} onToggle={(e) => setItem(key, e.currentTarget.open)}>
+                      <summary>
+                        <span className="study__main">
+                          <span className="row__title" dir={title.dir} lang={title.lang}>{title.text}</span>
+                          <LevelBadge level={q.level} />
+                        </span>
+                        <ChevronDown size={20} aria-hidden />
+                      </summary>
+                      <div className="study__answer">
+                        {answer ? <AnswerContent content={answer} lang={q.answerAr?.trim() ? "ar" : "en"} /> : <p>{common.noAnswer}</p>}
+                        <div className="study__actions">
+                          <ReviewToggle questionId={q.id} />
+                          <Link href={`/question/${q.id}`} className="link">{study.openQuestion}</Link>
+                        </div>
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
             </ol>
-          )}
-          {!loading && totalCount > PAGE_SIZE && (
-            <Pagination page={page} totalPages={totalPages} totalCount={totalCount} pageSize={PAGE_SIZE} hrefFor={(p) => hrefFor(p)} />
           )}
         </div>
       </main>

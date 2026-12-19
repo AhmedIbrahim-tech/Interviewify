@@ -1,16 +1,9 @@
-using Application.Interfaces;
+using Application.Abstractions;
 
 namespace Infrastructure.Data;
 
-public class UnitOfWork : IUnitOfWork
+public sealed class UnitOfWork(ApplicationDbContext context) : IUnitOfWork
 {
-    private readonly ApplicationDbContext _context;
-
-    public UnitOfWork(ApplicationDbContext context)
-    {
-        _context = context;
-    }
-
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
-        _context.SaveChangesAsync(cancellationToken);
+        context.SaveChangesAsync(cancellationToken);
 }

@@ -1,24 +1,17 @@
-using Application.Interfaces;
+using Application.Abstractions;
 using Domain.Entities;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories;
 
-public class RefreshTokenRepository : IRefreshTokenRepository
+public sealed class RefreshTokenRepository(ApplicationDbContext context) : IRefreshTokenRepository
 {
-    private readonly ApplicationDbContext _context;
-
-    public RefreshTokenRepository(ApplicationDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<RefreshToken?> GetByTokenAsync(string token, CancellationToken cancellationToken = default) =>
-        await _context.RefreshTokens.Include(rt => rt.User).FirstOrDefaultAsync(rt => rt.Token == token, cancellationToken);
+        await context.RefreshTokens.Include(rt => rt.User).FirstOrDefaultAsync(rt => rt.Token == token, cancellationToken);
 
     public async Task AddAsync(RefreshToken entity, CancellationToken cancellationToken = default) =>
-        await _context.RefreshTokens.AddAsync(entity, cancellationToken);
+        await context.RefreshTokens.AddAsync(entity, cancellationToken);
 
-    public void Update(RefreshToken entity) => _context.RefreshTokens.Update(entity);
+    public void Update(RefreshToken entity) => context.RefreshTokens.Update(entity);
 }

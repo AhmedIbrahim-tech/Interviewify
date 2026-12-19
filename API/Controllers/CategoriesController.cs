@@ -1,16 +1,17 @@
-using Application.Common;
-using Application.Features.Categories;
-using API.Routes;
+using API.Routing;
+using Application.Features.Categories.DTOs.Requests;
+using Application.Features.Categories.Queries;
+using Application.Features.Categories.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
 [ApiController]
-[Route(ApiRoutes.Categories.Controller)]
-public class CategoriesController(ICategoryService service) : ControllerBase
+[Route(Router.Categories.Controller)]
+public sealed class CategoriesController(ICategoryService service) : ControllerBase
 {
-    [HttpGet(ApiRoutes.Categories.GetAll)]
+    [HttpGet(Router.Categories.GetAll)]
     [AllowAnonymous]
     public async Task<IActionResult> GetAll([FromQuery] bool activeOnly = false, CancellationToken cancellationToken = default)
     {
@@ -19,7 +20,12 @@ public class CategoriesController(ICategoryService service) : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet(ApiRoutes.Categories.Id)]
+    [HttpGet(Router.Categories.Paged)]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetPaged([FromQuery] CategoryQuery query, CancellationToken cancellationToken) =>
+        Ok(await service.GetPagedAsync(query, cancellationToken));
+
+    [HttpGet(Router.Categories.Id)]
     [AllowAnonymous]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
     {
@@ -31,23 +37,23 @@ public class CategoriesController(ICategoryService service) : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create([FromBody] CreateCategoryDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create([FromBody] CreateCategoryRequest dto, CancellationToken cancellationToken)
     {
         var result = await service.CreateAsync(dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return CreatedAtAction(nameof(GetById), new { id = result.Data!.Id }, result);
     }
 
-    [HttpPut(ApiRoutes.Categories.Id)]
+    [HttpPut(Router.Categories.Id)]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Update(int id, [FromBody] UpdateCategoryDto dto, CancellationToken cancellationToken)
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateCategoryRequest dto, CancellationToken cancellationToken)
     {
         var result = await service.UpdateAsync(id, dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);
     }
 
-    [HttpPatch(ApiRoutes.Categories.ToggleStatus)]
+    [HttpPatch(Router.Categories.ToggleStatus)]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> ToggleStatus(int id, CancellationToken cancellationToken)
     {
@@ -56,7 +62,7 @@ public class CategoriesController(ICategoryService service) : ControllerBase
         return Ok(result);
     }
 
-    [HttpDelete(ApiRoutes.Categories.Id)]
+    [HttpDelete(Router.Categories.Id)]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {

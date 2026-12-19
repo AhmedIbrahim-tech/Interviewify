@@ -14,25 +14,31 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Avatar } from '@/features/dashboard/components/Avatar';
 import { SearchField } from '@/features/dashboard/components/SearchField';
 import { LoadError } from '@/features/dashboard/components/states';
+import { CustomSelect } from '@/components/shared/CustomSelect';
+import { FieldError, invalidProps } from '@/components/shared/FieldError';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
-import { fetchUsers, addUser, editUser, removeUser, toggleUserStatus } from '@/store/slices/userSlice';
 import { fetchRoles } from '@/store/slices/lookupSlice';
 import { uploadService } from '@/services/uploadService';
+import { userService } from '@/services/userService';
+import { toApiError, unwrap } from '@/lib/apiError';
+import { attempt } from '@/lib/attempt';
+import { emptyUserForm, toUserForm, userUpdate, type UserForm } from '@/lib/formPayloads';
+import { readOption, readPage, readPageSize, readSort } from '@/lib/listQuery';
 import { notify } from '@/lib/notify';
+import { useQuery } from '@/lib/useQuery';
+import { usePageInRange, useSearchBox, useUrlQuery } from '@/lib/useUrlQuery';
 import { arabicValidity } from '@/features/dashboard/components/validity';
-import { t, arabicOr, roleLabel } from '@/i18n/ar/dashboard';
-import { User } from '@/types/user';
+import { t, roleLabel } from '@/i18n/ar/dashboard';
+import { User, UsersQuery } from '@/types/user';
 
-export interface UserFormState {
-    fullName: string;
-    email: string;
-    role: string;
-    password: string;
-    profilePicture: string;
+interface UserFormState extends UserForm {
     imageFile?: File | null;
 }
 
-const emptyForm: UserFormState = { fullName: '', email: '', role: 'User', password: '', profilePicture: '', imageFile: null };
+const emptyForm: UserFormState = emptyUserForm;
+const SORTS = ['Name', 'Email', 'Role', 'Status'] as const;
+const ROLES = ['Admin', 'User'] as const;
+const STATES = ['Active', 'Inactive'] as const;
 
 const roleChip = (user: User) => <StatusBadge label={roleLabel(user.role)} variant={user.role === 'Admin' ? 'primary' : 'default'} />;
 
@@ -40,15 +46,12 @@ const UserManagementPage = () => {
     const router = useRouter();
     const dispatch = useAppDispatch();
     const { user } = useAppSelector(state => state.auth);
-    const { items: users, loading, error } = useAppSelector(state => state.users);
-
     useEffect(() => {
         if (user && user.role !== 'Admin') {
             router.replace('/dashboard');
         }
     }, [user, router]);
 
-    const [search, setSearch] = useState('');
     const [viewMode, setViewMode] = useState<ViewMode>('table');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
@@ -58,24 +61,43 @@ const UserManagementPage = () => {
     const [uploading, setUploading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState('');
+    const [fields, setFields] = useState<Record<string, string>>({});
+
+    const { params, setQuery } = useUrlQuery();
+    const { draft, setDraft, search } = useSearchBox();
+    const role = readOption(params, 'role', ROLES);
+    const state = readOption(params, 'status', STATES);
+    const sort = readSort(params, SORTS, 'Name', 'asc');
+    const page = readPage(params);
+    const pageSize = readPageSize(params);
+    const query: UsersQuery = {
+        search: search || undefined, role, status: state,
+        sortBy: sort.sortBy, sortDescending: sort.sortDescending, page, pageSize,
+    };
+    const isAdmin = user?.role === 'Admin';
+    const list = useQuery(isAdmin ? JSON.stringify(query) : null,
+        (signal) => unwrap(userService.getPaged(query, signal), t.users.loadFailed), t.users.loadFailed);
+    const summary = useQuery(isAdmin ? 'summary' : null,
+        (signal) => unwrap(userService.getSummary(signal), t.users.loadFailed), t.users.loadFailed);
+    usePageInRange(page, list.data?.totalPages, list.loading);
+    const users = list.data?.items ?? [];
+    const refresh = () => { list.reload(); summary.reload(); };
+    const filtered = Boolean(search || role || state);
+    const clearFilters = () => { setDraft(''); setQuery({ q: null, role: null, status: null }); };
 
     useEffect(() => {
-        if (user?.role === 'Admin') {
-            dispatch(fetchUsers());
-        }
         dispatch(fetchRoles());
-    }, [dispatch, user?.role]);
+    }, [dispatch]);
 
-    const fail = (message: string) => {
+    const fail = (failure: unknown, fallback: string) => {
+        const { message, fieldErrors } = toApiError(failure, fallback);
         setFormError(message);
-        notify.error(message);
+        setFields(fieldErrors);
     };
+    const clearFailure = () => { setFormError(''); setFields({}); };
 
     const toggleStatus = async (u: User) => {
-        const result = await dispatch(toggleUserStatus(Number(u.id)));
-        if (!toggleUserStatus.fulfilled.match(result)) {
-            notify.error(arabicOr(result.payload, t.users.statusFailed));
-        }
+        if (await attempt(unwrap(userService.toggleStatus(Number(u.id))), null, t.users.statusFailed)) refresh();
     };
 
     const statusSwitch = (u: User) => (
@@ -88,7 +110,8 @@ const UserManagementPage = () => {
     const columns: Column<User>[] = [
         {
             header: t.users.user,
-            key: 'fullName',
+            key: 'Name',
+            sortable: true,
             render: (u) => (
                 <div className="identity">
                     <Avatar name={u.fullName} src={u.profilePicture} />
@@ -99,93 +122,83 @@ const UserManagementPage = () => {
                 </div>
             ),
         },
-        { header: t.users.role, key: 'role', render: roleChip },
-        { header: t.users.state, key: 'status', render: statusSwitch },
+        { header: t.users.role, key: 'Role', sortable: true, render: roleChip },
+        { header: t.users.state, key: 'Status', sortable: true, render: statusSwitch },
     ];
 
-    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, userId?: number) => {
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
 
+        clearFailure();
         if (file.size > 2 * 1024 * 1024) {
-            fail(t.users.tooLarge);
+            setFormError(t.users.tooLarge);
             return;
         }
-        setFormError('');
 
-        if (userId) {
-            setUploading(true);
-            try {
-                const response = await uploadService.upload(file, 'profiles');
-                if (response.isSuccess) {
-                    const imageUrl = response.data;
-                    const result = await dispatch(editUser({
-                        id: userId,
-                        data: { ...formData, profilePicture: imageUrl },
-                    }));
-                    if (editUser.fulfilled.match(result)) {
-                        // Keep the form in step, or saving afterwards would restore the old picture.
-                        setFormData(prev => ({ ...prev, profilePicture: imageUrl }));
-                        notify.success(t.users.uploaded);
-                        dispatch(fetchUsers());
-                    } else {
-                        fail(arabicOr(result.payload, t.users.uploadFailed));
-                    }
-                } else {
-                    fail(arabicOr(response.message, t.users.uploadFailed));
-                }
-            } catch {
-                fail(t.users.uploadFailed);
-            } finally {
-                setUploading(false);
-            }
-        } else {
+        if (!editingUser) {
             const reader = new FileReader();
             reader.onloadend = () => {
-                setFormData(prev => ({ ...prev, profilePicture: reader.result as string, imageFile: file }));
+                setFormData(prev => ({ ...prev, profilePicture: String(reader.result), imageFile: file }));
             };
             reader.readAsDataURL(file);
+            return;
+        }
+
+        setUploading(true);
+        try {
+            const url = await unwrap(uploadService.upload(file, 'profiles'), t.users.uploadFailed);
+            // Only the picture is saved here; unsaved edits in the form stay unsaved.
+            const updated = await unwrap(userService.update(Number(editingUser.id),
+                userUpdate({ ...toUserForm(editingUser), profilePicture: url }, editingUser)), t.users.uploadFailed);
+            setEditingUser(updated);
+            setFormData(prev => ({ ...prev, profilePicture: url }));
+            notify.success(t.users.uploaded);
+            refresh();
+        } catch (failure) {
+            fail(failure, t.users.uploadFailed);
+        } finally {
+            setUploading(false);
         }
     };
 
-    const openForm = (u: User | null = null) => {
-        setEditingUser(u);
-        setFormData(u
-            ? { fullName: u.fullName, email: u.email, role: u.role, password: '', profilePicture: u.profilePicture || '', imageFile: null }
-            : emptyForm);
-        setFormError('');
+    const showForm = (record: User | null) => {
+        setEditingUser(record);
+        setFormData(record ? toUserForm(record) : emptyForm);
+        clearFailure();
         setIsModalOpen(true);
+    };
+
+    // Editing starts from the record as it is now, so its version is current.
+    const openForm = async (u: User | null = null) => {
+        if (!u) return showForm(null);
+        try {
+            showForm(await unwrap(userService.getById(Number(u.id)), t.users.loadFailed));
+        } catch (failure) {
+            notify.error(toApiError(failure, t.users.loadFailed).message);
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setFormError('');
+        clearFailure();
         setSaving(true);
         try {
-            const { imageFile, ...fields } = formData;
-            let resultAction;
             if (editingUser) {
-                resultAction = await dispatch(editUser({ id: Number(editingUser.id), data: fields }));
+                await unwrap(userService.update(Number(editingUser.id), userUpdate(formData, editingUser)), t.users.saveFailed);
             } else {
-                let profilePicture = fields.profilePicture;
-                if (imageFile) {
-                    const uploadRes = await uploadService.upload(imageFile, 'profiles');
-                    if (uploadRes.isSuccess) {
-                        profilePicture = uploadRes.data!;
-                    }
-                }
-                resultAction = await dispatch(addUser({ ...fields, profilePicture }));
+                const { imageFile, ...newUser } = formData;
+                const profilePicture = imageFile
+                    ? await unwrap(uploadService.upload(imageFile, 'profiles'), t.users.uploadFailed)
+                    : undefined;
+                await unwrap(userService.create({ ...newUser, profilePicture }), t.users.saveFailed);
             }
-
-            if (addUser.fulfilled.match(resultAction) || editUser.fulfilled.match(resultAction)) {
-                setIsModalOpen(false);
-                notify.success(editingUser ? t.users.updated : t.users.created);
-            } else {
-                fail(arabicOr(resultAction.payload, t.users.saveFailed));
-            }
-        } catch {
-            fail(t.users.saveFailed);
+            setIsModalOpen(false);
+            notify.success(editingUser ? t.users.updated : t.users.created);
+            refresh();
+        } catch (failure) {
+            fail(failure, t.users.saveFailed);
         } finally {
             setSaving(false);
         }
@@ -193,24 +206,16 @@ const UserManagementPage = () => {
 
     const handleDelete = async (id: number) => {
         setConfirmState({ open: false, id: null });
-        const resultAction = await dispatch(removeUser(id));
-        if (removeUser.fulfilled.match(resultAction)) {
-            notify.success(t.users.deleted);
-        } else {
-            notify.error(arabicOr(resultAction.payload, t.users.deleteFailed));
-        }
+        if (await attempt(unwrap(userService.remove(id)), t.users.deleted, t.users.deleteFailed)) refresh();
     };
 
-    const term = search.toLowerCase();
-    const filteredUsers = users.filter(u => u.fullName.toLowerCase().includes(term) || u.email.toLowerCase().includes(term));
-
     const listProps = {
-        data: filteredUsers,
-        loading: loading && users.length === 0,
-        empty: error ? null : users.length > 0 ? (
+        data: users,
+        loading: list.loading && !list.data,
+        empty: list.error ? null : filtered ? (
             <div className="empty">
-                <h2>{t.users.noMatch(search)}</h2>
-                <button type="button" className="btn" onClick={() => setSearch('')}>{t.common.clearSearch}</button>
+                <h2>{search ? t.users.noMatch(search) : t.users.noMatchFilters}</h2>
+                <button type="button" className="btn" onClick={clearFilters}>{t.users.clearFilters}</button>
             </div>
         ) : (
             <div className="empty">
@@ -219,14 +224,18 @@ const UserManagementPage = () => {
                 <button type="button" className="btn btn--primary" onClick={() => openForm()}>{t.users.add}</button>
             </div>
         ),
+        paging: {
+            page,
+            pageSize,
+            total: list.data?.totalCount ?? 0,
+            onPage: (next: number) => setQuery({ page: next }),
+            onPageSize: (size: number) => setQuery({ size }),
+        },
         itemName: (u: User) => u.fullName,
         onView: setViewingUser,
         onEdit: openForm,
         onDelete: (id: string | number) => setConfirmState({ open: true, id: Number(id) }),
     };
-
-    const active = users.filter(u => u.status === 'Active').length;
-    const admins = users.filter(u => u.role === 'Admin').length;
 
     return (
         <DashboardLayout>
@@ -241,18 +250,33 @@ const UserManagementPage = () => {
                 }
             />
 
-            {error && <LoadError message={arabicOr(error, t.users.loadFailed)} onRetry={() => dispatch(fetchUsers())} />}
+            {(list.error ?? summary.error) && <LoadError message={(list.error ?? summary.error)!.message} onRetry={refresh} />}
 
             <div className="toolbar">
-                <SearchField value={search} onChange={setSearch} label={t.users.search} />
+                <SearchField value={draft} onChange={setDraft} label={t.users.search} />
                 <div className="toolbar__end">
                     <ViewToggle value={viewMode} onChange={setViewMode} />
                 </div>
             </div>
 
-            {users.length > 0 && (
+            <div className="filters">
+                <CustomSelect
+                    label={t.users.role}
+                    options={[{ value: '', label: t.users.allRoles }, ...ROLES.map((value) => ({ value, label: roleLabel(value) }))]}
+                    value={role ?? ''}
+                    onChange={(value) => setQuery({ role: value })}
+                />
+                <CustomSelect
+                    label={t.users.state}
+                    options={[{ value: '', label: t.users.allStates }, { value: 'Active', label: t.status.active }, { value: 'Inactive', label: t.status.suspended }]}
+                    value={state ?? ''}
+                    onChange={(value) => setQuery({ status: value })}
+                />
+            </div>
+
+            {summary.data && (
                 <p className="summary">
-                    {t.users.summary(users.length, active, admins)}
+                    {t.users.summary(summary.data.total, summary.data.active, summary.data.admins)}
                 </p>
             )}
 
@@ -270,7 +294,14 @@ const UserManagementPage = () => {
                     )}
                 />
             ) : (
-                <DataTable {...listProps} label={t.users.title} columns={columns} />
+                <DataTable
+                    {...listProps}
+                    label={t.users.title}
+                    columns={columns}
+                    sortKey={sort.sortBy}
+                    sortDirection={sort.direction}
+                    onSort={(key, direction) => setQuery({ sort: key, dir: direction })}
+                />
             )}
 
             <Dialog
@@ -293,7 +324,7 @@ const UserManagementPage = () => {
                                         accept="image/*"
                                         className="sr-only"
                                         disabled={uploading}
-                                        onChange={(e) => handleImageUpload(e, editingUser ? Number(editingUser.id) : undefined)}
+                                        onChange={handleImageUpload}
                                     />
                                 </label>
                                 <span className="hint">{t.common.upTo2Mb} {editingUser ? t.users.savedOnChoose : ''}</span>
@@ -301,11 +332,13 @@ const UserManagementPage = () => {
                         </div>
                         <div className="field">
                             <label className="label" htmlFor="user-name">{t.users.fullName}</label>
-                            <input id="user-name" className="input" required {...arabicValidity} dir="auto" autoComplete="off" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} />
+                            <input id="user-name" className="input" required {...arabicValidity} dir="auto" autoComplete="off" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} {...invalidProps(fields.fullName, 'user-name')} />
+                            <FieldError field="user-name" message={fields.fullName} />
                         </div>
                         <div className="field">
                             <label className="label" htmlFor="user-email">{t.users.email}</label>
-                            <input id="user-email" type="email" className="input" dir="ltr" required {...arabicValidity} autoComplete="off" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="user@interviewify.com" />
+                            <input id="user-email" type="email" className="input" dir="ltr" required {...arabicValidity} autoComplete="off" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="user@interviewify.com" {...invalidProps(fields.email, 'user-email')} />
+                            <FieldError field="user-email" message={fields.email} />
                         </div>
                         <LookupSelect
                             type="roles"
@@ -314,10 +347,12 @@ const UserManagementPage = () => {
                             onChange={(val) => setFormData({ ...formData, role: val.toString() })}
                             placeholder={t.users.selectRole}
                         />
+                        <FieldError field="user-role" message={fields.role} />
                         {!editingUser && (
                             <div className="field">
                                 <label className="label" htmlFor="user-password">{t.users.password}</label>
-                                <input id="user-password" type="password" className="input" dir="ltr" required {...arabicValidity} autoComplete="new-password" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} />
+                                <input id="user-password" type="password" className="input" dir="ltr" required {...arabicValidity} autoComplete="new-password" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} {...invalidProps(fields.password, 'user-password')} />
+                            <FieldError field="user-password" message={fields.password} />
                             </div>
                         )}
                         {formError && <p className="alert" role="alert">{formError}</p>}

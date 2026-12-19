@@ -1,5 +1,10 @@
 using API.Controllers.Base;
 using API.Routing;
+using Application.Features.Questions.Commands.BulkChangeQuestionLevel;
+using Application.Features.Questions.Commands.BulkChangeQuestionTopic;
+using Application.Features.Questions.Commands.BulkDeleteQuestions;
+using Application.Features.Questions.Commands.BulkMoveQuestions;
+using Application.Features.Questions.Commands.BulkSetQuestionStatus;
 using Application.Features.Questions.Commands.CreateQuestion;
 using Application.Features.Questions.Commands.CreateQuestionExample;
 using Application.Features.Questions.Commands.DeleteQuestion;
@@ -13,6 +18,7 @@ using Application.Features.Questions.Queries;
 using Application.Features.Questions.Queries.GetPagedQuestions;
 using Application.Features.Questions.Queries.GetQuestionById;
 using Application.Features.Questions.Queries.GetQuestionExamples;
+using Application.Features.Questions.Queries.GetQuestionSelection;
 using Application.Features.Questions.Queries.GetQuestionsByCategory;
 using Application.Features.Questions.Queries.GetQuestionsBySubCategory;
 using Application.Features.Questions.Queries.GetQuestionStatusCounts;
@@ -37,6 +43,41 @@ public sealed class QuestionsController : ApiControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetStatusCounts(CancellationToken cancellationToken) =>
         ActionResult(await _mediator.Send(new GetQuestionStatusCountsQuery(), cancellationToken));
+
+    [HttpGet(Router.Questions.Selection)]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetSelection([FromQuery] QuestionQuery query, CancellationToken cancellationToken) =>
+        ActionResult(await _mediator.Send(new GetQuestionSelectionQuery(query), cancellationToken));
+
+    [HttpPost(Router.Questions.BulkPublish)]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> BulkPublish([FromBody] BulkQuestionsRequest body, CancellationToken cancellationToken) =>
+        ActionResult(await _mediator.Send(new BulkSetQuestionStatusCommand(body.Ids, IsActive: true), cancellationToken));
+
+    [HttpPost(Router.Questions.BulkUnpublish)]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> BulkUnpublish([FromBody] BulkQuestionsRequest body, CancellationToken cancellationToken) =>
+        ActionResult(await _mediator.Send(new BulkSetQuestionStatusCommand(body.Ids, IsActive: false), cancellationToken));
+
+    [HttpPost(Router.Questions.BulkDelete)]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> BulkDelete([FromBody] BulkDeleteQuestionsCommand command, CancellationToken cancellationToken) =>
+        ActionResult(await _mediator.Send(command, cancellationToken));
+
+    [HttpPost(Router.Questions.BulkLevel)]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> BulkChangeLevel([FromBody] BulkChangeQuestionLevelCommand command, CancellationToken cancellationToken) =>
+        ActionResult(await _mediator.Send(command, cancellationToken));
+
+    [HttpPost(Router.Questions.BulkTopic)]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> BulkChangeTopic([FromBody] BulkChangeQuestionTopicCommand command, CancellationToken cancellationToken) =>
+        ActionResult(await _mediator.Send(command, cancellationToken));
+
+    [HttpPost(Router.Questions.BulkMove)]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> BulkMove([FromBody] BulkMoveQuestionsCommand command, CancellationToken cancellationToken) =>
+        ActionResult(await _mediator.Send(command, cancellationToken));
 
     [HttpGet(Router.Questions.ByCategoryId)]
     [AllowAnonymous]

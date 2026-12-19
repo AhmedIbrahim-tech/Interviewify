@@ -36,6 +36,8 @@ public sealed class UpdateQuestionCommandHandler(
         entity.TitleAr = Updates.Optional(entity.TitleAr, request.Body.TitleAr);
         entity.Answer = request.Body.Answer ?? entity.Answer;
         entity.AnswerAr = Updates.Optional(entity.AnswerAr, request.Body.AnswerAr);
+        // A position belongs to the category it was given in.
+        if (categoryId != entity.CategoryId) entity.DisplayOrder = null;
         entity.CategoryId = categoryId;
         entity.SubCategoryId = moduleId;
         entity.Level = request.Body.Level ?? entity.Level;

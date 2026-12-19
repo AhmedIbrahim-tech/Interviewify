@@ -54,6 +54,7 @@ export interface QuestionListItem {
     answer?: string | null;
     answerAr?: string | null;
     examplesCount?: number;
+    displayOrder?: number | null;
 }
 
 /** id is number from API; route params may be string. */
@@ -78,6 +79,8 @@ export interface Question {
     /** Send back on update; a stale one is refused. */
     version?: string | null;
     examplesCount?: number;
+    /** Position in a category with a fixed reading order. */
+    displayOrder?: number | null;
     examples?: QuestionExample[];
     references?: QuestionReference[];
 }
@@ -93,7 +96,7 @@ export interface QuestionsQuery {
     search?: string;
     ids?: number[];
     includeAnswers?: boolean;
-    sortBy?: 'CreatedAt' | 'Title' | 'Level' | 'Status';
+    sortBy?: 'CreatedAt' | 'Title' | 'Level' | 'Status' | 'ReadingOrder';
     sortDescending?: boolean;
     page?: number;
     pageSize?: number;

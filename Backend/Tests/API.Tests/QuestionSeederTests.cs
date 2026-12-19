@@ -26,15 +26,19 @@ public sealed class QuestionSeederTests(ApiFixture api) : IClassFixture<ApiFixtu
     }
 
     [Fact]
-    public async Task Development_startup_automatically_seeds_angular_as_draft_without_duplicates()
+    public async Task Development_startup_seeds_the_60_angular_questions_published_and_in_order_without_duplicates()
     {
         var angularCount = await api.WithDbAsync(db =>
             db.Questions.CountAsync(q => q.Category.Name == "Angular"));
         var angularPublished = await api.WithDbAsync(db =>
             db.Questions.CountAsync(q => q.Category.Name == "Angular" && q.IsActive));
 
-        Assert.Equal(56, angularCount);
-        Assert.Equal(0, angularPublished);
+        var positions = await api.WithDbAsync(db =>
+            db.Questions.Where(q => q.Category.Name == "Angular").OrderBy(q => q.DisplayOrder).Select(q => q.DisplayOrder!.Value).ToListAsync());
+
+        Assert.Equal(60, angularCount);
+        Assert.Equal(60, angularPublished);
+        Assert.Equal(Enumerable.Range(1, 60), positions);
 
         // Repeated run skips the entire Angular category
         var repeat = await api.WithDbAsync(db => QuestionSeeder.SeedFromDirectoryAsync(db));

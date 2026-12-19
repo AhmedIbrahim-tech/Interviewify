@@ -79,6 +79,9 @@ namespace Infrastructure.Data.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETUTCDATE()");
 
+                    b.Property<int?>("DisplayOrder")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -104,6 +107,8 @@ namespace Infrastructure.Data.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("SubCategoryId");
+
+                    b.HasIndex("CategoryId", "DisplayOrder");
 
                     b.ToTable("Questions", (string)null);
                 });

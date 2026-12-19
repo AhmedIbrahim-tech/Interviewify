@@ -19,10 +19,10 @@ public static class QuestionMappings
         e.Id, e.Title, e.TitleAr, e.Answer, e.AnswerAr, e.CategoryId, e.SubCategoryId,
         e.Level, e.IsActive, e.CreatedAt, e.Category?.Name, e.SubCategory?.Name, VersionOf(e),
         e.Examples.OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).Select(ToResponse).ToList(),
-        e.References.OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).Select(ToResponse).ToList());
+        e.References.OrderBy(x => x.DisplayOrder).ThenBy(x => x.Id).Select(ToResponse).ToList(), e.DisplayOrder);
 
     /// <summary>List rows leave the answers out unless the caller asks for them.</summary>
     public static QuestionListItemResponse ToListItem(this Question e, bool includeAnswers, int examplesCount = 0) => new(e.Id, e.Title, e.TitleAr, e.CategoryId,
         e.SubCategoryId, e.Level, e.IsActive, e.CreatedAt, e.Category?.Name, e.SubCategory?.Name,
-        includeAnswers ? e.Answer : null, includeAnswers ? e.AnswerAr : null, examplesCount);
+        includeAnswers ? e.Answer : null, includeAnswers ? e.AnswerAr : null, examplesCount, e.DisplayOrder);
 }

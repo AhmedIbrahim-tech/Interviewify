@@ -39,24 +39,68 @@
   --sh-3: 6px 8px 0 var(--shadow);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 180ms;
+
+  /* Borders by role, so a theme can quieten surfaces and dividers without touching controls. */
+  --surface-line: var(--line);
+  --divider-color: var(--ink);
+  --divider: var(--bw) solid var(--divider-color);
+  --accent-border: var(--ink);
+
+  --btn-bw: var(--bw);
+  --btn-shadow: var(--sh-1);
+  --btn-shadow-hover: var(--sh-2);
+  --btn-hover-move: translate(-1px, -1px);
+  --btn-press-move: translate(2px, 3px);
+
+  --selected-bg: var(--mint-soft);
+  --violet: #c4b5fd;
+  --icon-plate: #ffffff;
+  --shimmer: rgb(255 255 255 / 0.45);
+
+  /* Code blocks are dark in both themes. */
+  --code-bg: #1a1523;
+  --code-ink: #f6eee8;
+  --code-keyword: #6ff0c2;
+  --code-string: #ff9db0;
+  --code-number: #ffe566;
+  --code-comment: #ada3ac;
 }
 
 .dark {
   color-scheme: dark;
-  --cream: #171717;
-  --band: #1f1f21;
-  --sheet: #282528;
-  --ink: #fff8f0;
-  --ink-2: #e4dcd4;
-  --ink-3: #b3aba3;
-  --shadow: #4f4a50;
-  --coral: #ff5a7a;
+  /* The values of the owner's portfolio dark theme. */
+  --cream: #141315;
+  --band: #1c1b1e;
+  --sheet: #242226;
+  --ink: #f6eee8;
+  --ink-2: #d6cfcb;
+  --ink-3: #aba39f;
+  --shadow: #4d4852;
+  --coral: #ff6b88;
   --mint-deep: #2ee6a6;
   --coral-deep: #ff8fa6;
   --mint-soft: color-mix(in srgb, var(--mint) 18%, var(--sheet));
   --coral-soft: color-mix(in srgb, var(--coral) 18%, var(--sheet));
   --sun-soft: color-mix(in srgb, var(--sun) 16%, var(--sheet));
   --overlay: rgb(0 0 0 / 0.72);
+  --focus: var(--mint);
+
+  /* Cream outlines stay on controls; containers and dividers use the portfolio's soft line. */
+  --line-soft: rgb(246 238 232 / 0.18);
+  --surface-line: var(--bw) solid var(--line-soft);
+  --divider-color: var(--line-soft);
+  --divider: var(--bw) solid var(--divider-color);
+  --accent-border: var(--on-accent);
+
+  --btn-bw: 3px;
+  --btn-shadow: var(--sh-2);
+  --btn-shadow-hover: var(--sh-1);
+  --btn-hover-move: translate(2px, 2px);
+  --btn-press-move: translate(4px, 5px);
+
+  --selected-bg: color-mix(in srgb, var(--mint) 11%, var(--sheet));
+  --shimmer: rgb(255 255 255 / 0.25);
+  --code-bg: #1c1b1e;
 }
 
 /*
@@ -120,3 +164,10 @@
     50% { opacity: 0.45; }
   }
 }
+
+/* Unlayered on purpose: sonner's stylesheet is unlayered, so the layered toast rules in kit.css never reach it. */
+html.dark [data-sonner-toaster] [data-sonner-toast] { border: 2px solid var(--ink); border-radius: var(--r-md); background: var(--sheet); color: var(--ink); box-shadow: var(--sh-2); font-family: inherit; font-weight: 700; }
+html.dark [data-sonner-toaster] [data-sonner-toast][data-type="success"] { background: var(--mint-soft); border-color: var(--mint); }
+html.dark [data-sonner-toaster] [data-sonner-toast][data-type="error"] { background: var(--coral-soft); border-color: var(--coral); }
+html.dark [data-sonner-toaster] [data-sonner-toast][data-type="warning"] { background: var(--sun-soft); border-color: var(--sun); }
+html.dark [data-sonner-toaster] [data-sonner-toast] [data-close-button] { background: var(--sheet); color: var(--ink); border: 1.5px solid var(--ink); }

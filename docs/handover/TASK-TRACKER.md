@@ -220,3 +220,17 @@ Next: finish final E2E at E2E_APP=http://localhost:3000, admin authenticated bro
 
 ## Browser evidence checkpoint â€” current :3000 runtime
 Captured six real Reader screenshots under docs/redesign/evidence/examples-20261219/reader-{light,dark}-{390,768,1440}.png. All six viewport/theme combinations: RTL, practical example/code visible, no horizontal document overflow. Browser audit of all 73 published question detail responses: recorded separately in final verification; 93-question database coverage remains 105 examples. Final-source E2E session 90049 still running after admin CRUD checks passed; do not claim final result until collected. Manual authenticated Admin visual check remains pending.
+
+## T55-T58: Bulk actions, Angular order, dropdown fix, dark mode (2026-12-19)
+
+### T55 Question bulk actions - VERIFIED
+Publish, unpublish, delete, change level, topic, category+topic; page and all-filtered selection; table and grid. Also fixes the Expert level filter (URL value 4 was dropped) and keeps row actions on one line. Not covered: a concurrent two-admin run.
+
+### T56 Angular original order and publication - VERIFIED
+`Question.DisplayOrder` + migration `AddQuestionDisplayOrder`; seed and local dev DB hold 60 Angular questions, 60 published, positions 1..60.
+
+### T57 Rows-per-page dropdown gap - VERIFIED
+`CustomSelect` anchors an upward popup by its bottom edge.
+
+### T58 Dark mode on the portfolio theme - IMPLEMENTED (pending owner visual approval)
+Tokens in `globals.css`; light theme colors unchanged. Evidence: `docs/redesign/evidence/dark-portfolio-20261219/{before,after}`.

@@ -352,6 +352,101 @@ async function main() {
             await page.gone('e2e@interviewify.local');
         });
 
+        const angular = (await call('GET', '/categories')).data.find((c) => c.name === 'Angular');
+        const inOrder = (await call('GET', `/questions/by-category/${angular.id}`)).data;
+        const links = () => page.evaluate(`[...document.querySelectorAll('main a[href^="/question/"]')].map((a) => Number(a.getAttribute('href').split('/').pop()))`);
+
+        await run('Angular keeps its 1..60 order in the bank and the reader', async () => {
+            if (inOrder.length !== 60 || inOrder.some((q, i) => q.displayOrder !== i + 1)) throw new Error('API order is not 1..60');
+            const ids = inOrder.map((q) => q.id);
+            await page.goto(`/questions?categoryId=${angular.id}`);
+            await until(async () => (await links()).join() === ids.slice(0, 10).join(), 'the first ten in order');
+            await page.goto(`/questions?categoryId=${angular.id}&page=2`);
+            await until(async () => (await links()).join() === ids.slice(10, 20).join(), 'the next ten in order');
+            // #20 to #21 to #22 crosses no topic boundary problem: the reader walks the category.
+            await page.goto(`/question/${ids[19]}`);
+            await page.exists(`.pager__link--next[href="/question/${ids[20]}"]`);
+            await page.exists(`.pager__link[href="/question/${ids[18]}"]`);
+            await until(async () => (await page.evaluate('document.querySelectorAll(".doc-sidebar .index-list a").length')) === 60, 'the whole category in the sidebar');
+        });
+
+        await run('bulk actions work on a page, on all results, in both views', async () => {
+            const api = (method, route, body) => call(method, route, body, token);
+            const category = (await api('POST', '/categories', { name: 'E2E Bulk', description: 'e2e', displayOrder: 90 })).data;
+            const topic = (await api('POST', '/subcategories', { name: 'E2E Bulk topic', categoryId: category.id, displayOrder: 1 })).data;
+            for (let i = 1; i <= 12; i++) {
+                await api('POST', '/questions', { titleAr: `سؤال جماعي ${i}`, answerAr: 'إجابة', categoryId: category.id, subCategoryId: topic.id, level: 'Junior', isActive: false });
+            }
+            const stored = async () => (await api('GET', `/questions?categoryId=${category.id}&pageSize=100`)).data.items;
+            const count = (selector) => page.evaluate(`document.querySelectorAll(${js(selector)}).length`);
+            const toolbar = () => page.evaluate('document.querySelector(".bulkbar[data-open=true] .bulkbar__count")?.innerText ?? ""');
+            const confirm = () => page.clickCss('dialog[open] .dialog__foot .btn:last-child');
+            const choose = async (label, option) => {
+                // The topic list is disabled until it has loaded.
+                await until(() => page.evaluate(`(() => { const box = [...document.querySelectorAll('dialog[open] .field')].find((f) => f.querySelector('label')?.textContent === ${js(label)})?.querySelector('[role=combobox]'); if (!box || box.disabled) return false; box.click(); return true; })()`), `the ${label} list`);
+                await page.click(option, { scope: 'dialog[open] .unified-select__popup:popover-open' });
+            };
+            const selectAll = async () => {
+                await page.click('تحديد كل ما في هذه الصفحة', { exact: false });
+                await page.click('تحديد كل النتائج المطابقة', { exact: false });
+                await until(async () => (await toolbar()).includes('12'), 'all twelve selected');
+            };
+
+            await page.goto(`/dashboard/questions?categoryId=${category.id}&size=10&view=table`);
+            await page.sees('سؤال جماعي');
+            await selectAll();
+            await page.clickCss('.table tbody .bulk-check input');
+            await until(async () => (await toolbar()).includes('11'), 'one deselected');
+            if (!(await page.evaluate('document.querySelector(".bulk-select input").indeterminate'))) throw new Error('select-page box is not indeterminate');
+            await page.clickCss('.table tbody .bulk-check input');
+            await page.click('عرض بطاقات');
+            await until(async () => (await count('.qcard--selected')) === 10, 'the selection in card view');
+            await page.click('الصفحة التالية');
+            await until(async () => (await count('.qcard--selected')) === 2, 'the selection on page two');
+
+            await page.click('نشر', { scope: '.bulkbar' });
+            await page.sees('هل تريد نشر 12 سؤالًا؟');
+            await confirm();
+            await page.sees('تم نشر 12 سؤالًا.');
+            await until(async () => (await toolbar()) === '', 'the toolbar to close');
+            if ((await stored()).some((q) => !q.isActive)) throw new Error('not all published');
+            const visible = (await call('GET', `/questions?categoryId=${category.id}`)).data.totalCount;
+            if (visible !== 12) throw new Error(`public sees ${visible}`);
+
+            await page.goto(`/dashboard/questions?categoryId=${category.id}&size=10&view=table`);
+            await selectAll();
+            await page.click('تغيير المستوى', { scope: '.bulkbar' });
+            await choose('المستوى', 'خبير');
+            await confirm();
+            await until(async () => (await stored()).every((q) => q.level === 'Expert'), 'the new level');
+
+            await selectAll();
+            await page.click('إلغاء النشر', { scope: '.bulkbar' });
+            await confirm();
+            await until(async () => (await stored()).every((q) => !q.isActive), 'drafts again');
+
+            await selectAll();
+            await page.click('تغيير الموضوع', { scope: '.bulkbar' });
+            await choose('الموضوع', 'E2E Bulk topic');
+            await confirm();
+            await page.sees('لم يتغير شيء');
+
+            await selectAll();
+            await page.click('تغيير التصنيف', { scope: '.bulkbar' });
+            const locked = await page.evaluate(`[...document.querySelectorAll('dialog[open] [role=combobox]')].at(-1).disabled`);
+            if (!locked) throw new Error('topic is selectable before a category');
+            await choose('التصنيف', 'E2E Bulk');
+            await choose('الموضوع', 'E2E Bulk topic');
+            await page.key('Escape', 'Escape');
+            await until(async () => (await count('dialog[open]')) === 0, 'the dialog to close');
+
+            await page.click('حذف', { scope: '.bulkbar' });
+            await page.sees('لا يمكن التراجع');
+            await confirm();
+            await until(async () => (await stored()).length === 0, 'the deletion');
+            await page.sees('تم حذف 12 سؤالًا.');
+        });
+
         const routes = ['/', '/questions', '/category/1', '/subcategory/1', `/question/${firstQuestion.id}`, '/practice', '/review',
             '/no-such-page', '/dashboard', '/dashboard/categories', '/dashboard/questions', '/dashboard/users', '/dashboard/settings'];
 

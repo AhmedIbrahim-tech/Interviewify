@@ -38,6 +38,12 @@ public static class Messages
     public const string WrongCurrentPassword = "كلمة المرور الحالية غير صحيحة.";
     public const string ModuleNotInCategory = "الموضوع المختار لا يتبع هذا التصنيف.";
 
+    // Bulk actions
+    public const string SelectionMissing = "بعض الأسئلة المحددة لم تعد موجودة، ولم يتغير أي سؤال. ألغِ التحديد وأعد الاختيار.";
+    public const string SelectionTooLarge = "عدد الأسئلة يتجاوز الحد المسموح به (5000). ضيّق عوامل التصفية ثم أعد المحاولة.";
+    public const string SelectionSpansCategories = "الأسئلة المحددة لا تتبع تصنيف هذا الموضوع. غيّر التصنيف والموضوع معًا.";
+    public const string BulkCompleted = "تم تنفيذ العملية على الأسئلة المحددة.";
+
     // Files
     public const string FileRequired = "اختر ملفًا لرفعه.";
     public const string FileTooLarge = "حجم الملف يتجاوز الحد المسموح به (2 ميجابايت).";

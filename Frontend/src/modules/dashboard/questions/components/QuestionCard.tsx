@@ -12,6 +12,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { LevelBadge } from '@/shared/components/LevelBadge';
+import { BulkSelectionCheckbox } from '@/shared/components/BulkSelectionCheckbox';
 import { formatExamplesCount } from '@/shared/utils/arabicPlural';
 import { bidiSafe, formatDate, t } from '@/i18n/ar/dashboard';
 import type { Question } from '@/shared/types/question';
@@ -24,6 +25,8 @@ export interface QuestionCardProps {
     onDelete: (id: string | number) => void;
     onToggleStatus: (question: Question) => void;
     openHref: string;
+    selected?: boolean;
+    onToggleSelect?: (question: Question) => void;
 }
 
 export function QuestionCard({
@@ -33,6 +36,8 @@ export function QuestionCard({
     onDelete,
     onToggleStatus,
     openHref,
+    selected = false,
+    onToggleSelect,
 }: QuestionCardProps) {
     const title = displayTitle(question);
     const examplesCount = question.examplesCount ?? question.examples?.length ?? 0;
@@ -83,14 +88,19 @@ export function QuestionCard({
 
     return (
         <li
-            className="panel panel--clickable qcard"
+            className={`panel panel--clickable qcard ${selected ? 'qcard--selected' : ''}`}
             onClick={(e) => {
-                if ((e.target as HTMLElement).closest('button, a, [role="menu"], [role="menuitem"]')) return;
+                if ((e.target as HTMLElement).closest('button, a, input, label, [role="menu"], [role="menuitem"]')) return;
                 onView(question);
             }}
         >
             <div className="qcard__head">
-                <LevelBadge level={question.level} />
+                <span className="qcard__lead">
+                    {onToggleSelect && (
+                        <BulkSelectionCheckbox checked={selected} onChange={() => onToggleSelect(question)} label={t.table.actionOn(t.table.select, title)} />
+                    )}
+                    <LevelBadge level={question.level} />
+                </span>
                 {statusChip(question)}
             </div>
 

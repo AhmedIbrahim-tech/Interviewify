@@ -7,7 +7,7 @@
     "TitleAr": "ما هي Angular؟",
     "AnswerAr": "Angular هي framework مفتوحة المصدر متكاملة (full-fledged) تُستخدم لبناء تطبيقات الـ Front-end وتطبيقات الصفحة الواحدة Single-Page Applications (SPA)، وتعتمد على لغة TypeScript كلغة برمجة أساسية.\n\nتختص Angular بالعديد من المزايا المدمجة داخلها، مثل:\n- إدارة طلبات الشبكة (HTTP requests)\n- التوجيه (Routing)\n- القوالب وربط البيانات (Templates & Data Binding)\n- النماذج والتحقق (Forms & Validations)\n- التفاعلية (Reactivity) عبر Signals وRxJS\n- التوجيهات والمرشحات (Directives & Pipes)\n- تغليف التنسيقات (View Encapsulation)\n- التدويل (Internationalization / i18n)\n- حقن التبعيات (Dependency Injection) والاختبارات (Testing)\n\nوهي تتبع معمارية Component-Based Architecture، وفي الإصدارات الحديثة تعتمد على Standalone Components بشكل افتراضي لتقليل تعقيد الإعدادات.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -25,7 +25,8 @@
         "Url": "https://angular.dev/overview",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 1
   },
   {
     "SeedKey": "angular-02-architecture",
@@ -35,7 +36,7 @@
     "TitleAr": "ما هو الـ Architecture الخاص بـ Angular؟",
     "AnswerAr": "تعتمد Angular على **Component-Based Architecture** كمعمارية أساسية، وهي تتشارك مع نمط MVVM (Model-View-ViewModel) في فكرة ربط البيانات بين الـ View (قالب HTML) والـ Component Class الذي يلعب دورًا شبيهًا بالـ ViewModel في إدارة الحالة والمنطق، لكن Angular ليست MVVM صرفًا لأنها مبنية حول شجرة من الـ Components المستقلة.\n\nتتكون البنية الأساسية لتطبيق Angular من:\n- **Components:** وحدة البناء الأساسية التي تربط قالب HTML بصف TypeScript والمنطق الخاص بالواجهة.\n- **Templates & Directives:** لتعريف شكل الواجهة والتحكم في سلوك الـ DOM وتدفق العرض (`@if`, `@for`).\n- **Services & Dependency Injection (DI):** لعزل منطق الأعمال وجلب البيانات ومشاركتها بين الـ Components.\n- **Router:** لإدارة التنقل بين الصفحات والمسارات مع دعم Lazy Loading.\n- **Standalone APIs / NgModules:** لتجميع وتوفير التبعيات (تعتمد Angular الحديثة على Standalone بشكل افتراضي مع بقاء NgModules في المشاريع القائمة).",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -53,7 +54,8 @@
         "Url": "https://angular.dev/essentials",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 2
   },
   {
     "SeedKey": "angular-03-spa-vs-mpa",
@@ -63,7 +65,7 @@
     "TitleAr": "ما هو الـ SPA داخل Angular؟ وقارنه بالطرق التقليدية لبناء تطبيقات الويب (MPA)",
     "AnswerAr": "الـ Single-Page Application (SPA) هو تطبيق يعمل ضمن صفحة HTML واحدة، ويقوم بتحديث المحتوى ديناميكيًا عند تفاعل المستخدم مع التطبيق دون إعادة تحميل الصفحة بالكامل.\n\n### مقارنة بين SPA و MPA\n\n**تطبيقات الصفحة الواحدة (SPA):**\n- **المميزات:**\n  - تحميل صفحة HTML أساسية واحدة ثم تحديث الأجزاء المطلوبة فقط.\n  - طلبات البيانات تتم عبر `HttpClient` دون إعادة تحميل الصفحة.\n  - تجربة مستخدم أسرع وأكثر سلاسة أثناء التنقل داخل التطبيق.\n  - فصل واضح بين تطوير الـ Front-end والـ Back-end عبر APIs.\n- **العيوب:**\n  - الاعتماد على Client-Side Rendering (CSR) فقط قد يضعف الـ SEO ويؤخر الظهور الأولي للمحتوى؛ لكن Angular الحديثة تحل ذلك عبر **SSR والـ Hydration** باستخدام `@angular/ssr`.\n\n**الطرق التقليدية (Multi-Page Application — MPA):**\n- **المميزات:**\n  - SEO قوي افتراضيًا لأن الصفحات تُولّد وتُرسل من الخادم (SSR).\n- **العيوب:**\n  - كل تفاعل أو تنقل يتطلب تحميل صفحة كاملة من الخادم.\n  - عبء أكبر على الشبكة (Network Overhead) وتجربة تفاعل أقل سلاسة.\n  - ترابط أكبر بين طبقة العرض والـ Back-end.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -86,7 +88,8 @@
         "Url": "https://angular.dev/guide/ssr",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 3
   },
   {
     "SeedKey": "angular-04-flex-layout",
@@ -96,7 +99,7 @@
     "TitleAr": "ماذا تعرف عن Angular Flex Layout وما البديل الحديث لها؟",
     "AnswerAr": "مكتبة `@angular/flex-layout` كانت مكتبة خارجية رسمية/مجتمعية تهدف إلى تسهيل بناء تخطيطات متجاوبة باستخدام CSS Flexbox وCSS Grid عبر Directives تضاف مباشرة في القوالب (مثل `fxLayout` و`fxFlex`) بدل كتابة CSS يدويًا.\n\n**مزاياها التاريخية:**\n- دعم Responsive Layouts وMedia Queries عبر خصائص على العناصر.\n- نهج يعتمد على Directives (`fxLayout=\"row\"`) وليس CSS classes.\n- تكامل مباشر مع Angular Templates.\n\n**ملاحظة تقنية مهمة (الوضع الحالي):**\nأعلن فريق Angular إيقاف صيانة `@angular/flex-layout` وأصبحت **Deprecated / Unmaintained**؛ لأن CSS Flexbox وCSS Grid الحديثين أصبحا مدعومين بالكامل في المتصفحات دون الحاجة لتشغيل JavaScript لحساب التخطيطات.\n\n**البديل الحديث الموصى به:**\n- استخدام **CSS Flexbox** و**CSS Grid** و**Media Queries** مباشرة (أو عبر Tailwind CSS).\n- استخدام `BreakpointObserver` من `@angular/cdk/layout` عند الحاجة لمنطق برمجي يعتمد على حجم الشاشة.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -114,7 +117,8 @@
         "Url": "https://material.angular.dev/cdk/layout/overview",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 4
   },
   {
     "SeedKey": "angular-05-service-stateful-stateless",
@@ -124,7 +128,7 @@
     "TitleAr": "هل الـ Angular Service هي Stateful أم Stateless؟",
     "AnswerAr": "الـ Angular Service يمكن أن تكون **Stateless** أو **Stateful** بحسب تصميمها ودورها في التطبيق:\n\n- **Stateless Service:** لا تحتفظ بحالة داخلية تتغير عبر الزمن، بل تنفذ عمليات محددة مثل استدعاء APIs أو دوال مساعدة (Utilities/Formatting) وترجع النتيجة مباشرة.\n- **Stateful Service:** تحتفظ بحالة (State) مشتركة في الذاكرة يتشاركها أكثر من Component، مثل سلة التسوق أو بيانات المستخدم الحالي أو الفلاتر النشطة، وغالبًا ما تدير هذه الحالة باستخدام **Signals** أو **RxJS `BehaviorSubject`**.\n\nعند توفير الخدمة عبر `providedIn: 'root'`، تبقى حالتها محفوظة ومشتركة طوال عمر التطبيق (Singleton على مستوى الـ Root Injector)، بينما توفيرها داخل `providers` لـ Component محدد يجعل حالتها معزولة بنطاق هذا الـ Component وأبنائه فقط.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -142,7 +146,8 @@
         "Url": "https://angular.dev/guide/di/creating-injectable-service",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 5
   },
   {
     "SeedKey": "angular-06-forroot-vs-forchild",
@@ -152,7 +157,7 @@
     "TitleAr": "ما الفرق بين forRoot() و forChild() في Angular؟",
     "AnswerAr": "في التطبيقات المبنية على `NgModules` (مثل `RouterModule` أو المكتبات المشتركة):\n\n- **`forRoot()`:**\n  - تُستخدم مرة واحدة في الـ Root Module (`AppModule`) فقط.\n  - تسجل المسارات الجذرية والـ Singleton Services على مستوى التطبيق كله.\n  - استدعاؤها داخل Feature Modules قد يؤدي إلى إنشاء نسخ مكررة من الخدمات أو تعارض في حالة الـ Singleton.\n- **`forChild()`:**\n  - تُستخدم داخل الـ Feature Modules (بما فيها الـ Lazy-Loaded Modules).\n  - تسجل المسارات الفرعية (Child Routes) الخاصة بالميزة دون إعادة تسجيل الخدمات الجذرية.\n\n**النهج الحديث (Standalone):**\nفي التطبيقات الحديثة التي لا تستخدم `NgModules`، يُستبدل ذلك بـ `provideRouter(routes)` في `app.config.ts` على مستوى الجذر، مع تعريف المسارات الفرعية أو الكسولة عبر `loadChildren` و`loadComponent` و`providers` على مستوى المسار.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -183,7 +188,8 @@
         "Url": "https://angular.dev/guide/routing/common-router-tasks",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 6
   },
   {
     "SeedKey": "angular-07-shared-modules-lazy",
@@ -193,7 +199,7 @@
     "TitleAr": "هل الـ Shared Modules عبارة عن Lazy Modules؟",
     "AnswerAr": "لا، الـ `SharedModule` في حد ذاته ليس Lazy Module بالضرورة؛ طريقة تحميله تعتمد على مكان استيراده:\n\n- إذا تم استيراده داخل `AppModule` (أو داخل عدة Eager Modules)، فسيتم تضمينه وتحميله في الـ Initial Bundle، وفي هذه الحالة **لا يكون Lazy**.\n- أما إذا استُخدم فقط داخل Lazy-Loaded Feature Modules ولم يُستورد في `AppModule`، فإن أجزاءه تُحزم مع تلك الوحدات الكسولة (أو في Chunk مشترك يُحمل عند طلبها)، مما يؤجل تحميله.\n\n**ملاحظة حديثة:**\nمع **Standalone Components** لم تعد بحاجة إلى تجميع كل المكونات في `SharedModule` ضخم؛ بل يستورد كل Component ما يحتاجه فقط مباشرة عبر مصفوفة `imports`، مما يحسن الـ Tree Shaking ويقلل حجم الحزمة.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -211,7 +217,8 @@
         "Url": "https://angular.dev/reference/migrations/standalone",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 7
   },
   {
     "SeedKey": "angular-08-viewchild-vs-contentchild",
@@ -221,7 +228,7 @@
     "TitleAr": "ما الفرق بين ViewChild و ContentChild؟",
     "AnswerAr": "كلاهما يُستخدم للوصول إلى عنصر أو Directive أو Child Component، لكن الفرق هو **مصدر العنصر**:\n\n- **`ViewChild`:**\n  - يصل إلى العناصر والمكونات المكتوبة مباشرة داخل **Template الخاص بالـ Component نفسه** (View DOM).\n  - يصبح متاحًا في `ngAfterViewInit` (عند `static: false` الافتراضي).\n  - لا يشترط وجود Shadow DOM؛ فـ Angular تستخدم `ViewEncapsulation.Emulated` افتراضيًا.\n\n- **`ContentChild`:**\n  - يصل إلى العناصر والمكونات المُمرَّرة من الـ Parent إلى داخل `<ng-content>` عبر آلية **Content Projection** (المحتوى المُسقط).\n  - يصبح متاحًا في `ngAfterContentInit`.\n\n**البديل الحديث (Angular 17.2+ / Signals):**\nتوفر Angular دوال Signal Queries مثل `viewChild()` و`contentChild()` التي تغني عن التعامل اليدوي مع `ngAfterViewInit` وتندمج مباشرة مع Signals.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -239,7 +246,8 @@
         "Url": "https://angular.dev/guide/components/queries",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 8
   },
   {
     "SeedKey": "angular-09-providedin-service",
@@ -249,7 +257,7 @@
     "TitleAr": "لماذا نستخدم providedIn داخل الـ Service؟",
     "AnswerAr": "الخاصية `providedIn` داخل `@Injectable(...)` تحدد الـ Injector الذي يوفر الخدمة، وتُستخدم لثلاثة أسباب رئيسية:\n\n1. **التكوين المركزي (Centralized Configuration):**\n   باستخدام `providedIn: 'root'` تصبح الخدمة متاحة على مستوى التطبيق بالكامل كـ Singleton دون الحاجة لتسجيلها يدويًا في `providers` الخاصة بـ `AppModule` أو كل Component.\n2. **Tree Shaking:**\n   تسمح للـ Bundler بحذف الخدمة تمامًا من حزمة الإنتاج النهائية (Final Bundle) إذا لم يقم أي جزء من التطبيق بحقنها، مما يحسّن الأداء ويقلل الحجم.\n3. **دعم Lazy Loading:**\n   عندما تُستخدم الخدمة فقط داخل Lazy-Loaded Route/Module، يمكن تجميعها مع ذلك الجزء بحيث لا تُحمّل إلا عند الحاجة إليها.\n\nكما يمكن استخدام `providedIn: 'any'` (أو `'platform'`) في حالات متقدمة عندما نريد نسخة مستقلة لكل Lazy Module Injector.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -267,7 +275,8 @@
         "Url": "https://angular.dev/guide/di",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 9
   },
   {
     "SeedKey": "angular-10-navigate-vs-navigatebyurl",
@@ -277,7 +286,7 @@
     "TitleAr": "ما الفرق بين router.navigate و router.navigateByUrl؟",
     "AnswerAr": "كلاهما يُستخدم للتنقل البرمجي عبر خدمة `Router`، والفرق الأساسي في شكل المدخلات والمرونة:\n\n- **`router.navigate(commands, extras)`:**\n  - يقبل مصفوفة (Array) من أجزاء المسار، مثل `['/questions', id]`.\n  - أكثر مرونة: يدعم المسارات النسبية (Relative Navigation) عبر `{ relativeTo: this.route }` وتمرير `queryParams` و`fragment` بشكل منظم.\n\n- **`router.navigateByUrl(url, extras)`:**\n  - يقبل مسارًا نصيًا مطلقًا كاملًا (Absolute URL String) يبدأ عادةً بـ `/`, مثل `'/questions/15?level=1'`.\n  - لا يدعم المسارات النسبية، ومناسب عندما يكون لديك رابط داخلي كامل جاهز كنص.\n  - (ملاحظة: كلاهما للتنقل الداخلي داخل Angular Router وليس للروابط الخارجية `https://...`؛ للروابط الخارجية نستخدم `window.location` أو `<a href>`).",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -295,17 +304,18 @@
         "Url": "https://angular.dev/api/router/Router",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 10
   },
   {
     "SeedKey": "angular-11-eager-lazy-preloading",
-    "OriginalNumber": "11, 54",
+    "OriginalNumber": "11",
     "Category": "Angular",
     "Topic": "Routing & Guards",
     "TitleAr": "ما الفرق بين Eager Loading و Lazy Loading و Preloading في Angular؟",
     "AnswerAr": "هذه الأساليب الثلاثة تتحكم في **توقيت تحميل حزم الـ JavaScript** الخاصة بالمسارات والميزات (وليس توقيت الـ Rendering نفسه، فالـ Rendering يحدث عند تفعيل المسار فقط):\n\n1. **Eager Loading (التحميل الفوري):**\n   - تُجمَع المكونات والوحدات في الحزمة الأولية (Initial Bundle) وتُحمّل كلها بمجرد فتح التطبيق.\n   - قد يؤدي إلى بطء التحميل الأولي (Initial Load) إذا كان التطبيق كبيرًا، لأن المستخدم يحمّل كود صفحات قد لا يزورها.\n\n2. **Lazy Loading (التحميل الكسول):**\n   - أسلوب يسمح بتحميل أجزاء التطبيق فقط عند الحاجة إليها وعند انتقال المستخدم إلى مسارها عبر `loadComponent` أو `loadChildren`.\n   - يقلل حجم الحزمة الأولية بشكل كبير ويسرّع فتح التطبيق لأول مرة.\n\n3. **Preloading (التحميل المسبق في الخلفية):**\n   - يحقق التوازن بين Eager وLazy: يفتح التطبيق بسرعة بالحد الأدنى المطلوب، ثم يقوم في الخلفية (بعد التحميل الأولي ودون إعاقة المستخدم) بتحميل بقية المسارات الكسولة عبر استراتيجية مثل `PreloadAllModules`.\n   - عندما ينتقل المستخدم لاحقًا لتلك الصفحات، تكون جاهزة فورًا.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -331,7 +341,8 @@
         "Url": "https://angular.dev/guide/routing/define-routes#lazily-loaded-routes",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 11
   },
   {
     "SeedKey": "angular-12-directives-types",
@@ -341,7 +352,7 @@
     "TitleAr": "ما هي الـ Directives في Angular؟ وما أنواعها واستخداماتها؟",
     "AnswerAr": "الـ Directives في Angular هي فئات تمنحك القدرة على تعديل بنية الـ DOM أو مظهر العناصر وسلوكها داخل القوالب، ولها ثلاثة أنواع:\n\n1. **Components (المكونات):**\n   - هي Directives تمتلك قالب HTML وتنسيق CSS خاصًا بها، وتمثل لبنة البناء الأساسية للواجهة.\n\n2. **Structural Directives (التوجيهات الهيكلية):**\n   - مسؤولة عن تعديل بنية الـ DOM بإضافة العناصر أو إزالتها أو تكرارها، وتُسبق تقليديًا بعلامة `*` مثل `*ngIf` و`*ngFor` و`*ngSwitch`.\n   - **البديل الحديث (Angular 17+):** توفّر Angular صيغة **Control Flow** المدمجة (`@if`، `@for`، `@switch`) وهي أسرع وأوضح في كتابة القوالب ولا تتطلب استيراد `CommonModule`.\n\n3. **Attribute Directives (توجيهات السمات):**\n   - تغيّر مظهر أو سلوك عنصر HTML أو Component موجود دون تغيير بنية الـ DOM نفسها، مثل `[ngClass]` و`[ngStyle]` و`[(ngModel)]` أو Directives مخصصة للتنسيق.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -364,7 +375,8 @@
         "Url": "https://angular.dev/guide/templates/control-flow",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 12
   },
   {
     "SeedKey": "angular-13-singleton-and-modularity",
@@ -374,7 +386,7 @@
     "TitleAr": "ماذا تعرف عن الـ Singleton والـ Modularity وعلاقتهما بـ Angular؟",
     "AnswerAr": "### 1- نمط Singleton في Angular\nهو Creational Design Pattern يضمن وجود نسخة (Instance) واحدة فقط من الصنف ضمن نطاق معين.\nفي Angular، عندما نعرّف Service بـ `providedIn: 'root'`، يضمن نظام الـ Dependency Injection إنشاء **نسخة واحدة فقط على مستوى الـ Root/Environment Injector**، مما يتيح مشاركة البيانات والحالة بشكل متسق بين جميع المكونات.\n- **تنبيه مهم:** إذا قمت بإعادة تسجيل نفس الخدمة داخل مصفوفة `providers` في Component أو Lazy Module، فستُنشئ Angular نسخة مستقلة جديدة داخل ذلك النطاق (Hierarchical Injector) ولن تكون Singleton عامًا!\n\n### 2- مبدأ Modularity\nهو مبدأ تصميمي لتقسيم النظام الكبير إلى وحدات مستقلة ومترابطة وظيفيًا، مما يعزز قابلية الصيانة وإعادة الاستخدام.\n- **في البنية التقليدية (NgModules):** يُقسّم التطبيق عادةً إلى `CoreModule` (للخدمات المشتركة الواحدة على مستوى التطبيق) و`Feature Modules` (لميزات الأعمال المعزولة).\n- **في البنية الحديثة (Standalone):** يتحقق الـ Modularity بتقسيم التطبيق إلى مجلدات ميزات (`features/`) تحتوي على Standalone Components ومسارات وخدمات معزولة دون الحاجة لملفات `NgModule`.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -392,7 +404,8 @@
         "Url": "https://angular.dev/guide/di/hierarchical-dependency-injection",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 13
   },
   {
     "SeedKey": "angular-14-performance-optimization",
@@ -402,7 +415,7 @@
     "TitleAr": "كيف تحسّن الـ Performance في تطبيق Angular؟",
     "AnswerAr": "لتحسين أداء تطبيقات Angular في بيئة الإنتاج نعتمد على عدة تقنيات متكاملة:\n\n1. **Lazy Loading & Deferrable Views (`@defer`):** تأجيل تحميل حزم المسارات والمكونات الثقيلة حتى يحتاجها المستخدم.\n2. **استخدام `ChangeDetectionStrategy.OnPush` و Signals:** لتقليل دورات فحص التغيير غير الضرورية عبر شجرة المكونات.\n3. **استخدام `track` في `@for` (أو `trackBy` في `*ngFor`):** لمنع إعادة بناء عناصر الـ DOM عند تحديث القوائم.\n4. **تقليص حجم الحزمة (Bundle Size):** عبر Tree Shaking، وCode Splitting، وMinification/Compression (Gzip/Brotli).\n5. **تحسين الصور:** استخدام `NgOptimizedImage` (`ngSrc`) للتحميل الكسول وتحديد الأبعاد.\n6. **التخزين المؤقت (Caching) وإلغاء الاشتراكات:** تفادي طلبات HTTP المكررة ومنع تسرب الذاكرة.\n7. **Server-Side Rendering (SSR) & Hydration:** لتحسين سرعة العرض الأولي (FCP/LCP).",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -425,7 +438,8 @@
         "Url": "https://angular.dev/guide/image-optimization",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 14
   },
   {
     "SeedKey": "angular-15-change-detection-strategy",
@@ -435,7 +449,7 @@
     "TitleAr": "ما هو الـ ChangeDetectionStrategy في Angular؟ وما الفرق بين Default و OnPush؟",
     "AnswerAr": "يحدد `ChangeDetectionStrategy` كيف ومتى تفحص Angular التغييرات في بيانات الـ Component لإعادة تحديث الـ DOM:\n\n1. **`ChangeDetectionStrategy.Default`:**\n   - الاستراتيجية الافتراضية في التطبيقات المعتمدة على Zone.js: تفحص Angular شجرة المكونات من الأعلى للأسفل عند حدوث أي حدث غير متزامن (نقر، مؤقت، استجابة HTTP)، مما قد يسبب فحوصات متكررة غير ضرورية في التطبيقات الضخمة.\n\n2. **`ChangeDetectionStrategy.OnPush`:**\n   - استراتيجية أكثر كفاءة؛ حيث تتخطى Angular فحص الـ Component وأبنائه إلا إذا تحقق أحد الشروط التالية:\n     - تغير مرجع (Reference) أحد الـ Inputs (`@Input()` أو `input()`).\n     - صدور حدث (DOM Event) من الـ Component نفسه أو أحد أبنائه.\n     - إرسال قيمة جديدة عبر `AsyncPipe` في القالب، أو تغير قيمة **Signal** مقروءة داخل القالب.\n     - استدعاء `ChangeDetectorRef.markForCheck()` يدويًا.\n\n- **متى تحتاج `markForCheck()`؟** لا تحتاجها في كل `get` عادي أو عند استخدام `AsyncPipe` أو `Signals`؛ بل تحتاجها فقط عند تحديث خاصية عادية داخل callback خارجي لا يمر عبر الحالات الثلاث الأولى (مثل `.subscribe()` يدوي أو `setTimeout`).",
     "Level": "Senior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -461,7 +475,8 @@
         "Url": "https://angular.dev/best-practices/skipping-subtrees",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 15
   },
   {
     "SeedKey": "angular-16-view-encapsulation",
@@ -471,7 +486,7 @@
     "TitleAr": "ما هو الـ ViewEncapsulation وما أنواعه وكيف تطبقه؟",
     "AnswerAr": "الـ `ViewEncapsulation` هو آلية تستخدمها Angular لعزل تنسيقات CSS الخاصة بكل Component حتى لا تؤثر على بقية المكونات أو تتأثر بها بشكل غير مقصود.\n\nتُحدد داخل `@Component({ encapsulation: ViewEncapsulation.Emulated })` ولها 3 أنواع:\n\n1. **`ViewEncapsulation.Emulated` (الافتراضي):**\n   - تضيف Angular سمات فريدة تلقائيًا (مثل `_ngcontent-...`) على عناصر القالب وقواعد الـ CSS، فتظل تنسيقات المكون محصورة داخله دون استخدام Shadow DOM الحقيقي.\n2. **`ViewEncapsulation.None`:**\n   - يلغي التغليف تمامًا، فتصبح تنسيقات هذا المكون عامة (Global CSS) على مستوى التطبيق كله. مفيد لتنسيق مكتبات خارجية أو أنماط عامة.\n3. **`ViewEncapsulation.ShadowDom`:**\n   - يستخدم **Native Shadow DOM** في المتصفح لعزل المكون بالكامل في الاتجاهين: يمنع تسرب تنسيقات المكون للخارج **كما يمنع** تأثره بالـ Global Styles من الخارج (باستثناء المتغيرات الموروثة مثل CSS Custom Properties).",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -489,7 +504,8 @@
         "Url": "https://angular.dev/guide/components/styling#view-encapsulation",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 16
   },
   {
     "SeedKey": "angular-17-pipe-vs-directive",
@@ -499,7 +515,7 @@
     "TitleAr": "ما الفرق بين الـ Pipe والـ Directive في Angular؟",
     "AnswerAr": "كلاهما يساعد في بناء القوالب، لكن لكل منهما وظيفة مختلفة تمامًا:\n\n- **الـ Directive:**\n  - غرضه **تعديل بنية الـ DOM أو سلوك العنصر ومظهره** (مثل إظهار/إخفاء العناصر، التكرار، إضافة مستمعي أحداث، أو تغيير التنسيق).\n  - أنواعه: Component، Structural (`*ngIf` أو البديل الحديث `@if`)، وAttribute (`[ngClass]`).\n\n- **الـ Pipe:**\n  - غرضه **تحويل وتنسيق القيم والبيانات** قبل عرضها للمستخدم في القالب دون لمس بنية الـ DOM (مثل تنسيق التواريخ، الأرقام، العملات، أو حالة الأحرف).\n  - أمثلة على صيغ الكتابة:\n    - الصيغة الأساسية: `{{ name | uppercase }}`\n    - مع معاملات (Parameterized): `{{ birthday | date:'dd/MM/yyyy' }}`\n    - متسلسلة (Chained Pipes): `{{ birthday | date:'fullDate' | uppercase }}`\n  - تكون الـ Pipes `pure` افتراضيًا لتنفيذها فقط عند تغير المدخلات مما يحافظ على الأداء.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -517,7 +533,8 @@
         "Url": "https://angular.dev/guide/templates/pipes",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 17
   },
   {
     "SeedKey": "angular-18-http-client-and-providehttpclient",
@@ -527,7 +544,7 @@
     "TitleAr": "كيف يتم تهيئة الـ HTTP في Angular؟ (HttpClientModule مقابل provideHttpClient)",
     "AnswerAr": "الخدمة الأساسية لإجراء طلبات الشبكة في Angular هي **`HttpClient`** (من حزمة `@angular/common/http`).\n\n- **النهج الحديث الموصى به (Angular 15+ / Standalone):**\n  استخدام دالة **`provideHttpClient()`** داخل مصفوفة `providers` في `app.config.ts` (وتدعم استخدام `fetch` API افتراضيًا للعمل بكفاءة مع SSR وInterceptors الوظيفية عبر `withInterceptors([...])`).\n- **النهج التقليدي (Deprecated في Angular 18+):**\n  استيراد **`HttpClientModule`** داخل `AppModule` في المشاريع القديمة المبنية على `NgModules`.\n\nلذا في المقابلات الحديثة يُفضَّل ذكر `provideHttpClient()` أولًا مع الإشارة إلى `HttpClientModule` للمشاريع القائمة.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -545,7 +562,8 @@
         "Url": "https://angular.dev/guide/http/setup",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 18
   },
   {
     "SeedKey": "angular-19-lifecycle-hooks",
@@ -555,7 +573,7 @@
     "TitleAr": "ما هي الـ Lifecycle Hooks في Angular وما ترتيب تنفيذها؟",
     "AnswerAr": "الـ Lifecycle Hooks هي دوال (Methods) تستدعيها Angular تلقائيًا في نقاط محددة خلال دورة حياة الـ Component أو Directive من لحظة الإنشاء حتى التدمير:\n\n1. **`ngOnChanges`:** يُستدعى عند تعيين أو تغير قيم الـ `@Input()` (قبل `ngOnInit` وعند كل تغير لاحق).\n2. **`ngOnInit`:** يُستدعى مرة واحدة بعد تهيئة المكون وتعيين مدخلاته، وهو المكان المعتاد لطلب البيانات الأولية.\n3. **`ngDoCheck`:** يُستدعى في كل دورة Change Detection لإتاحة فحص مخصص للتغييرات.\n4. **`ngAfterContentInit`:** بعد إسقاط المحتوى داخل `<ng-content>` لأول مرة.\n5. **`ngAfterContentChecked`:** بعد كل فحص للمحتوى المُسقط.\n6. **`ngAfterViewInit`:** بعد تهيئة قالب المكون وعرض أبنائه بالكامل (مناسب للتعامل مع `ViewChild`).\n7. **`ngAfterViewChecked`:** بعد كل فحص لقالب المكون وأبنائه.\n8. **`ngOnDestroy`:** قبل تدمير المكون مباشرة لتنظيف الاشتراكات والموارد (مثل `unsubscribe` أو استخدام `DestroyRef` / `takeUntilDestroyed`).\n\n**إضافة حديثة (Angular 16+):**\nتوفّر Angular أيضًا `afterNextRender` و`afterEveryRender` لتنفيذ كود يعتمد على الـ DOM في المتصفح فقط بأمان عند استخدام SSR.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -573,17 +591,18 @@
         "Url": "https://angular.dev/guide/components/lifecycle",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 19
   },
   {
-    "SeedKey": "angular-20-constructor-vs-ngoninit",
-    "OriginalNumber": "20, 21",
+    "SeedKey": "angular-20-is-constructor-a-lifecycle-hook",
+    "OriginalNumber": "20",
     "Category": "Angular",
     "Topic": "Components & Lifecycle",
-    "TitleAr": "هل الـ Constructor يُعدّ Lifecycle Hook، وما الفرق بينه وبين ngOnInit؟",
-    "AnswerAr": "**الإجابة المباشرة:** لا، الـ `constructor` **ليس** Angular Lifecycle Hook؛ بل هو ميزة تابعة للغة TypeScript / JavaScript تُنفَّذ عند إنشاء الكائن في الذاكرة.\n\n### الفرق بينهما:\n- **`constructor`:**\n  - تابع لـ Class الـ TypeScript، يُستدعى أولًا قبل جميع الـ Lifecycle Hooks.\n  - وظيفته الأساسية تهيئة الحقول الأولية وحقن التبعيات (Dependency Injection)، وفي Angular الحديثة يمكن أيضًا حقن التبعيات عبر دالة `inject()`.\n  - لا تكون مدخلات `@Input()` جاهزة داخله بعد، ولا يُنصح بوضع منطق معقد أو استدعاءات HTTP داخله لتسهيل الاختبارات.\n\n- **`ngOnInit`:**\n  - هو Angular Lifecycle Hook يُستدعى بعد أن تنشئ Angular المكون وتضبط قيم `@Input()` الخاصة به.\n  - مصمم لتهيئة بيانات المكون، جلب البيانات من الـ Services، وبدء الاشتراكات الأولية.",
+    "TitleAr": "هل الـ Constructor يُعدّ Lifecycle Hook؟",
+    "AnswerAr": "**الإجابة المباشرة:** لا، الـ `constructor` **ليس** Angular Lifecycle Hook؛ بل هو ميزة تابعة للغة TypeScript / JavaScript تُنفَّذ عند إنشاء الكائن في الذاكرة.\n\nلذلك لا تضع فيه منطقًا يعتمد على قيم `@Input()`؛ استخدم `ngOnInit` لذلك.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -601,7 +620,37 @@
         "Url": "https://angular.dev/guide/components/lifecycle#ngoninit",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 20
+  },
+  {
+    "SeedKey": "angular-20-constructor-vs-ngoninit",
+    "OriginalNumber": "21",
+    "Category": "Angular",
+    "Topic": "Components & Lifecycle",
+    "TitleAr": "ما الفرق بين الـ Constructor و ngOnInit؟",
+    "AnswerAr": "### الفرق بينهما:\n- **`constructor`:**\n  - تابع لـ Class الـ TypeScript، يُستدعى أولًا قبل جميع الـ Lifecycle Hooks.\n  - وظيفته الأساسية تهيئة الحقول الأولية وحقن التبعيات (Dependency Injection)، وفي Angular الحديثة يمكن أيضًا حقن التبعيات عبر دالة `inject()`.\n  - لا تكون مدخلات `@Input()` جاهزة داخله بعد، ولا يُنصح بوضع منطق معقد أو استدعاءات HTTP داخله لتسهيل الاختبارات.\n\n- **`ngOnInit`:**\n  - هو Angular Lifecycle Hook يُستدعى بعد أن تنشئ Angular المكون وتضبط قيم `@Input()` الخاصة به.\n  - مصمم لتهيئة بيانات المكون، جلب البيانات من الـ Services، وبدء الاشتراكات الأولية.",
+    "Level": "Fresh",
+    "IsActive": true,
+    "SourceAttribution": "https://lnkd.in/dcPQtQVD",
+    "Examples": [
+      {
+        "Title": "الفصل الصحيح بين حقن التبعيات وتهيئة المكون في ngOnInit",
+        "Explanation": "قيمة `questionId` القادمة من `@Input()` تكون متاحة داخل `ngOnInit` بينما تكون `undefined` في الـ `constructor`.",
+        "Code": "@Component({ selector: 'app-detail', template: '...' })\nexport class DetailComponent implements OnInit {\n  @Input() questionId!: number;\n  private readonly service = inject(QuestionService);\n\n  ngOnInit() {\n    this.service.getById(this.questionId).subscribe();\n  }\n}",
+        "Language": "typescript",
+        "Type": "CodeExample",
+        "DisplayOrder": 1
+      }
+    ],
+    "References": [
+      {
+        "Title": "Component Lifecycle (ngOnInit) — angular.dev",
+        "Url": "https://angular.dev/guide/components/lifecycle#ngoninit",
+        "DisplayOrder": 1
+      }
+    ],
+    "DisplayOrder": 21
   },
   {
     "SeedKey": "angular-22-viewchild-vs-viewchildren",
@@ -611,7 +660,7 @@
     "TitleAr": "ما الفرق بين ViewChild و ViewChildren في Angular؟",
     "AnswerAr": "كلاهما يُستخدم للوصول إلى عناصر DOM أو Directives أو Child Components داخل قالب المكون نفسه، والفرق الأساسي هو المفرد مقابل الجمع:\n\n1. **`ViewChild` (أو `viewChild()`):**\n   - يصل إلى **أول عنصر أو Component مطابق** فقط في القالب.\n   - يرجع مرجعًا واحدًا مباشرة (أو `undefined` إذا لم يوجد بعد، أو Signal في `viewChild()`).\n   - إذا كان العنصر مشروطًا بـ `@if` أو `*ngIf`، يعتمد على `{ static: false }` (وهو الافتراضي) ليُحل في `ngAfterViewInit`.\n\n2. **`ViewChildren` (أو `viewChildren()`):**\n   - يصل إلى **جميع النسخ المطابقة** في القالب (مثل العناصر المتكررة داخل `@for` أو `*ngFor`).\n   - يرجع `QueryList<T>` (أو Signal لمصفوفة `readonly T[]` في `viewChildren()`).\n   - يدعم الاستماع للتغييرات الديناميكية عبر `queryList.changes` وتطبيق دوال مثل `forEach` و`toArray()`.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -629,7 +678,8 @@
         "Url": "https://angular.dev/guide/components/queries#view-queries",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 22
   },
   {
     "SeedKey": "angular-23-contentchild-vs-contentchildren",
@@ -639,7 +689,7 @@
     "TitleAr": "ما الفرق بين ContentChild و ContentChildren؟",
     "AnswerAr": "كلاهما يصل إلى العناصر أو المكونات المُسقطة (Content Projection) من الأب إلى داخل `<ng-content>`، والفرق بينهما:\n\n1. **`ContentChild` (أو `contentChild()`):**\n   - يصل إلى **أول عنصر أو Component مطابق** داخل المحتوى المُسقط.\n   - يتوفر في `ngAfterContentInit` (ومع `{ static: false }` الافتراضي عند استخدام `*ngIf`/`@if`).\n\n2. **`ContentChildren` (أو `contentChildren()`):**\n   - يصل إلى **مجموعة من العناصر/المكونات** المُسقطة (مثل مجموعة `<app-tab>` داخل `<app-tabs>`).\n   - يرجع `QueryList<T>` (أو Signal مصفوفة في `contentChildren()`).\n   - يتيح التكرار على العناصر والاستماع لتغير المحتوى المُسقط عبر `QueryList.changes` (مع ملاحظة أنه يبحث في المحتوى المُسقط للمكون مباشرة ما لم يُفعّل `{ descendants: true }`).",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -657,7 +707,8 @@
         "Url": "https://angular.dev/guide/components/queries#content-queries",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 23
   },
   {
     "SeedKey": "angular-24-how-angular-boots",
@@ -667,7 +718,7 @@
     "TitleAr": "كيف يبدأ تطبيق Angular بالعمل؟ وما التسلسل من البداية؟",
     "AnswerAr": "يمر تشغيل تطبيق Angular بخطوات واضحة تبدأ من الإعدادات وحتى عرض الواجهة في المتصفح:\n\n1. **`angular.json`:** يحدد نقطة الدخول في إعدادات البناء (`\"browser\": \"src/main.ts\"` أو `\"main\": \"src/main.ts\"`) وملف `index.html`.\n2. **`src/main.ts`:** نقطة الانطلاق البرمجية للتطبيق:\n   - **في التطبيقات الحديثة (Standalone):** تستدعي `bootstrapApplication(AppComponent, appConfig)` مباشرة.\n   - **في التطبيقات المعتمدة على NgModules:** تستدعي `platformBrowserDynamic().bootstrapModule(AppModule)` الذي يشير بدوره إلى `bootstrap: [AppComponent]`.\n3. **`AppComponent`:** المكون الجذري للتطبيق، ويحمل عادةً الـ selector المسمى `'app-root'`.\n4. **`index.html`:** يحتوي على الوسم `<app-root></app-root>` الذي تستبدله Angular بقالب `AppComponent` وتبدأ منه عرض المسارات عبر `<router-outlet>`.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -685,7 +736,8 @@
         "Url": "https://angular.dev/api/platform-browser/bootstrapApplication",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 24
   },
   {
     "SeedKey": "angular-25-provide-and-inject-service",
@@ -695,7 +747,7 @@
     "TitleAr": "ما طرق توفير (Provide) وحقن (Inject) الـ Service في Angular؟",
     "AnswerAr": "من المهم التمييز في Angular بين **تسجيل المزوّد (Providing)** و**حقن التبعية (Injecting)**:\n\n### أولًا: طرق توفير الخدمة (Providing)\n1. **على مستوى الجذر (`providedIn: 'root'`):** المتاحة للتطبيق كله مع دعم Tree Shaking (الأكثر شيوعًا).\n2. **في `app.config.ts` / `AppModule`:** عبر مصفوفة `providers` في إعدادات التطبيق.\n3. **على مستوى المسار (Route `providers`):** في التوجيه الحديث، تُنشأ نسخة للخدمة للمسار وأبنائه فقط.\n4. **على مستوى الـ Component (`providers` أو `viewProviders`):** تنشئ نسخة خاصة بكل مثيل من الـ Component وأبنائه، وتعمل عبر **Hierarchical Injectors** (يبحث Angular من المكون الحالي صعودًا حتى الـ Root Injector).\n\n### ثانيًا: طرق حقن الخدمة واستهلاكها (Injecting)\n1. **دالة `inject()` (النهج الحديث المفضل):** `private service = inject(MyService);`\n2. **Constructor Injection:** `constructor(private service: MyService) {}`\n3. (مع إمكانية استخدام `@Inject(TOKEN)` أو `inject(TOKEN)` لحقن الـ `InjectionToken` وليس للخصائص العشوائية).",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -713,7 +765,8 @@
         "Url": "https://angular.dev/guide/di/dependency-injection-providers",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 25
   },
   {
     "SeedKey": "angular-26-error-handling",
@@ -723,7 +776,7 @@
     "TitleAr": "كيف يمكنك تنفيذ Error Handling في Angular؟",
     "AnswerAr": "تتم معالجة الأخطاء في Angular عبر ثلاثة مستويات متكاملة:\n\n1. **Global Error Handling (`ErrorHandler`):**\n   - إنشاء خدمة تنفذ واجهة `ErrorHandler` وتسجيلها في `providers` (`{ provide: ErrorHandler, useClass: GlobalErrorHandler }`) لالتقاط الأخطاء غير المتوقعة على مستوى التطبيق بالكامل وتسجيلها أو عرض رسالة موحدة.\n\n2. **HTTP Interceptors لأخطاء الـ API:**\n   - استخدام Functional Interceptor (`HttpInterceptorFn`) عبر `withInterceptors([...])` لاعتراض استجابات الـ API والتعامل المركزي مع أكواد الحالة مثل `401` (تحديث الجلسة أو التوجيه لتسجيل الدخول) و`403` و`404` و`500`.\n\n3. **Component & RxJS Level Error Handling:**\n   - للأكواد المتزامنة أو `async/await`: استخدام `try / catch`.\n   - لتدفقات RxJS / `Observables`: استخدام عامل `catchError` داخل `.pipe(...)` أو معالج `error` داخل `subscribe({ next, error })` لعرض رسالة الخطأ المناسبة في الواجهة.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -746,7 +799,8 @@
         "Url": "https://angular.dev/api/core/ErrorHandler",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 26
   },
   {
     "SeedKey": "angular-27-browsermodule-vs-commonmodule",
@@ -756,7 +810,7 @@
     "TitleAr": "ما الفرق بين BrowserModule و CommonModule في Angular؟",
     "AnswerAr": "في التطبيقات المبنية على `NgModules`:\n- **`BrowserModule`:** يُستورد **مرة واحدة فقط** في الـ Root Module (`AppModule`) لأنه يوفر خدمات تشغيل التطبيق في المتصفح (كما يعيد تصدير `CommonModule`). لا يجوز استيراده في Feature أو Lazy Modules.\n- **`CommonModule`:** يوفر التوجيهات والـ Pipes الشائعة مثل `*ngIf` و`*ngFor` و`AsyncPipe` و`DatePipe`، ويُستورد في Feature Modules أو Standalone Components عند الحاجة إليها.\n\n**ملاحظة حديثة:** مع استخدام صيغة Control Flow الجديدة (`@if`، `@for`، `@switch`) في Angular 17+، لم يعد المكون بحاجة لاستيراد `CommonModule` لاستخدام الشروط والحلقات.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -774,7 +828,8 @@
         "Url": "https://angular.dev/api/common/CommonModule",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 27
   },
   {
     "SeedKey": "angular-28-cli-generate-class",
@@ -784,7 +839,7 @@
     "TitleAr": "كيف تنشئ Class (أو Component / Service) باستخدام Angular CLI؟",
     "AnswerAr": "يمكن إنشاء `class` في Angular CLI باستخدام الأمر:\n- `ng generate class className`\n- أو بالصيغة المختصرة: `ng g class className`\n\nوبنفس الأسلوب يوفّر Angular CLI أوامر توليد سريعة لباقي العناصر مثل:\n- `ng g c component-name` (لإنشاء Component)\n- `ng g s service-name` (لإنشاء Service)\n- `ng g interface model-name` (لإنشاء Interface)",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -802,7 +857,8 @@
         "Url": "https://angular.dev/cli/generate",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 28
   },
   {
     "SeedKey": "angular-29-interpolation",
@@ -812,7 +868,7 @@
     "TitleAr": "ما هو الـ Interpolation في Angular؟",
     "AnswerAr": "الـ Interpolation هو تضمين تعبيرات أو قيم من ملف TypeScript داخل قالب HTML باستخدام الأقواس المعقوفة المزدوجة `{{ expression }}`.\n\nتُقيّم Angular التعبير وتحوله إلى نص وتعرضه في الواجهة، ويُستخدم في:\n- عرض قيم الخصائص والـ Signals: `{{ title() }}`\n- تنفيذ تعبيرات بسيطة مثل العمليات الحسابية أو استدعاء Pipes: `{{ price * 1.14 }}`\n- عرض بيانات العناصر داخل الحلقات (`@for` / `*ngFor`) أو دمج النصوص في سمات مثل `alt` و`title`.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -830,7 +886,8 @@
         "Url": "https://angular.dev/guide/templates/binding#render-dynamic-text-with-text-interpolation",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 29
   },
   {
     "SeedKey": "angular-30-bootstrapping-module",
@@ -840,7 +897,7 @@
     "TitleAr": "ما هو الـ Bootstrapping Module (ونقطة الإقلاع) في Angular؟",
     "AnswerAr": "في التطبيقات المعتمدة على `NgModules`، الـ Bootstrapping Module (عادةً `AppModule`) هو الوحدة المسؤولة عن تحديد نقطة بداية التطبيق وتحديد المكون الجذري الذي يجب تهيئته وعرضه عند التشغيل عبر مصفوفة `bootstrap: [AppComponent]`.\n\nوفي المشاريع الحديثة المعتمدة على **Standalone Components**، يتم الإقلاع مباشرة عبر دالة `bootstrapApplication(AppComponent, appConfig)` في ملف `main.ts` دون الحاجة إلى `NgModule`.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -858,7 +915,8 @@
         "Url": "https://angular.dev/guide/ngmodules/overview",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 30
   },
   {
     "SeedKey": "angular-31-base-href",
@@ -868,7 +926,7 @@
     "TitleAr": "ما الغرض من وسم <base href> في Angular؟",
     "AnswerAr": "وسم `<base href=\"/\">` داخل `<head>` في ملف `index.html` يحدد المسار الأساسي (Base URL) الذي تبني عليه Angular روابط التوجيه (Routing) وطلبات الموارد النسبية.\n\n- عندما يكون `<base href=\"/\">`، يبدأ التطبيق من جذر النطاق: `https://example.com/questions`.\n- إذا كان التطبيق منشورًا داخل مجلد فرعي مثل `/app/`، يتم ضبطه إلى `<base href=\"/app/\">` ليصبح المسار `https://example.com/app/questions`، أو تمرير `--base-href /app/` أثناء البناء (`ng build`).",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -886,7 +944,8 @@
         "Url": "https://angular.dev/guide/routing/common-router-tasks#locationstrategy-and-browser-url-styles",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 31
   },
   {
     "SeedKey": "angular-32-component-vs-directive",
@@ -896,7 +955,7 @@
     "TitleAr": "ما الفرق بين @Component و @Directive في Angular؟",
     "AnswerAr": "كلاهما Decorators تُستخدم لبناء واجهات Angular وسلوكها (وفي الحقيقة `@Component` ترث من `@Directive` وتضيف إليها قالب العرض):\n\n- **`@Component`:**\n  - يمتلك قالب HTML (`template` / `templateUrl`) وتنسيقات CSS خاصة به.\n  - مسؤول عن بناء جزء مرئي من واجهة المستخدم وتغليف المنطق والبيانات الخاصة به.\n\n- **`@Directive`:**\n  - لا يمتلك قالب HTML خاصًا به.\n  - يُستخدم لتعديل سلوك أو مظهر عنصر HTML أو Component موجود بالفعل (Attribute Directive) أو التحكم في بنية الـ DOM (Structural Directive).",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -919,7 +978,8 @@
         "Url": "https://angular.dev/guide/directives/attribute-directives",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 32
   },
   {
     "SeedKey": "angular-33-ngif-vs-hidden",
@@ -929,7 +989,7 @@
     "TitleAr": "ما الفرق بين *ngIf (أو @if) و [hidden] في Angular؟",
     "AnswerAr": "الفرق الجوهري بينهما هو **إزالة العنصر من الـ DOM مقابل إخفائه بصريًا فقط**:\n\n- **`@if` (أو `*ngIf` تقليديًا):**\n  - يتحكم في وجود العنصر في الـ DOM: إذا كان الشرط `false`، **تزيل Angular العنصر والمكونات الأبناء بالكامل من الـ DOM** ولا تنفذ دورة حياتها (`ngOnInit` / الاشتراكات) حتى يصبح الشرط `true`.\n  - مناسب للمحتوى الثقيل، المكونات التي تستهلك موارد، أو العناصر التي لا يجب وجودها في الصفحة قبل تحقق شرط معين (مع تذكر أن الأمان الحقيقي يفرضه الـ Back-end).\n\n- **`[hidden]`:**\n  - يربط خاصية `hidden` القياسية في HTML بالعنصر (`display: none` عبر المتصفح).\n  - **يبقى العنصر والمكونات بداخله موجودين في الـ DOM** وتعمل دورات حياتهم في الخلفية.\n  - مناسب للتبديل السريع المتكرر للعناصر الخفيفة، مع الانتباه إلى أن قواعد CSS مثل `display: flex` أو `display: grid` قد تلغي تأثير `hidden` ما لم تُعالج في CSS.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -947,7 +1007,8 @@
         "Url": "https://angular.dev/guide/templates/control-flow",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 33
   },
   {
     "SeedKey": "angular-34-ngshow-nghide-equivalent",
@@ -957,7 +1018,7 @@
     "TitleAr": "ما المقابل في Angular الحديثة لـ ngShow و ngHide من AngularJS؟",
     "AnswerAr": "عند الانتقال من AngularJS (الإصدار 1.x) إلى Angular الحديثة:\n\n- لإخفاء العنصر وإظهاره عبر CSS (مع بقائه في الـ DOM مثل `ng-show` و`ng-hide`): نستخدم الربط بالخاصية **`[hidden]=\"!isVisible\"`**.\n- وللإضافة والإزالة الكاملة من الـ DOM حسب الشرط: نستخدم **`@if (isVisible)`** (أو `*ngIf=\"isVisible\"` في الإصدارات الأقدم).",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -975,7 +1036,8 @@
         "Url": "https://angular.dev/guide/templates/binding",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 34
   },
   {
     "SeedKey": "angular-35-when-to-use-service",
@@ -985,7 +1047,7 @@
     "TitleAr": "ما هي الـ Service في Angular ومتى أستخدمها؟",
     "AnswerAr": "الـ Service في Angular هي Class تحتوي على منطق محدد أو بيانات أو عمليات مشتركة يمكن حقنها وإعادة استخدامها عبر أجزاء مختلفة من التطبيق، مما يحافظ على بقاء الـ Components خفيفة ومسؤولة عن العرض فقط.\n\n**متى نستخدم الـ Service؟**\n1. **إعادة الاستخدام (Reusability):** كتابة المنطق مرة واحدة واستدعاؤه من عدة مكونات.\n2. **فصل الاهتمامات (Separation of Concerns):** إبعاد منطق الأعمال (Business Logic) عن كود الواجهة.\n3. **مشاركة البيانات والحالة (Data Sharing):** مشاركة الحالة بين مكونات لا تربطها علاقة أب وابن مباشرة.\n4. **جلب البيانات والتكامل الخارجي (Data Fetching):** تنفيذ طلبات `HttpClient` والتعامل مع الـ APIs.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1003,7 +1065,8 @@
         "Url": "https://angular.dev/guide/di/creating-injectable-service",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 35
   },
   {
     "SeedKey": "angular-36-component-vs-module",
@@ -1013,7 +1076,7 @@
     "TitleAr": "ما الفرق بين الـ Component والـ Module؟",
     "AnswerAr": "في التطبيقات المعتمدة على `NgModules`:\n- **الـ Component (`@Component`):**\n  - مسؤول عن جزء محدد من واجهة المستخدم، ويرتبط بقالب HTML وملف تنسيق ومنطق TypeScript.\n  - يعالج تفاعلات المستخدم ويعرض البيانات.\n- **الـ Module (`@NgModule`):**\n  - حاوية تنظيمية تجمع مجموعة من الـ Components والـ Directives والـ Pipes والخدمات ذات الصلة، وتحدد ما يتم تصديره أو استيراده بين أجزاء التطبيق.\n\n**تطور البنية (Angular 14+ حتى الحديثة):**\nأصبحت `NgModules` **اختيارية**؛ حيث تعتمد Angular الآن على **Standalone Components** التي تستورد تبعياتها مباشرة عبر خاصية `imports` داخل `@Component` دون الحاجة إلى `NgModule`.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1031,7 +1094,8 @@
         "Url": "https://angular.dev/guide/components/importing",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 36
   },
   {
     "SeedKey": "angular-37-angularjs-vs-angular",
@@ -1041,7 +1105,7 @@
     "TitleAr": "ما الفرق بين AngularJS و Angular؟",
     "AnswerAr": "AngularJS (الإصدار 1.x) وAngular (الإصدار 2 وما بعده) إطارا عمل مختلفان جذريًا؛ فقد أُعيد بناء Angular بالكامل:\n\n**AngularJS (1.x — متوقفة الدعم):**\n- تعتمد على JavaScript ومعمارية MVC/Scope.\n- لا تدعم Angular CLI رسميًا أو TypeScript بشكل افتراضي.\n- نظام Dependency Injection وChange Detection (Digest Cycle) أقل كفاءة في المشاريع الكبيرة.\n- التوجيه عبر مكتبات مثل `ngRoute`، ودعم محدود للموبايل والـ SSR.\n- أوقفت Google دعمها الرسمي (LTS انتهى في نهاية 2021).\n\n**Angular (الإصدار 2+ الحديثة):**\n- مبنية على TypeScript ومعمارية Component-Based Architecture (وStandalone + Signals في الإصدارات الحديثة).\n- نظام DI هرمي قوي، وChange Detection أسرع بكثير مع دعم `OnPush`.\n- توجيه مدمج (`@angular/router`)، وAngular CLI قوي، ودعم SSR/Hydration عبر `@angular/ssr` وتحسين SEO.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1059,7 +1123,8 @@
         "Url": "https://angular.dev/overview",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 37
   },
   {
     "SeedKey": "angular-38-route-guards",
@@ -1069,7 +1134,7 @@
     "TitleAr": "ما هي الـ Guards والـ Resolvers في Angular وما أنواعها؟",
     "AnswerAr": "الـ Route Guards هي دوال (أو خدمات قديمة) تتحكم في السماح أو المنع عند التنقل بين المسارات أو مغادرتها، وتُستخدم في Angular الحديثة كـ **Functional Guards** (`CanActivateFn`, `CanMatchFn`, ...):\n\n1. **`canActivate`:** يحدد هل يُسمح للمستخدم بالدخول إلى المسار (مثل التحقق من تسجيل الدخول).\n2. **`canActivateChild`:** يُطبق الحماية على المسارات الفرعية داخل مسار رئيسي.\n3. **`canDeactivate`:** يتحقق قبل مغادرة المسار (مفيد لتنبيه المستخدم عند وجود تغييرات غير محفوظة في نموذج).\n4. **`canMatch` (البديل الحديث لـ `canLoad` الذي أصبح Deprecated):** يتحقق قبل مطابقة المسار وتحميل الـ Lazy Module/Component؛ إذا رجع `false` يتجاوز Angular هذا المسار أو يمنع تحميل الحزمة.\n5. **`resolve` (Route Resolver):** ليس Guard لمنع الدخول بقدر ما هو آلية لجلب البيانات المطلوبة **قبل تفعيل المسار** وعرض المكون.\n\n**تنبيه أمني مهم:** الـ Route Guards تعمل على المتصفح لتحسين تجربة المستخدم فقط، ولا تغني أبدًا عن التحقق من الصلاحيات (Authorization) في الـ Back-end.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1095,7 +1160,8 @@
         "Url": "https://angular.dev/guide/routing/route-guards",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 38
   },
   {
     "SeedKey": "angular-39-ngtemplateoutlet",
@@ -1105,7 +1171,7 @@
     "TitleAr": "ماذا تعرف عن *ngTemplateOutlet؟",
     "AnswerAr": "الـ `*ngTemplateOutlet` هو Structural Directive يتيح لك عرض `<ng-template>` ديناميكيًا في أي مكان داخل القالب، مع إمكانية تمرير سياق بيانات (`context`) إليه.\n\nيُستخدم لبناء مكونات مرنة وقابلة لإعادة الاستخدام (Reusable Components)، مثل السماح للمكون الأب بتخصيص شكل صف في جدول أو بطاقة داخل مكون عام دون تكرار الكود، أو تبديل قوالب مختلفة بناءً على صلاحية المستخدم أو نوع العنصر.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1123,17 +1189,18 @@
         "Url": "https://angular.dev/api/common/NgTemplateOutlet",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 39
   },
   {
     "SeedKey": "angular-40-ng-container-vs-ng-template",
-    "OriginalNumber": "40, 41, 43",
+    "OriginalNumber": "40",
     "Category": "Angular",
     "Topic": "Templates & Data Binding",
     "TitleAr": "ما الفرق بين ng-container و ng-template، ومتى نستخدم كلًا منهما؟",
     "AnswerAr": "كلاهما عنصران تجميعيان لا يضيفان وسومًا زائدة في الـ DOM النهائي، لكن وظيفتهما مختلفة تمامًا:\n\n1. **`<ng-container>`:**\n   - حاوية منطقية لتجميع العناصر أو تطبيق Directives (مثل `*ngIf` أو `*ngFor` أو `ngTemplateOutlet`) **دون إضافة `<div>` إضافي** قد يفسد تنسيق CSS (مثل Flexbox/Grid).\n   - **يُعرض محتواه مباشرة** في الوضع الافتراضي ما لم يُمنع بشرط.\n\n2. **`<ng-template>`:**\n   - يعرّف قالبًا (Template) خاملًا **لا يُعرض في الـ DOM افتراضيًا** عند تحميل الصفحة.\n   - يُستخدم كقالب ديناميكي يُعرض فقط عند استدعائه عبر Directive مثل `ngIf ... else` أو `ngTemplateOutlet` أو برمجيًا عبر `TemplateRef` و`ViewContainerRef`.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1156,7 +1223,37 @@
         "Url": "https://angular.dev/api/core/ng-template",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 40
+  },
+  {
+    "SeedKey": "angular-41-ng-container",
+    "OriginalNumber": "41",
+    "Category": "Angular",
+    "Topic": "Templates & Data Binding",
+    "TitleAr": "ماذا تعرف عن ng-container؟",
+    "AnswerAr": "**`<ng-container>`** حاوية منطقية لا تضيف أي وسم إلى الـ DOM النهائي:\n\n- تُستخدم لتجميع العناصر أو تطبيق Directives (مثل `*ngIf` أو `*ngFor` أو `ngTemplateOutlet`) **دون إضافة `<div>` إضافي** قد يفسد تنسيق CSS (مثل Flexbox/Grid).\n- **يُعرض محتواها مباشرة** في الوضع الافتراضي ما لم يُمنع بشرط.",
+    "Level": "Junior",
+    "IsActive": true,
+    "SourceAttribution": "https://lnkd.in/dcPQtQVD",
+    "Examples": [
+      {
+        "Title": "تجميع العناصر دون عنصر DOM إضافي",
+        "Explanation": "`ng-container` يحمل الشرط دون أن يضيف وسمًا بين `<ul>` و`<li>`.",
+        "Code": "<ul>\n  <ng-container *ngIf=\"items.length\">\n    <li *ngFor=\"let item of items\">{{ item.name }}</li>\n  </ng-container>\n</ul>",
+        "Language": "html",
+        "Type": "CodeExample",
+        "DisplayOrder": 1
+      }
+    ],
+    "References": [
+      {
+        "Title": "ng-container — angular.dev",
+        "Url": "https://angular.dev/api/core/ng-container",
+        "DisplayOrder": 1
+      }
+    ],
+    "DisplayOrder": 41
   },
   {
     "SeedKey": "angular-42-ng-content",
@@ -1166,7 +1263,7 @@
     "TitleAr": "ماذا تعرف عن <ng-content> (Content Projection)؟",
     "AnswerAr": "وسم `<ng-content>` يُستخدم في Angular لتطبيق **Content Projection**، أي السماح للـ Parent Component بتمرير كود HTML أو مكونات أخرى ليتم عرضها داخل مكان محدد في قالب الـ Child Component.\n\n- **Single-slot Projection:** استخدام `<ng-content />` مرة واحدة لاستقبال كل المحتوى الممرر بين وسوم الـ Child.\n- **Multi-slot Projection:** استخدام خاصية `select` (مثل `<ng-content select=\"[cardHeader]\" />`) لتوزيع أجزاء المحتوى الممرر على أماكن محددة داخل الـ Child (مفيد جدًا في البطاقات والـ Dialogs).",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1184,7 +1281,37 @@
         "Url": "https://angular.dev/guide/components/content-projection",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 42
+  },
+  {
+    "SeedKey": "angular-43-ng-template",
+    "OriginalNumber": "43",
+    "Category": "Angular",
+    "Topic": "Templates & Data Binding",
+    "TitleAr": "ماذا تعرف عن ng-template؟",
+    "AnswerAr": "**`<ng-template>`** يعرّف قالبًا (Template) خاملًا **لا يُعرض في الـ DOM افتراضيًا** عند تحميل الصفحة.\n\n- يُستخدم كقالب ديناميكي يُعرض فقط عند استدعائه عبر Directive مثل `ngIf ... else` أو `ngTemplateOutlet`، أو برمجيًا عبر `TemplateRef` و`ViewContainerRef`.",
+    "Level": "Junior",
+    "IsActive": true,
+    "SourceAttribution": "https://lnkd.in/dcPQtQVD",
+    "Examples": [
+      {
+        "Title": "قالب لا يظهر إلا عند استدعائه",
+        "Explanation": "القالب `emptyTpl` لا يُعرض إلا عندما تكون القائمة فارغة.",
+        "Code": "<p *ngIf=\"items.length; else emptyTpl\">{{ items.length }}</p>\n\n<ng-template #emptyTpl>\n  <p>لا توجد عناصر حاليًا.</p>\n</ng-template>",
+        "Language": "html",
+        "Type": "CodeExample",
+        "DisplayOrder": 1
+      }
+    ],
+    "References": [
+      {
+        "Title": "ng-template — angular.dev",
+        "Url": "https://angular.dev/api/core/ng-template",
+        "DisplayOrder": 1
+      }
+    ],
+    "DisplayOrder": 43
   },
   {
     "SeedKey": "angular-44-value-vs-ngvalue",
@@ -1194,7 +1321,7 @@
     "TitleAr": "ما الفرق بين [value] و [ngValue] في Angular؟",
     "AnswerAr": "كلاهما **Property Binding** يُستخدمان على عنصر `<option>` داخل `<select>` لتحديد قيمة الخيار، والفرق بينهما في نوع البيانات المدعومة (وليس أن `[ngValue]` هو Two-Way Binding، فـ Two-Way Binding يُكتب بـ `[(ngModel)]`):\n\n- **`[value]`:**\n  - يتعامل مع القيم النصية (`string`)؛ وإذا مررت إليه كائنًا أو رقمًا فسيُحول عادةً إلى نص (`[object Object]` أو `\"1\"`).\n- **`[ngValue]`:**\n  - خاص بـ Angular Forms، ويسمح بربط **أي نوع بيانات غير نصي** (Objects, Numbers, Booleans, `null`) والاحتفاظ بنوعه الأصلي عند اختياره في `ngModel` أو `FormControl`.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1212,7 +1339,8 @@
         "Url": "https://angular.dev/api/forms/SelectControlValueAccessor",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 44
   },
   {
     "SeedKey": "angular-45-angular-universal-ssr",
@@ -1222,7 +1350,7 @@
     "TitleAr": "ما هي Angular Universal وما البديل الحديث لها (@angular/ssr)؟",
     "AnswerAr": "في الوضع الافتراضي تكون تطبيقات Angular معتمدة على **Client-Side Rendering (CSR)**، حيث يُحمّل المتصفح صفحة HTML شبه فارغة ثم ينفذ JavaScript لبناء الواجهة، مما قد يؤثر سلبًا على الـ SEO وسرعة الظهور الأولي (First Contentful Paint).\n\n- **Angular Universal (سابقًا):** كانت الحزمة الرسمية لتحويل التطبيق إلى **Server-Side Rendering (SSR)** بحيث يُولَّد HTML على الخادم أولًا ثم يُرسل جاهزًا للمتصفح ومحركات البحث.\n- **النهج الحديث (`@angular/ssr` منذ Angular 17+):** دُمجت قدرات Universal رسميًا داخل حزمة `@angular/ssr` مع دعم **Non-destructive Hydration** (إعادة إحياء الـ DOM المولّد من الخادم دون إعادة رسمه) و**Prerendering / SSG** و**Incremental Hydration**، مما يعزز الـ SEO والأداء وسرعة التحميل.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1245,7 +1373,8 @@
         "Url": "https://angular.dev/guide/hydration",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 45
   },
   {
     "SeedKey": "angular-46-path-vs-hash-location-strategy",
@@ -1255,7 +1384,7 @@
     "TitleAr": "ما الفرق بين PathLocationStrategy و HashLocationStrategy؟",
     "AnswerAr": "تحدد `LocationStrategy` شكل الروابط وطريقة تعامل Angular Router مع شريط العناوين في المتصفح:\n\n1. **`PathLocationStrategy` (الافتراضي):**\n   - يعرض روابط نظيفة بدون `#` مثل: `https://example.com/questions`.\n   - يعتمد على **HTML5 History API** (`pushState`).\n   - أفضل للـ SEO والـ SSR، لكنه يتطلب إعداد الخادم (Server Fallback) لإعادة `index.html` عند تحديث الصفحة مباشرة على مسار فرعي.\n\n2. **`HashLocationStrategy`:**\n   - يضع علامة `#` قبل المسار مثل: `https://example.com/#/questions`.\n   - لا يرسل الجزء بعد `#` إلى الخادم، لذا يعمل على الاستضافات الثابتة القديمة دون إعدادات Fallback على الخادم، لكنه غير مناسب للـ SEO.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1273,7 +1402,8 @@
         "Url": "https://angular.dev/guide/routing/common-router-tasks#locationstrategy-and-browser-url-styles",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 46
   },
   {
     "SeedKey": "angular-47-ng-valid-required-selectors",
@@ -1283,7 +1413,7 @@
     "TitleAr": "ما الفرق بين محددات CSS: .ng-valid[required] و .ng-valid.required؟",
     "AnswerAr": "تضيف Angular Forms فئات CSS تلقائية على حقول الإدخال لتتبع حالتها (مثل `ng-valid`, `ng-invalid`, `ng-touched`, `ng-dirty`)، والفرق بين المحددين في CSS:\n\n- **`.ng-valid[required]`:**\n  - يطابق أي عنصر يحمل الـ class المسمى `ng-valid` **ويمتلك السمة (HTML Attribute) `required`** (مثل `<input required>`).\n- **`.ng-valid.required`:**\n  - يطابق أي عنصر يحمل **كلا الـ classes معًا**: `ng-valid` و`required` (مثل `<input class=\"required\">`).",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1301,7 +1431,8 @@
         "Url": "https://angular.dev/guide/forms/form-validation",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 47
   },
   {
     "SeedKey": "angular-48-authentication-vs-authorization",
@@ -1311,7 +1442,7 @@
     "TitleAr": "ما الفرق بين Authentication و Authorization؟",
     "AnswerAr": "رغم ارتباطهما بأمن التطبيقات، لكل منهما دور مختلف:\n\n- **Authentication (المصادقة):**\n  - تجيب عن سؤال: **\"من أنت؟\"**\n  - تتحقق من هوية المستخدم عبر بيانات الدخول (مثل البريد وكلمة المرور أو OAuth/JWT).\n- **Authorization (التفويض / الصلاحيات):**\n  - تجيب عن سؤال: **\"ما المسموح لك فعله؟\"**\n  - تحدد الموارد والعمليات المتاحة للمستخدم بعد مصادقته بناءً على دوره (Role) أو صلاحياته (Permissions)، مثل السماح للـ Admin فقط بإضافة أو حذف الأسئلة.\n\nفي تطبيقات Angular، تُدار المصادقة والصلاحيات بالتحقق في الـ Back-end، مع استخدام Interceptors لإرفاق التوكن وRoute Guards لتنظيم تجربة التنقل.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1329,7 +1460,8 @@
         "Url": "https://angular.dev/guide/http/interceptors",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 48
   },
   {
     "SeedKey": "angular-49-dependency-injection-pattern",
@@ -1339,7 +1471,7 @@
     "TitleAr": "ماذا تعرف عن Dependency Injection Design Pattern في Angular؟",
     "AnswerAr": "نمط **Dependency Injection (DI)** هو نمط تصميمي أساسي مبني في صميم Angular، يسمح بتمرير التبعيات (مثل الـ Services) إلى الـ Components أو الخدمات الأخرى من نظام خارجي (**DI Container / Injector**) بدل أن ينشئها المكون بنفسه عبر `new`.\n\n**أهم فوائده في Angular:**\n- **تقليل الترابط (Loose Coupling):** يعتمد المكون على واجهة/خدمة محقونة يسهل تبديلها.\n- **تسهيل الاختبارات (Testability):** يمكن تمرير Mock/Stub Service بسهولة أثناء Unit Testing.\n- **مشاركة الحالة (Singleton / Scoped):** إدارة عمر النسخ تلقائيًا عبر الـ Hierarchical Injectors.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1357,7 +1489,8 @@
         "Url": "https://angular.dev/guide/di",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 49
   },
   {
     "SeedKey": "angular-50-data-binding-types",
@@ -1367,7 +1500,7 @@
     "TitleAr": "ما هو الـ Data Binding وما أنواعه في Angular؟",
     "AnswerAr": "الـ **Data Binding** هو آلية ربط البيانات والأحداث بين منطق الـ Component (ملف TypeScript / Source) وقالب العرض (HTML / View)، وينقسم إلى أربعة أشكال ضمن ثلاثة اتجاهات:\n\n1. **من Source إلى View (One-Way):**\n   - **Interpolation:** `{{ value }}` لعرض النصوص.\n   - **Property Binding:** `[disabled]=\"isSaving\"`، ويشمل أيضًا Attribute Binding (`[attr.aria-label]`) وClass Binding (`[class.active]`) وStyle Binding (`[style.color]`).\n2. **من View إلى Source (One-Way):**\n   - **Event Binding:** `(click)=\"onSave()\"` للاستجابة لأحداث المستخدم.\n3. **في الاتجاهين (Two-Way Data Binding):**\n   - `[(ngModel)]=\"searchText\"` أو مع **Model Signals** الحديثة `[(value)]=\"searchText\"` لتحديث القيمة في الطرفين معًا.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1385,7 +1518,8 @@
         "Url": "https://angular.dev/guide/templates/binding",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 50
   },
   {
     "SeedKey": "angular-51-component-metadata",
@@ -1395,7 +1529,7 @@
     "TitleAr": "ما هي الـ Metadata داخل @Component؟",
     "AnswerAr": "الـ **Metadata** هي الكائن المُمرَّر إلى الـ Decorator `@Component({ ... })` لإخبار Angular بكيفية معالجة هذا الصف وعرضه.\n\nأهم خصائص الـ Metadata:\n- **`selector`:** اسم الوسم الذي يُستخدم لاستدعاء المكون في القوالب (مثل `'app-question-card'`).\n- **`template` أو `templateUrl`:** قالب HTML المضمن أو مسار ملفه.\n- **`styles` أو `styleUrls`:** تنسيقات CSS المضمنة أو مسارات ملفاتها.\n- **`imports`:** المكونات والـ Directives والـ Pipes التي يعتمد عليها المكون (في Standalone Components).\n- **`providers` / `viewProviders`:** تسجيل الخدمات على نطاق المكون.\n- **`changeDetection`:** تحديد استراتيجية فحص التغيير (`Default` أو `OnPush`).\n- **`encapsulation`:** تحديد عزل التنسيقات (`Emulated`, `None`, `ShadowDom`).\n- **`host` / `animations`:** ربط خصائص وأحداث العنصر المضيف أو تعريف الحركات.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1413,7 +1547,8 @@
         "Url": "https://angular.dev/api/core/Component",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 51
   },
   {
     "SeedKey": "angular-52-angular-material",
@@ -1423,7 +1558,7 @@
     "TitleAr": "ما هي Angular Material؟",
     "AnswerAr": "**Angular Material** هي مكتبة مكونات واجهة مستخدم (UI Components) رسمية يطورها فريق Angular، مبنية وفق مواصفات **Material Design** ومرتبطة بـ **Angular CDK**.\n\nأهم مميزاتها:\n- مجموعة غنية من المكونات الجاهزة (Tables, Dialogs, Select, Datepicker, Tabs, Snackbars).\n- دعم مدمج للـ **Accessibility (ARIA)** والتنقل بلوحة المفاتيح.\n- نظام **Theming** مرن وقابل للتخصيص (Light/Dark Modes).\n- دعم الاتجاهين **RTL / LTR** والتصميم المتجاوب.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1441,7 +1576,8 @@
         "Url": "https://material.angular.dev/",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 52
   },
   {
     "SeedKey": "angular-53-transpiling-vs-compilation",
@@ -1451,7 +1587,7 @@
     "TitleAr": "ما هو الـ Transpiling في Angular؟ وما دوره مع قوالب Angular؟",
     "AnswerAr": "الـ **Transpiling** هو تحويل كود **TypeScript** إلى **JavaScript** قياسي تفهمه المتصفحات، ويتم ذلك بالاستعانة بإعدادات `tsconfig.json` (مثل تحديد إصدار ECMAScript المستهدف) وفحص الأنواع (Type Checking).\n\nوفي مشروع Angular، لا يقتصر البناء على تحويل TypeScript فقط، بل يقوم مترجم Angular (**`ngc` / AOT Compiler**) أيضًا بترجمة قوالب HTML والـ Decorators مسبقًا (Ahead-of-Time Compilation) إلى تعليمات JavaScript فعالة واكتشاف أخطاء القوالب وقت البناء.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1469,7 +1605,37 @@
         "Url": "https://angular.dev/tools/cli/aot-compiler",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 53
+  },
+  {
+    "SeedKey": "angular-54-lazy-loading",
+    "OriginalNumber": "54",
+    "Category": "Angular",
+    "Topic": "Routing & Guards",
+    "TitleAr": "ما هو الـ Lazy Loading؟",
+    "AnswerAr": "هو أسلوب يسمح لك بتحميل أجزاء من التطبيق فقط عند الحاجة إليها، بدلًا من تحميل التطبيق بالكامل مقدمًا عندما يصل المستخدم إلى الموقع لأول مرة؛ ويؤدي ذلك إلى تحسين وقت التحميل الأولي والأداء العام لتطبيق Angular بشكل كبير، خاصة في المشاريع الكبيرة والمعقدة.\n\nفي Angular يتم ذلك على مستوى المسارات عبر `loadComponent` أو `loadChildren`.",
+    "Level": "Junior",
+    "IsActive": true,
+    "SourceAttribution": "https://lnkd.in/dcPQtQVD",
+    "Examples": [
+      {
+        "Title": "تحميل مسار عند الحاجة فقط",
+        "Explanation": "تعريف مسار كسول باستخدام `loadComponent`.",
+        "Code": "export const routes: Routes = [\n  {\n    path: 'dashboard',\n    loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent),\n  },\n];",
+        "Language": "typescript",
+        "Type": "CodeExample",
+        "DisplayOrder": 1
+      }
+    ],
+    "References": [
+      {
+        "Title": "Lazy-loading routes — angular.dev",
+        "Url": "https://angular.dev/guide/routing/define-routes#lazily-loaded-routes",
+        "DisplayOrder": 1
+      }
+    ],
+    "DisplayOrder": 54
   },
   {
     "SeedKey": "angular-55-project-structure",
@@ -1479,7 +1645,7 @@
     "TitleAr": "ما هو الـ Angular Project Structure؟ وكيف تُنظم الملفات داخله؟",
     "AnswerAr": "المقصود بـ Angular Project Structure هو تنظيم المجلدات والملفات القياسي في المشروع لتحقيق قابلية الصيانة والتوسع:\n\n- **`angular.json` و`package.json` و`tsconfig.json`:** ملفات إعدادات البناء والحزم وTypeScript.\n- **`src/main.ts` و`src/index.html`:** نقطة تشغيل التطبيق والصفحة الأساسية.\n- **`src/app/`:** يحتوي على المكون الجذري (`app.component.*`) وإعدادات التطبيق (`app.config.ts` و`app.routes.ts`) ومجلدات الميزات (`features/`) والمكونات المشتركة (`shared/`) والخدمات الأساسية (`core/`).\n- **`public/` (أو `src/assets/` في الإصدارات الأقدم):** للملفات الثابتة كالصور والأيقونات.",
     "Level": "Fresh",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1497,7 +1663,8 @@
         "Url": "https://angular.dev/reference/configs/file-structure",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 55
   },
   {
     "SeedKey": "angular-56-viewcontainerref",
@@ -1507,7 +1674,7 @@
     "TitleAr": "ماذا تعرف عن ViewContainerRef؟",
     "AnswerAr": "الـ **`ViewContainerRef`** هو Class في Angular يمثل حاوية (Container) في شجرة العرض يمكن داخلها **إنشاء وإدراج وإزالة Views ديناميكيًا** (سواء مكونات عبر `createComponent()` أو قوالب `TemplateRef` عبر `createEmbeddedView()`).\n\nأهم استخداماته:\n- تحميل وبناء **Dynamic Components** برمجيًا (مثل النوافذ المنبثقة أو مكونات الإشعارات).\n- بناء **Custom Structural Directives** عبر إظهار وإخفاء القوالب ديناميكيًا.\n- إدارة المحتوى المضمن بدوال مثل `createEmbeddedView()`, `createComponent()`, `clear()`, `get()`, و`length`.",
     "Level": "Senior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1525,7 +1692,8 @@
         "Url": "https://angular.dev/api/core/ViewContainerRef",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 56
   },
   {
     "SeedKey": "angular-57-templateref",
@@ -1535,7 +1703,7 @@
     "TitleAr": "ماذا تعرف عن TemplateRef؟",
     "AnswerAr": "الـ **`TemplateRef`** هو Class يمثل مرجعًا لقالب `<ng-template>` في Angular، ويُستخدم لإنشاء قوالب قابلة لإعادة الاستخدام وعرضها ديناميكيًا داخل `ViewContainerRef`.\n\nأهم استخداماته:\n- بناء **Custom Structural Directives** (حيث تستقبل الـ Directive كلاً من `TemplateRef` و`ViewContainerRef`).\n- تمرير القوالب إلى `ngTemplateOutlet` أو `createEmbeddedView(templateRef, context)` مع إمكانية تمرير بيانات عبر `context`.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1553,7 +1721,8 @@
         "Url": "https://angular.dev/api/core/TemplateRef",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 57
   },
   {
     "SeedKey": "angular-58-elementref",
@@ -1563,7 +1732,7 @@
     "TitleAr": "ماذا تعرف عن ElementRef؟ وما محاذير استخدامه؟",
     "AnswerAr": "الـ **`ElementRef`** هو غلاف (Wrapper) يمنحك مرجعًا مباشرًا لعنصر الـ DOM المضيف (Host Element) أو عنصر معين في القالب عبر خاصيته `nativeElement`.\n\n- **متى يُستخدم؟**\n  - عند الحاجة لقياس أبعاد العنصر أو تركيزه (`focus()`) أو دمجه مع مكتبات JavaScript خارجية (Third-party libraries).\n- **محاذير مهمة:**\n  - التعديل المباشر على `nativeElement` (مثل `innerHTML`) قد يفتح ثغرات **XSS** ويكسر التوافق مع **SSR** (حيث لا يوجد `document` أو DOM متصفح على الخادم).\n  - لذلك يُنصح بتفضيل Data Binding أو **`Renderer2`** أو `afterNextRender` بدل التعديل المباشر على `nativeElement`.",
     "Level": "Junior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1586,7 +1755,8 @@
         "Url": "https://angular.dev/best-practices/security",
         "DisplayOrder": 2
       }
-    ]
+    ],
+    "DisplayOrder": 58
   },
   {
     "SeedKey": "angular-59-elementref-vs-templateref",
@@ -1596,7 +1766,7 @@
     "TitleAr": "ما الفرق بين ElementRef و TemplateRef؟",
     "AnswerAr": "رغم استخدامهما مع Queries مثل `@ViewChild`، لكل منهما غرض مختلف تمامًا:\n\n- **`ElementRef`:**\n  - يمثل مرجعًا لعنصر DOM فعلي موجود في الصفحة (`nativeElement`).\n  - يُستخدم للتعامل مع خصائص العنصر، التركيز (`focus`)، قياس الأبعاد، أو التكامل مع مكتبات خارجية (مع تفضيل `Renderer2` للتعديلات).\n\n- **`TemplateRef`:**\n  - يمثل مرجعًا لقالب خامل (`<ng-template>`) لا يظهر وحده في الـ DOM.\n  - يُستخدم لإنشاء وعرض محتوى ديناميكي متكرر أو مشروط عبر `ViewContainerRef.createEmbeddedView()` مع تمرير بيانات في السياق.",
     "Level": "MidLevel",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1614,7 +1784,8 @@
         "Url": "https://angular.dev/api/core/TemplateRef",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 59
   },
   {
     "SeedKey": "angular-60-viewchild-read-and-static",
@@ -1624,7 +1795,7 @@
     "TitleAr": "ماذا تعرف عن @ViewChild، ومتى تستخدم read ومتى تستخدم static؟",
     "AnswerAr": "يُستخدم `@ViewChild` للوصول إلى عنصر أو Directive أو Component داخل قالب المكون، ويقبل خيارين مهمين:\n\n1. **خيار `read`:**\n   - يحدد **النوع أو الـ Token الذي تريد استرجاعه** عندما يحمل العنصر أكثر من تمثيل (مثل Component وElementRef وViewContainerRef معًا).\n   - مثال: `@ViewChild('host', { read: ViewContainerRef })` أو `{ read: ElementRef }` للحصول على العنصر نفسه بدل مثيل المكون.\n\n2. **خيار `static`:**\n   - يحدد **توقيت حل المرجع**:\n     - `static: true`: يُحل المرجع قبل `ngOnInit` (بشرط ألا يكون العنصر داخل `@if`/`*ngIf` أو `@for`/`*ngFor`).\n     - `static: false` (الافتراضي): يُحل المرجع بعد تهيئة القالب في `ngAfterViewInit`، وهو المطلوب للعناصر المشروطة أو المتكررة.",
     "Level": "Senior",
-    "IsActive": false,
+    "IsActive": true,
     "SourceAttribution": "https://lnkd.in/dcPQtQVD",
     "Examples": [
       {
@@ -1642,6 +1813,7 @@
         "Url": "https://angular.dev/api/core/ViewChild",
         "DisplayOrder": 1
       }
-    ]
+    ],
+    "DisplayOrder": 60
   }
 ]

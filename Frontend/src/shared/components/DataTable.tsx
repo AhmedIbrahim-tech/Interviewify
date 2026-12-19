@@ -3,6 +3,7 @@ import React from "react";
 import { ArrowUpDown, ChevronDown, ChevronUp } from "lucide-react";
 import { TableFoot, type Paging } from "./TableFoot";
 import { RowActions, type RowActionHandlers } from "./DataGrid";
+import { BulkSelectionCheckbox } from "./BulkSelectionCheckbox";
 
 export interface Column<T> {
     header: string;
@@ -27,6 +28,8 @@ interface DataTableProps<T> extends RowActionHandlers<T> {
     sortKey?: string;
     sortDirection?: SortDirection;
     onSort?: (key: string, direction: SortDirection) => void;
+    /** Adds a checkbox column. */
+    selection?: { isSelected: (item: T) => boolean; onToggle: (item: T) => void; label: (item: T) => string };
 }
 
 export function DataTable<T extends { id: string | number }>({
@@ -39,6 +42,7 @@ export function DataTable<T extends { id: string | number }>({
     sortKey,
     sortDirection,
     onSort,
+    selection,
     ...handlers
 }: DataTableProps<T>) {
     if (loading) {
@@ -58,6 +62,7 @@ export function DataTable<T extends { id: string | number }>({
                 <table className="table table--stack" role="table" aria-label={label}>
                     <thead role="rowgroup">
                         <tr role="row">
+                            {selection && <th role="columnheader" scope="col" className="table__select"><span className="sr-only">{t.table.select}</span></th>}
                             {columns.map((col) => {
                                 const key = col.key as string;
                                 const sortable = Boolean(col.sortable && onSort);
@@ -81,12 +86,17 @@ export function DataTable<T extends { id: string | number }>({
                             <tr
                                 key={item.id}
                                 role="row"
-                                className={handlers.onView ? "table__row--clickable" : undefined}
+                                className={[handlers.onView && "table__row--clickable", selection?.isSelected(item) && "table__row--selected"].filter(Boolean).join(" ") || undefined}
                                 onClick={handlers.onView ? (e) => {
                                     if ((e.target as HTMLElement).closest("button, a, input, label, select, textarea, [role='button']")) return;
                                     handlers.onView!(item);
                                 } : undefined}
                             >
+                                {selection && (
+                                    <td role="cell" className="table__select">
+                                        <BulkSelectionCheckbox checked={selection.isSelected(item)} onChange={() => selection.onToggle(item)} label={selection.label(item)} />
+                                    </td>
+                                )}
                                 {columns.map((col, i) => (
                                     <td key={col.key as string} role="cell" data-label={col.header} className={i === 0 ? "table__main" : undefined}>
                                         {col.render ? col.render(item) : (item[col.key as keyof T] as React.ReactNode)}

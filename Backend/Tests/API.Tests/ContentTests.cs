@@ -79,7 +79,7 @@ public sealed class ContentTests(ApiFixture api) : IClassFixture<ApiFixture>
         foreach (var client in new[] { api.Anonymous, api.Reader })
         {
             await client.Fails(HttpMethod.Get, $"/api/questions/{id}", HttpStatusCode.NotFound, "not_found");
-            foreach (var query in new[] { $"?subCategoryId={moduleId}", $"?ids={id}", "?search=Hidden", $"?subCategoryId={moduleId}&isActive=false" })
+            foreach (var query in new[] { $"?subCategoryId={moduleId}", $"?ids={id}", "?search=Hidden%20draft", $"?subCategoryId={moduleId}&isActive=false" })
                 Assert.Equal(0, (await client.Data(HttpMethod.Get, "/api/questions" + query)).Number("totalCount"));
             Assert.Empty((await client.Data(HttpMethod.Get, $"/api/questions/by-subcategory/{moduleId}")).AsArray());
             Assert.Empty((await client.Data(HttpMethod.Get, $"/api/questions/by-category/{categoryId}")).AsArray());

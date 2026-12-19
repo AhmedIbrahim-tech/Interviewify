@@ -37,11 +37,15 @@ export function CustomSelect({ options, value, onChange, placeholder = common.se
         const rect = button.getBoundingClientRect();
         const below = window.innerHeight - rect.bottom - 12;
         const above = rect.top - 12;
-        const height = Math.max(120, Math.min(320, Math.max(below, above)));
+        // The popup's real height once shown: a three-option list needs far less than the maximum.
+        const wanted = Math.min(320, panel.scrollHeight || 320);
+        const placeBelow = below >= wanted || below >= above;
         panel.style.width = `${Math.min(rect.width, window.innerWidth - 24)}px`;
         panel.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - rect.width - 12))}px`;
-        panel.style.top = `${below >= Math.min(320, above) ? rect.bottom + 6 : Math.max(12, rect.top - height - 6)}px`;
-        panel.style.maxHeight = `${height}px`;
+        // Opening upwards is anchored by the bottom edge, so it touches the trigger whatever its height.
+        panel.style.top = placeBelow ? `${rect.bottom + 6}px` : 'auto';
+        panel.style.bottom = placeBelow ? 'auto' : `${window.innerHeight - rect.top + 6}px`;
+        panel.style.maxHeight = `${Math.max(120, Math.min(320, placeBelow ? below : above))}px`;
     }, []);
 
     useEffect(() => {
@@ -63,6 +67,8 @@ export function CustomSelect({ options, value, onChange, placeholder = common.se
         setSearch('');
         positionPopup();
         panel.showPopover?.();
+        // Again now that it has a height to measure.
+        positionPopup();
         requestAnimationFrame(() => {
             (panel.querySelector<HTMLInputElement>('input') ?? panel.querySelector<HTMLButtonElement>('[aria-selected="true"]:not(:disabled)') ?? panel.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)'))?.focus();
         });

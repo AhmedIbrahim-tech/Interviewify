@@ -128,3 +128,26 @@ Captured six real Reader screenshots under docs/redesign/evidence/examples-20261
 - **DbSeeder & QuestionSeeder:** `DbSeeder` executes question seeding (`SeedCategoriesAsync`, `SeedSubCategoriesAsync`, `SeedQuestionsAsync`, `QuestionExampleSeeder`, `QuestionSeeder`) in `Development` only. `QuestionSeeder` groups all `*.seed.json` items by category, skips any category with >= 1 existing question (Draft or Published), and runs per-category transactions with `sp_getapplock` concurrency serialization.
 - **Tests (`API.Tests`):** `dotnet test Backend/Tests/API.Tests -c Release` ← **39/39 passed** (covering empty DB Angular seeding, empty/draft-only/multi-file categories, extra questions ignored, concurrent execution, transaction rollback, and Production environment no-op).
 - **Live DB:** Counts preserved on startup (`149` questions: `73` published, `76` drafts).
+
+## T55-T58: Bulk actions, Angular order, dropdown fix, dark mode (2026-12-19)
+
+Run on the current source. Earlier results are outdated for the files changed here.
+
+| Check | Result |
+|---|---|
+| Backend build | 0 warnings, 0 errors |
+| Backend tests | 48 passed, 0 failed |
+| `tsc --noEmit`, `pnpm lint` | clean |
+| `pnpm test` | 74 passed (25 files) |
+| `pnpm build` (isolated copy) | passed |
+| E2E (isolated copy, throwaway DB) | 25 passed, 0 failed, incl. overflow + axe light/dark 320-1920 |
+| `pnpm audit`, NuGet vulnerable (API) | none known |
+| Screenshots | 76 before / 76 after + code block and toast states |
+| Light theme comparison | no visible change except bulk-action table layout |
+| Impeccable | detector run: 1 pre-existing font finding + type-ramp advisories; inline audit/polish fixed the dark toast. No independent critique agents |
+
+Dev database (`(localdb)\MSSQLLocalDB`, `Interviewify`): backup `D:\Projects\Interviewify-backups\Interviewify-before-angular-order-20261219.bak` (CHECKSUM, VERIFYONLY); rehearsed on a restored copy first. After: Angular 60 total / 60 published / 0 draft, 60 distinct positions, 56 original IDs kept; other categories 93 rows with identical checksum.
+
+Not verified: the owner's running instances (ports 3000 and API) still run the old code; manual visual approval; concurrent bulk operations by two admins.
+
+Known, not changed: the light theme toasts use the sonner default style because the layered rules in `kit.css` never apply (pre-existing; fixing it changes light mode).

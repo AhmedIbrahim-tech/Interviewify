@@ -3,7 +3,7 @@
   /* ---------- Study: a module as a chapter ---------- */
   .study__bar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
   .study { display: flex; flex-direction: column; gap: 0.875rem; list-style: none; padding: 0; }
-  .study details { border: var(--line); border-radius: var(--r-md); background: var(--sheet); }
+  .study details { border: var(--surface-line); border-radius: var(--r-md); background: var(--sheet); }
   .study details[open] { box-shadow: var(--sh-2); }
   .study summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.875rem 1.125rem; cursor: pointer; list-style: none; }
   .study summary::-webkit-details-marker { display: none; }
@@ -29,7 +29,7 @@
   .session__progress progress::-webkit-progress-bar { background: var(--sheet); }
   .session__progress progress::-webkit-progress-value { background: var(--mint); }
   .session__progress progress::-moz-progress-bar { background: var(--mint); }
-  .session__card { display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 2rem); border: var(--line); border-radius: var(--r-lg); background: var(--sheet); box-shadow: var(--sh-3); }
+  .session__card { display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 2rem); border: var(--surface-line); border-radius: var(--r-lg); background: var(--sheet); box-shadow: var(--sh-3); }
   .session__card h1 { font-size: clamp(1.375rem, 3.5vw, 2rem); line-height: 1.5; overflow-wrap: break-word; }
   .session__card h1:focus { outline: none; }
   .session__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; font-weight: 700; font-size: 0.875rem; color: var(--ink-2); }
@@ -42,7 +42,7 @@
   .session__rate legend { width: 100%; margin-bottom: 0.625rem; font-weight: 800; }
   .session__rate .btn { flex: 1 1 8rem; justify-content: center; }
   .session__tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.75rem; }
-  .session__tally > div { padding: 0.75rem 1rem; border: var(--line); border-radius: var(--r-md); }
+  .session__tally > div { padding: 0.75rem 1rem; border: var(--surface-line); border-radius: var(--r-md); }
   .session__tally > [data-rating="known"] { background: var(--mint); color: var(--on-accent); }
   .session__tally > [data-rating="unsure"] { background: var(--sun); color: var(--on-accent); }
   .session__tally > [data-rating="missed"] { background: var(--coral); color: var(--on-accent); }
@@ -50,7 +50,7 @@
   .session__tally dd { font-family: var(--stack-display); font-weight: 800; font-size: 2rem; }
 }
 
-.answer-content__code-wrap .code-token--keyword { color: #6ff0c2; font-weight: 800; }
-.answer-content__code-wrap .code-token--string { color: #ff9db0; }
-.answer-content__code-wrap .code-token--number { color: #ffe566; }
-.answer-content__code-wrap .code-token--comment { color: #ada3ac; font-style: italic; }
+.answer-content__code-wrap .code-token--keyword { color: var(--code-keyword); font-weight: 800; }
+.answer-content__code-wrap .code-token--string { color: var(--code-string); }
+.answer-content__code-wrap .code-token--number { color: var(--code-number); }
+.answer-content__code-wrap .code-token--comment { color: var(--code-comment); font-style: italic; }

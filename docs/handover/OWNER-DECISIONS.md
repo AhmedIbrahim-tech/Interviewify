@@ -120,3 +120,14 @@ Next: finish final E2E at E2E_APP=http://localhost:3000, admin authenticated bro
 
 ## Browser evidence checkpoint — current :3000 runtime
 Captured six real Reader screenshots under docs/redesign/evidence/examples-20261219/reader-{light,dark}-{390,768,1440}.png. All six viewport/theme combinations: RTL, practical example/code visible, no horizontal document overflow. Browser audit of all 73 published question detail responses: recorded separately in final verification; 93-question database coverage remains 105 examples. Final-source E2E session 90049 still running after admin CRUD checks passed; do not claim final result until collected. Manual authenticated Admin visual check remains pending.
+
+## T55-T58: Bulk actions, Angular order, dropdown fix, dark mode (2026-12-19)
+
+Owner approved (2026-12-19):
+- Restore the original 60 Angular questions in their original order, with a schema migration, and publish all of them (Angular only).
+- Restyle dark mode on the personal portfolio theme (read-only reference); light mode unchanged.
+
+Implementation choices, open to change:
+- "Select all results" fetches the matching IDs and acts on that snapshot; cap 5000.
+- Bulk operations are Admin only; one unknown ID fails the whole request.
+- Three merged Angular questions were split back; new records have new SeedKeys.

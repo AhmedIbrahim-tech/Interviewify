@@ -23,6 +23,8 @@ interface QuestionSidebarProps {
   progress: Progress;
   studiedCount: number;
   onNavigate?: () => void;
+  /** The list is the whole category, in its own order, not one topic. */
+  wholeCategory?: boolean;
 }
 
 export function QuestionSidebar({
@@ -38,6 +40,7 @@ export function QuestionSidebar({
   progress,
   studiedCount,
   onNavigate,
+  wholeCategory = false,
 }: QuestionSidebarProps) {
   const total = siblings.length;
   const pct = total > 0 ? Math.round((studiedCount / total) * 100) : 0;
@@ -48,11 +51,13 @@ export function QuestionSidebar({
         <Link href={`/category/${categoryId}`} className="doc-nav__cat" onClick={onNavigate}>
           {bidi(categoryName)}
         </Link>
-        <h2 className="doc-nav__module">
-          <Link href={`/subcategory/${subCategoryId}`} onClick={onNavigate}>
-            {bidi(subCategoryName)}
-          </Link>
-        </h2>
+        {!wholeCategory && (
+          <h2 className="doc-nav__module">
+            <Link href={`/subcategory/${subCategoryId}`} onClick={onNavigate}>
+              {bidi(subCategoryName)}
+            </Link>
+          </h2>
+        )}
         {total > 0 && (
           <div className="doc-nav__progress">
             <div className="doc-nav__progress-row">
@@ -71,8 +76,8 @@ export function QuestionSidebar({
         <input
           type="search"
           className="input"
-          aria-label={t.searchModule}
-          placeholder={t.searchModule}
+          aria-label={wholeCategory ? t.searchCategory : t.searchModule}
+          placeholder={wholeCategory ? t.searchCategory : t.searchModule}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />
@@ -84,7 +89,7 @@ export function QuestionSidebar({
       </div>
 
       {filteredSiblings.length === 0 ? (
-        <p className="doc-nav__empty">{t.noModuleMatch}</p>
+        <p className="doc-nav__empty">{wholeCategory ? t.noCategoryMatch : t.noModuleMatch}</p>
       ) : (
         <ol className="index-list">
           {filteredSiblings.map((s) => {

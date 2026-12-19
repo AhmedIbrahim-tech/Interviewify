@@ -35,4 +35,16 @@ describe('CustomSelect', () => {
         fireEvent.keyDown(options[0], { key: 's' });
         expect(focusSpies[1]).toHaveBeenCalledTimes(1);
     });
+    it('opens upwards against the trigger, not a maximum height away from it', () => {
+        render(<CustomSelect label="عدد الصفوف" value={10} onChange={vi.fn()} options={[{ value: 10, label: '10' }]} />);
+        const trigger = screen.getByRole('combobox', { name: 'عدد الصفوف' });
+        const popup = screen.getByRole('option', { hidden: true }).closest<HTMLElement>('[popover]')!;
+        vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({ top: window.innerHeight - 60, bottom: window.innerHeight - 16, left: 40, width: 90 } as DOMRect);
+        Object.defineProperty(popup, 'scrollHeight', { value: 150 });
+
+        fireEvent.click(trigger);
+
+        expect(popup.style.top).toBe('auto');
+        expect(popup.style.bottom).toBe('66px');
+    });
 });

@@ -13,9 +13,12 @@ export function useQuestionReader() {
   const { id } = useParams();
   const page = useQuery(String(id), async (signal) => {
     const question = await unwrap(questionService.getById(Number(id), signal), t.loadFailed);
-    // The module list is a convenience: the question is still readable without it.
-    const siblings = await unwrap(questionService.getBySubCategory(question.subCategoryId, signal)).catch(() => []);
-    return { question, siblings };
+    // A category with a fixed order is read through as a whole; topics must not break the sequence.
+    const siblings = question.displayOrder != null
+      ? questionService.getByCategory(question.categoryId, signal)
+      : questionService.getBySubCategory(question.subCategoryId, signal);
+    // The list is a convenience: the question is still readable without it.
+    return { question, siblings: await unwrap(siblings).catch(() => []) };
   }, t.loadFailed);
 
   const loaded = page.data && String(page.data.question.id) === String(id) ? page.data : null;

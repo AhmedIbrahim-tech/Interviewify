@@ -101,3 +101,7 @@ Captured six real Reader screenshots under docs/redesign/evidence/examples-20261
 ## Update (T54 — 2026-12-19)
 - **Verified:** **53 / 54 tasks VERIFIED (98.1%)**. Only `T30` (Repository Cleanup & Delivery Readiness) awaits explicit owner approval.
 - **Seeding:** Automatic on startup in `Development` via `DbSeeder` + `QuestionSeeder` (no CLI flags).
+
+## T55-T58: Bulk actions, Angular order, dropdown fix, dark mode (2026-12-19)
+
+T55-T57 verified, T58 awaits owner visual approval; all uncommitted on `work/redesign`. Details in `TASK-TRACKER.md` and `VERIFICATION-REPORT.md`. Next: owner restarts the app, reviews dark mode, then decides on commit. T29/T30 (final gate, cleanup) remain.

@@ -24,15 +24,18 @@ export function useQuestionList(editorOpen: boolean) {
     const [viewMode, setViewMode] = useViewMode({ storageKey: 'interviewify.dashboard.questions.viewMode.v1' });
 
     const status = isAdmin ? readOption(params, 'status', STATUSES) : undefined;
-    const level = readInt(params, 'level', 0, 3);
+    const level = readInt(params, 'level', 0, 4);
     const categoryId = readInt(params, 'categoryId');
     const subCategoryId = categoryId ? readInt(params, 'subCategoryId') : undefined;
     const sort = readSort(params, SORTS, 'CreatedAt', 'desc');
     const page = readPage(params);
     const pageSize = readPageSize(params);
-    const query: QuestionsQuery = {
+    const filters: QuestionsQuery = {
         search: search || undefined, level, categoryId, subCategoryId,
         isActive: status && status === 'published',
+    };
+    const query: QuestionsQuery = {
+        ...filters,
         sortBy: sort.sortBy, sortDescending: sort.sortDescending, page, pageSize,
     };
 
@@ -73,7 +76,7 @@ export function useQuestionList(editorOpen: boolean) {
     return {
         isAdmin, categories, subCategories, setQuery, draft, setDraft, viewMode, setViewMode,
         status, level, categoryId, subCategoryId, sort, list, statusCounts, questions, refresh,
-        filtered, resetFilters, firstLoad, paging,
+        filtered, resetFilters, firstLoad, paging, filters,
     };
 }
 

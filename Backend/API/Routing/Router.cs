@@ -28,6 +28,13 @@ public static class Router
     {
         public const string Controller = Base + "/questions";
         public const string StatusCounts = "status-counts";
+        public const string Selection = "selection";
+        public const string BulkPublish = "bulk/publish";
+        public const string BulkUnpublish = "bulk/unpublish";
+        public const string BulkDelete = "bulk/delete";
+        public const string BulkLevel = "bulk/level";
+        public const string BulkTopic = "bulk/topic";
+        public const string BulkMove = "bulk/move";
         public const string ByCategoryId = "by-category/{categoryId:int}";
         public const string BySubCategoryId = "by-subcategory/{subCategoryId:int}";
         public const string Id = "{id:int}";

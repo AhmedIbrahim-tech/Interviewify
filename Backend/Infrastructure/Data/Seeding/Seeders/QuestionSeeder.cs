@@ -27,7 +27,8 @@ public sealed record QuestionSeedItem(
     bool IsActive,
     string? SourceAttribution,
     List<QuestionExampleSeedItem>? Examples,
-    List<QuestionReferenceSeedItem>? References);
+    List<QuestionReferenceSeedItem>? References,
+    int? DisplayOrder = null);
 
 public sealed record QuestionExampleSeedItem(
     string Title,
@@ -190,7 +191,9 @@ public static class QuestionSeeder
                         CategoryId = category.Id,
                         SubCategoryId = topic.Id,
                         Level = level,
-                        IsActive = false, // Always Draft on initial seed import
+                        // Draft unless the file records the owner's approval to publish.
+                        IsActive = item.IsActive,
+                        DisplayOrder = item.DisplayOrder,
                         Examples = (item.Examples ?? []).Select((ex, idx) => new QuestionExample
                         {
                             Title = ex.Title.Trim(),

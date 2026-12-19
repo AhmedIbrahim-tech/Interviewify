@@ -57,6 +57,13 @@ export const common = {
   copied: "تم النسخ",
   copyFailed: "تعذر النسخ، حاول مجددًا",
   draft: "مسودة",
+  bulkActions: "إجراءات على المحدد",
+  clearSelection: "إلغاء التحديد",
+  selectPage: (n: number) => `تحديد كل ما في هذه الصفحة (${n})`,
+  selectAllResults: (n: number) => `تحديد كل النتائج المطابقة (${n})`,
+  allResultsSelected: (n: number) => `كل النتائج المطابقة محددة (${n})`,
+  selecting: "جارٍ التحديد…",
+  working: "جارٍ التنفيذ…",
 };
 
 export const errors = {

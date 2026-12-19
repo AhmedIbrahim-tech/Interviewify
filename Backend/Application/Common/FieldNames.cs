@@ -26,6 +26,7 @@ public static class FieldNames
         ["Code"] = "الكود",
         ["Language"] = "لغة البرمجة",
         ["Type"] = "نوع المثال",
+        ["Ids"] = "الأسئلة المحددة",
     };
 
     public static string Arabic(string member) => Names.GetValueOrDefault(member, member);

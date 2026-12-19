@@ -23,6 +23,13 @@ export const Router = {
     Questions: {
         List: '/questions',
         StatusCounts: '/questions/status-counts',
+        Selection: '/questions/selection',
+        BulkPublish: '/questions/bulk/publish',
+        BulkUnpublish: '/questions/bulk/unpublish',
+        BulkDelete: '/questions/bulk/delete',
+        BulkLevel: '/questions/bulk/level',
+        BulkTopic: '/questions/bulk/topic',
+        BulkMove: '/questions/bulk/move',
         ById: (id: number) => `/questions/${id}`,
         BySubCategory: (subCategoryId: number) => `/questions/by-subcategory/${subCategoryId}`,
         ByCategory: (categoryId: number) => `/questions/by-category/${categoryId}`,

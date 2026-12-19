@@ -8,7 +8,13 @@ import { QuestionCard } from '@/modules/dashboard/questions/components/QuestionC
 import type { QuestionListState } from '@/modules/dashboard/questions/hooks/useQuestionList';
 import type { QuestionActionsState } from '@/modules/dashboard/questions/hooks/useQuestionActions';
 
-export function QuestionList({ list: state, actions: handlers }: { list: QuestionListState; actions: QuestionActionsState }) {
+interface Props {
+    list: QuestionListState;
+    actions: QuestionActionsState;
+    selection: { isSelected: (id: number) => boolean; toggle: (id: number, categoryId: number) => void };
+}
+
+export function QuestionList({ list: state, actions: handlers, selection }: Props) {
     const { list, filtered, resetFilters, viewMode, questions, paging, firstLoad, sort, setQuery, refresh } = state;
     const { setEditor, setViewingQuestion, setConfirmState, handleToggleStatus } = handlers;
 
@@ -53,6 +59,12 @@ export function QuestionList({ list: state, actions: handlers }: { list: Questio
         openHref: (q: Question) => `/question/${q.id}`,
     };
 
+    const rows = {
+        isSelected: (q: Question) => selection.isSelected(Number(q.id)),
+        onToggle: (q: Question) => selection.toggle(Number(q.id), q.categoryId),
+        label: (q: Question) => t.table.actionOn(t.table.select, displayTitle(q)),
+    };
+
     if (viewMode === 'grid') {
         if (firstLoad) {
             return (
@@ -71,6 +83,8 @@ export function QuestionList({ list: state, actions: handlers }: { list: Questio
                         <QuestionCard
                             key={q.id}
                             question={q}
+                            selected={rows.isSelected(q)}
+                            onToggleSelect={rows.onToggle}
                             onView={sharedActions.onView}
                             onEdit={sharedActions.onEdit}
                             onDelete={sharedActions.onDelete}
@@ -93,6 +107,7 @@ export function QuestionList({ list: state, actions: handlers }: { list: Questio
                 data={questions}
                 paging={paging}
                 columns={columns}
+                selection={rows}
                 loading={firstLoad}
                 empty={empty}
                 sortKey={sort.sortBy}

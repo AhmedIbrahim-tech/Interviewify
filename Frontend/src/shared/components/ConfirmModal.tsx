@@ -13,6 +13,11 @@ interface ConfirmModalProps {
     confirmText?: string;
     cancelText?: string;
     type?: 'danger' | 'warning' | 'info';
+    /** Extra fields under the message. */
+    children?: React.ReactNode;
+    confirmDisabled?: boolean;
+    /** The confirmed action is running: no second submit and no closing. */
+    busy?: boolean;
 }
 
 const buttonTone = { danger: 'btn--danger', warning: 'btn--sun', info: 'btn--primary' };
@@ -25,16 +30,22 @@ export function ConfirmModal({
     message,
     confirmText = common.confirm,
     cancelText = common.cancel,
-    type = 'danger'
+    type = 'danger',
+    children,
+    confirmDisabled = false,
+    busy = false,
 }: ConfirmModalProps) {
     return (
-        <Dialog open={isOpen} onClose={onClose} title={title}>
+        <Dialog open={isOpen} onClose={busy ? () => {} : onClose} title={title}>
             <div className="dialog__body">
                 <p>{message}</p>
+                {children}
             </div>
             <div className="dialog__foot">
-                <button type="button" className="btn" onClick={onClose}>{cancelText}</button>
-                <button type="button" className={`btn ${buttonTone[type]}`} onClick={onConfirm}>{confirmText}</button>
+                <button type="button" className="btn" disabled={busy} onClick={onClose}>{cancelText}</button>
+                <button type="button" className={`btn ${buttonTone[type]}`} disabled={busy || confirmDisabled} aria-busy={busy} onClick={onConfirm}>
+                    {busy ? common.working : confirmText}
+                </button>
             </div>
         </Dialog>
     );

@@ -75,6 +75,8 @@ const QuestionDetailView = () => {
   const answer = answerAr;
   const answerLang = "ar";
   const title = questionTitle(question);
+  const wholeCategory = question.displayOrder != null;
+  const listName = (wholeCategory ? question.categoryName : question.subCategoryName) ?? "";
 
   const sidebar = (
     <QuestionSidebar
@@ -90,6 +92,7 @@ const QuestionDetailView = () => {
       progress={progress}
       studiedCount={studiedCount}
       onNavigate={() => setIsSidebarOpen(false)}
+      wholeCategory={wholeCategory}
     />
   );
 
@@ -98,7 +101,7 @@ const QuestionDetailView = () => {
       <SiteHeader />
       <div className={`site-wrap doc-shell ${sidebarCollapsed ? "doc-shell--collapsed" : ""}`}>
         {!sidebarCollapsed && (
-          <aside className="doc-sidebar" aria-label={t.questionsIn(question.subCategoryName ?? "")}>
+          <aside className="doc-sidebar" aria-label={t.questionsIn(listName)}>
             {siblings.length > 0 && (
               <div className="doc-sidebar__bar">
                 <button
@@ -143,7 +146,7 @@ const QuestionDetailView = () => {
             {siblings.length > 1 && (
               <div className="doc-topbar__controls">
                 <button type="button" className="btn btn--sm reader__index-btn" onClick={() => setIsSidebarOpen(true)}>
-                  <List size={16} aria-hidden /> {t.allInModule}
+                  <List size={16} aria-hidden /> {wholeCategory ? t.allInCategory : t.allInModule}
                 </button>
               </div>
             )}
@@ -237,7 +240,7 @@ const QuestionDetailView = () => {
                       <strong dir={questionTitle(q).dir} lang={questionTitle(q).lang}>{questionTitle(q).text}</strong>
                     </Link>
                   ) : (
-                    <span key={label} className="pager__end">{i ? t.last : t.first}</span>
+                    <span key={label} className="pager__end">{i ? (wholeCategory ? t.lastInCategory : t.last) : (wholeCategory ? t.firstInCategory : t.first)}</span>
                   )
                 )}
               </nav>
@@ -246,7 +249,7 @@ const QuestionDetailView = () => {
         </main>
       </div>
 
-      <Dialog open={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} title={question.subCategoryName} variant="drawer">
+      <Dialog open={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} title={listName} variant="drawer">
         <div className="dialog__body">{sidebar}</div>
       </Dialog>
 

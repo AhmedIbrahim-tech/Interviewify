@@ -123,3 +123,9 @@ Captured six real Reader screenshots under docs/redesign/evidence/examples-20261
 - **Verification Strategy:** Permanent `Verification Strategy & Usage Optimization` registered in `AGENTS.md` and `OWNER-DECISIONS.md`.
 - **Changed files in final batch:** `Frontend/src/shared/utils/{arabicPlural.ts,arabicPlural.test.ts,bidi.ts,content.ts,content.test.ts}`, `Frontend/src/shared/components/{QuestionExamplesAccordion.tsx,CustomSelect.tsx,CustomSelect.test.tsx}`, `Frontend/src/modules/questions/views/{QuestionDetailView.tsx,QuestionDetailView.test.tsx}`, `Frontend/src/i18n/ar/{dashboard.ts,public.ts}`, `Frontend/src/app/{globals.css,styles/public.css,styles/study.css,styles/kit.css}`, `AGENTS.md`, `docs/handover/*`, `docs/redesign/TRACKER.md`.
 - **Next action:** Present final readiness report and await explicit owner approval for `T30` (Repository Cleanup & Delivery Readiness). No commit, push, merge, or deployment performed.
+
+## T55-T58: Bulk actions, Angular order, dropdown fix, dark mode (2026-12-19)
+
+- Restart the API and frontend to run the new code.
+- Any other existing database needs a backup, the `AddQuestionDisplayOrder` migration, then `docs/database/2026-12-19-angular-order.sql` (refuses a second run).
+- Nothing committed or pushed.

@@ -21,6 +21,7 @@ public sealed class QuestionConfiguration : IEntityTypeConfiguration<Question>
         builder.Property(e => e.CreatedAt).IsRequired().HasDefaultValueSql("GETUTCDATE()");
         builder.HasIndex(e => e.SubCategoryId);
         builder.HasIndex(e => e.CategoryId);
+        builder.HasIndex(e => new { e.CategoryId, e.DisplayOrder });
         builder.HasOne(e => e.Category).WithMany().HasForeignKey(e => e.CategoryId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.SubCategory).WithMany(e => e.Questions).HasForeignKey(e => e.SubCategoryId).OnDelete(DeleteBehavior.Restrict);
     }

@@ -59,3 +59,8 @@ Map: src/app/styles/public.css
 Map: src/app/styles/dashboard.css
 Map: src/app/fonts.ts
 Full: .impeccable/design-full.md (read a section when you need its detail)
+
+## Dark theme (2026-12-19)
+
+Follows the owner's portfolio dark theme. Tokens live in `globals.css` under `.dark`: cream `#141315`, band `#1C1B1E`, sheet `#242226`, ink `#F6EEE8`, ink-2 `#D6CFCB`, ink-3 `#ABA39F`, shadow `#4D4852`, coral `#FF6B88`.
+Containers and dividers use `--surface-line` / `--divider` (soft cream, 18%); controls keep the solid cream outline. Buttons take `--btn-*` tokens (3px border, deeper shadow, press into it). Component CSS uses the tokens, not literal colors.

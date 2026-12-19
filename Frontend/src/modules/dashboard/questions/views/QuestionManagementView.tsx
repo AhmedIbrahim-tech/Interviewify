@@ -8,6 +8,10 @@ import { LoadError } from '@/shared/components/states';
 import { t } from '@/i18n/ar/dashboard';
 import { useQuestionList } from '@/modules/dashboard/questions/hooks/useQuestionList';
 import { useQuestionActions } from '@/modules/dashboard/questions/hooks/useQuestionActions';
+import { useQuestionBulkActions } from '@/modules/dashboard/questions/hooks/useQuestionBulkActions';
+import { BulkSelectionBar } from '@/shared/components/BulkSelectionBar';
+import { QuestionBulkDialog } from '@/modules/dashboard/questions/components/QuestionBulkDialog';
+import { QuestionBulkToolbar } from '@/modules/dashboard/questions/components/QuestionBulkToolbar';
 import { QuestionFilters } from '@/modules/dashboard/questions/components/QuestionFilters';
 import { QuestionList } from '@/modules/dashboard/questions/components/QuestionList';
 import { QuestionViewModal } from '@/modules/dashboard/questions/components/QuestionViewModal';
@@ -18,6 +22,7 @@ const QuestionManagementView = () => {
     const { editor, setEditor, confirmState, setConfirmState, publishConfirm, setPublishConfirm, confirmPublish, viewingQuestion, setViewingQuestion, handleDelete } = actions;
     const listState = useQuestionList(editor !== null);
     const { list, refresh } = listState;
+    const bulk = useQuestionBulkActions({ filters: listState.filters, questions: listState.questions, loading: list.loading, refresh });
 
     return (
         <DashboardLayout>
@@ -36,7 +41,23 @@ const QuestionManagementView = () => {
 
             <QuestionFilters list={listState} />
 
-            <QuestionList list={listState} actions={actions} />
+            {listState.questions.length > 0 && (
+                <BulkSelectionBar
+                    pageState={bulk.pageState}
+                    pageCount={bulk.pageCount}
+                    total={list.data?.totalCount ?? 0}
+                    selectedCount={bulk.selection.count}
+                    disabled={bulk.disabled}
+                    selectingAll={bulk.selectingAll}
+                    onTogglePage={bulk.togglePage}
+                    onSelectAll={bulk.selectAll}
+                />
+            )}
+
+            <QuestionList list={listState} actions={actions} selection={bulk.selection} />
+
+            <QuestionBulkToolbar bulk={bulk} />
+            <QuestionBulkDialog bulk={bulk} categories={listState.categories} />
 
             {editor && <QuestionEditor question={editor.question} onClose={() => setEditor(null)} onSaved={refresh} />}
             {viewingQuestion && <QuestionViewModal question={viewingQuestion} onClose={() => setViewingQuestion(null)} />}
@@ -44,7 +65,11 @@ const QuestionManagementView = () => {
             <ConfirmModal
                 isOpen={confirmState.open}
                 onClose={() => setConfirmState({ open: false, id: null })}
-                onConfirm={() => confirmState.id !== null && handleDelete(confirmState.id, refresh)}
+                onConfirm={() => {
+                    const { id } = confirmState;
+                    // A deleted question must not linger in the selection and fail the next bulk action.
+                    if (id !== null) handleDelete(id, () => { bulk.selection.deselect([id]); refresh(); });
+                }}
                 title={t.questions.deleteTitle}
                 message={t.questions.deleteText}
                 confirmText={t.questions.deleteTitle}

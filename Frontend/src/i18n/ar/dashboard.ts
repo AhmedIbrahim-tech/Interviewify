@@ -10,9 +10,37 @@ import { bidi } from '@/shared/utils/bidi';
 const counts = {
     categories: arabicCount({ zero: 'لا توجد تصنيفات', one: 'تصنيف واحد', two: 'تصنيفان', few: 'تصنيفات', many: 'تصنيفًا' }),
     modules: arabicCount({ zero: 'لا توجد موضوعات', one: 'موضوع واحد', two: 'موضوعان', few: 'موضوعات', many: 'موضوعًا', other: 'موضوع' }),
-    questions: arabicCount({ zero: 'لا توجد أسئلة', one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالًا' }),
+    questions: arabicCount({ zero: 'لا توجد أسئلة', one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالًا', other: 'سؤال' }),
     users: arabicCount({ zero: 'لا يوجد مستخدمون', one: 'مستخدم واحد', two: 'مستخدمان', few: 'مستخدمين', many: 'مستخدمًا' }),
     admins: arabicCount({ zero: 'لا يوجد مديرون', one: 'مدير واحد', two: 'مديران', few: 'مديرين', many: 'مديرًا' }),
+};
+
+/** Questions after a verbal noun ("نشر سؤالين"), where the dual takes the genitive. */
+const questionsObject = arabicCount({ zero: 'لا شيء', one: 'سؤال واحد', two: 'سؤالين', few: 'أسئلة', many: 'سؤالًا', other: 'سؤال' });
+
+type QuestionBulkKind = 'publish' | 'unpublish' | 'delete' | 'level' | 'topic' | 'move';
+
+const bulk = {
+    actions: { publish: 'نشر', unpublish: 'إلغاء النشر', delete: 'حذف', level: 'تغيير المستوى', topic: 'تغيير الموضوع', move: 'تغيير التصنيف' },
+    titles: { publish: 'نشر الأسئلة', unpublish: 'إلغاء نشر الأسئلة', delete: 'حذف الأسئلة', level: 'تغيير المستوى', topic: 'تغيير الموضوع', move: 'تغيير التصنيف' },
+    confirm: (operation: QuestionBulkKind, n: number) => ({
+        publish: `هل تريد نشر ${questionsObject(n)}؟`,
+        unpublish: `هل تريد إلغاء نشر ${questionsObject(n)}؟`,
+        delete: `هل تريد حذف ${questionsObject(n)}؟ لا يمكن التراجع عن هذا الإجراء.`,
+        level: `هل تريد تغيير مستوى ${questionsObject(n)}؟`,
+        topic: `هل تريد تغيير موضوع ${questionsObject(n)}؟`,
+        move: `هل تريد تغيير تصنيف ${questionsObject(n)}؟`,
+    })[operation],
+    done: (operation: QuestionBulkKind, affected: number, unchanged: number) => {
+        if (affected === 0) return 'لم يتغير شيء: الأسئلة المحددة على هذه الحالة بالفعل.';
+        const what = { publish: 'نشر', unpublish: 'إلغاء نشر', delete: 'حذف', level: 'تغيير مستوى', topic: 'تغيير موضوع', move: 'تغيير تصنيف' }[operation];
+        return `تم ${what} ${questionsObject(affected)}.${unchanged > 0 ? ` دون تغيير: ${unchanged}.` : ''}`;
+    },
+    selected: (n: number) => `المحدد: ${counts.questions(n)}`,
+    chooseLevel: 'اختر المستوى',
+    mixedCategories: 'الأسئلة المحددة من تصنيفات مختلفة، فاختر تصنيفًا وموضوعًا لها جميعًا.',
+    failed: 'تعذّر تنفيذ العملية على الأسئلة المحددة.',
+    selectFailed: 'تعذّر تحديد كل النتائج.',
 };
 
 const ar = {
@@ -65,6 +93,7 @@ const ar = {
         publish: 'نشر',
         unpublish: 'تحويل إلى مسودة',
         openInBank: 'فتح في بنك الأسئلة',
+        select: 'تحديد',
         viewMode: 'طريقة العرض',
         tableView: 'عرض جدول',
         cardView: 'عرض بطاقات',
@@ -165,6 +194,7 @@ const ar = {
         modulesLoadFailed: 'تعذّر تحميل الموضوعات.',
     },
     questions: {
+        bulk,
         title: 'الأسئلة',
         subtitle: 'اكتب أسئلة المقابلات وراجعها وانشرها.',
         add: 'إضافة سؤال',

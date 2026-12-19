@@ -61,7 +61,7 @@ export function bankQuery(params: Params) {
         // Explicit: an admin's token would otherwise bring drafts into the public bank.
         isActive: true,
         publicOnly: true,
-        sortBy: 'Level' as const,
+        sortBy: 'ReadingOrder' as const,
         sortDescending: false,
     };
 }

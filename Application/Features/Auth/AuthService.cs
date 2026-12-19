@@ -15,9 +15,9 @@ public class AuthService(
     {
         var user = await userRepository.GetByEmailAsync(dto.Email, cancellationToken);
         if (user == null || !passwordHasher.Verify(dto.Password, user.PasswordHash))
-            return ApiResult<AuthResponseDto>.Failure("Invalid email or password.");
+            return ApiResult<AuthResponseDto>.Failure(Messages.InvalidCredentials);
         if (user.Status != UserStatus.Active)
-            return ApiResult<AuthResponseDto>.Failure("User account is inactive.");
+            return ApiResult<AuthResponseDto>.Failure(Messages.AccountInactive);
 
         var accessToken = tokenService.GenerateAccessToken(user.Id, user.Email, user.FullName, user.Role.ToString());
         var (refreshTokenValue, refreshExpiration) = tokenService.GenerateRefreshToken();
@@ -45,13 +45,13 @@ public class AuthService(
     {
         var tokenEntity = await refreshTokenRepository.GetByTokenAsync(refreshToken, cancellationToken);
         if (tokenEntity == null || tokenEntity.IsRevoked || tokenEntity.ExpirationDate < DateTime.UtcNow)
-            return ApiResult<AuthResponseDto>.Failure("Invalid or expired refresh token.");
+            return ApiResult<AuthResponseDto>.Failure(Messages.InvalidRefreshToken);
 
         var user = await userRepository.GetByIdAsync(tokenEntity.UserId, cancellationToken);
         if (user == null)
-            return ApiResult<AuthResponseDto>.Failure("User not found.");
+            return ApiResult<AuthResponseDto>.Failure(Messages.UserNotFound);
         if (user.Status != UserStatus.Active)
-            return ApiResult<AuthResponseDto>.Failure("User account is inactive.");
+            return ApiResult<AuthResponseDto>.Failure(Messages.AccountInactive);
 
         var accessToken = tokenService.GenerateAccessToken(user.Id, user.Email, user.FullName, user.Role.ToString());
         tokenEntity.IsRevoked = true;

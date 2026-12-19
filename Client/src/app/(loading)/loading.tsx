@@ -1,26 +1,14 @@
 import React from "react";
+import { common } from "@/i18n/ar/common";
 
-const CardSkeleton = () => (
-  <div className="page-loading__card">
-    <div className="page-loading__card-image" />
-    <div className="page-loading__card-line1" />
-    <div className="page-loading__card-line2" />
-    <div className="page-loading__card-line3" />
-  </div>
-);
-
-const HomeLoading = () => (
-  <div className="page-loading">
-    <header className="page-loading__header">
-      <div className="page-loading__header-bar" />
-      <div className="page-loading__header-line" />
-    </header>
-    <main className="page-loading__main">
-      {[1, 2, 3, 4, 5, 6].map((i) => (
-        <CardSkeleton key={i} />
-      ))}
-    </main>
-  </div>
-);
-
-export default HomeLoading;
+export default function Loading() {
+  return (
+    <div className="site">
+      <div className="site-wrap site-main skeleton-list" aria-busy="true" aria-label={common.loading}>
+        <span className="skeleton h-12 w-2/3" />
+        <span className="skeleton h-6 w-1/2" />
+        {[1, 2, 3, 4].map((i) => <span key={i} className="skeleton h-20" />)}
+      </div>
+    </div>
+  );
+}

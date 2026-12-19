@@ -34,7 +34,7 @@ public class UsersController(IUserService userService) : ControllerBase
     {
         var validation = await validator.ValidateAsync(dto, cancellationToken);
         if (!validation.IsValid)
-            return BadRequest(ApiResult<UserResponseDto>.Failure("Validation failed", validation.Errors.Select(e => e.ErrorMessage)));
+            return BadRequest(ApiResult<UserResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await userService.CreateUserAsync(dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return CreatedAtAction(nameof(GetById), new { id = result.Data!.Id }, result);
@@ -45,7 +45,7 @@ public class UsersController(IUserService userService) : ControllerBase
     {
         var validation = await validator.ValidateAsync(dto, cancellationToken);
         if (!validation.IsValid)
-            return BadRequest(ApiResult<UserResponseDto>.Failure("Validation failed", validation.Errors.Select(e => e.ErrorMessage)));
+            return BadRequest(ApiResult<UserResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await userService.UpdateUserAsync(id, dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);

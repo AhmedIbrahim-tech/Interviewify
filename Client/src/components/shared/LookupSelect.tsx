@@ -1,5 +1,6 @@
 "use client";
 
+import { roleLabel, bidiSafe } from '@/i18n/ar/dashboard';
 import React, { useEffect } from 'react';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import {
@@ -10,7 +11,6 @@ import {
     fetchStatuses
 } from '@/store/slices/lookupSlice';
 import { CustomSelect } from './CustomSelect';
-import { LucideIcon } from 'lucide-react';
 
 type LookupType = 'roles' | 'categories' | 'subCategories' | 'users' | 'statuses';
 
@@ -20,14 +20,13 @@ interface LookupSelectProps {
     onChange: (value: string | number) => void;
     parentId?: number; // For subCategories linked to categories
     placeholder?: string;
-    icon?: LucideIcon;
     disabled?: boolean;
     label?: string;
     className?: string;
 }
 
 /**
- * A specialized select component that automatically fetches and displays 
+ * A select that that automatically fetches and displays 
  * data from the centralized Lookup Module.
  */
 export const LookupSelect: React.FC<LookupSelectProps> = ({
@@ -36,7 +35,6 @@ export const LookupSelect: React.FC<LookupSelectProps> = ({
     onChange,
     parentId,
     placeholder,
-    icon,
     disabled,
     label,
     className
@@ -69,7 +67,9 @@ export const LookupSelect: React.FC<LookupSelectProps> = ({
         fetchIfNeeded();
     }, [dispatch, type, parentId, lookups.roles.length, lookups.categories.length, lookups.users.length, lookups.statuses.length]);
 
-    const options = lookups[type] || [];
+    const options = type === 'roles'
+        ? lookups.roles.map((o) => ({ ...o, label: roleLabel(o.value) }))
+        : (lookups[type] || []).map((o) => ({ ...o, label: bidiSafe(o.label) }));
 
     return (
         <CustomSelect
@@ -77,7 +77,6 @@ export const LookupSelect: React.FC<LookupSelectProps> = ({
             value={value}
             onChange={onChange}
             placeholder={placeholder}
-            icon={icon}
             disabled={disabled}
             label={label}
             className={className}

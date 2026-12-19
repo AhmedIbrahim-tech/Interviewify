@@ -17,7 +17,7 @@ public class AuthController(IAuthService authService) : ControllerBase
     {
         var validation = await validator.ValidateAsync(dto, cancellationToken);
         if (!validation.IsValid)
-            return BadRequest(ApiResult<AuthResponseDto>.Failure("Validation failed", validation.Errors.Select(e => e.ErrorMessage)));
+            return BadRequest(ApiResult<AuthResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await authService.LoginAsync(dto, cancellationToken);
         if (!result.IsSuccess) return Unauthorized(result);
         return Ok(result);
@@ -29,7 +29,7 @@ public class AuthController(IAuthService authService) : ControllerBase
     {
         var validation = await validator.ValidateAsync(dto, cancellationToken);
         if (!validation.IsValid)
-            return BadRequest(ApiResult<AuthResponseDto>.Failure("Validation failed", validation.Errors.Select(e => e.ErrorMessage)));
+            return BadRequest(ApiResult<AuthResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await authService.RefreshTokenAsync(dto.RefreshToken, cancellationToken);
         if (!result.IsSuccess) return Unauthorized(result);
         return Ok(result);
@@ -41,7 +41,7 @@ public class AuthController(IAuthService authService) : ControllerBase
     {
         var validation = await validator.ValidateAsync(dto, cancellationToken);
         if (!validation.IsValid)
-            return BadRequest(ApiResult<bool>.Failure("Validation failed", validation.Errors.Select(e => e.ErrorMessage)));
+            return BadRequest(ApiResult<bool>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
         var result = await authService.LogoutAsync(dto.RefreshToken, cancellationToken);
         return Ok(result);
     }

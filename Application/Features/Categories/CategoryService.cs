@@ -34,7 +34,7 @@ public class CategoryService : ICategoryService
     {
         var e = await _repository.GetByIdAsync(id, cancellationToken);
         if (e == null)
-            return ApiResult<CategoryResponseDto?>.Failure("Category not found.");
+            return ApiResult<CategoryResponseDto?>.Failure(Messages.CategoryNotFound);
         
         var dto = new CategoryResponseDto(
             e.Id,
@@ -60,7 +60,7 @@ public class CategoryService : ICategoryService
     {
         var entity = await _repository.GetByIdAsync(id, cancellationToken);
         if (entity == null)
-            return ApiResult<CategoryResponseDto>.Failure("Category not found.");
+            return ApiResult<CategoryResponseDto>.Failure(Messages.CategoryNotFound);
         
         entity.Name = dto.Name;
         entity.Description = dto.Description;
@@ -79,13 +79,13 @@ public class CategoryService : ICategoryService
     {
         var entity = await _repository.GetByIdAsync(id, cancellationToken);
         if (entity == null)
-            return ApiResult<CategoryResponseDto>.Failure("Category not found.");
+            return ApiResult<CategoryResponseDto>.Failure(Messages.CategoryNotFound);
         entity.IsActive = !entity.IsActive;
         _repository.Update(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var updated = await _repository.GetByIdAsync(id, cancellationToken);
         if (updated == null)
-            return ApiResult<CategoryResponseDto>.Failure("Category not found after update.");
+            return ApiResult<CategoryResponseDto>.Failure(Messages.CategoryNotFoundAfterUpdate);
         return ApiResult<CategoryResponseDto>.Success(new CategoryResponseDto(
             updated.Id, updated.Name, updated.Description, updated.IsActive, updated.DisplayOrder,
             updated.SubCategories.OrderBy(s => s.DisplayOrder).ThenBy(s => s.Name).Select(s => new SubCategoryResponseDto(s.Id, s.Name, s.CategoryId, s.DisplayOrder)).ToList()));
@@ -95,11 +95,11 @@ public class CategoryService : ICategoryService
     {
         var entity = await _repository.GetByIdAsync(id, cancellationToken);
         if (entity == null)
-            return ApiResult<bool>.Failure("Category not found.");
+            return ApiResult<bool>.Failure(Messages.CategoryNotFound);
 
         if (entity.SubCategories.Any())
         {
-            return ApiResult<bool>.Failure("Cannot delete this category because it contains associated subcategories.");
+            return ApiResult<bool>.Failure(Messages.CategoryHasModules);
         }
         
         _repository.Delete(entity);

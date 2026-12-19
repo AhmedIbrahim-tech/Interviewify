@@ -1,26 +1,26 @@
 "use client";
 
 import React from "react";
-import { getQuestionLevelLabel } from "@/constants/questionLevels";
+import { getQuestionLevelLabel, getQuestionLevelRank } from "@/constants/questionLevels";
 import type { QuestionLevel } from "@/constants/questionLevels";
 
 interface LevelBadgeProps {
-  level: QuestionLevel | string | null | undefined;
+  level: QuestionLevel | string | number | null | undefined;
   className?: string;
   size?: "sm" | "md";
 }
 
-/** Displays question level as a subtle pill; works in dark/light mode. */
-export function LevelBadge({ level, className = "", size = "md" }: LevelBadgeProps) {
+/** Level ladder chip: name plus 1 to 4 bars, so colour is not the only signal. */
+export function LevelBadge({ level, className = "" }: LevelBadgeProps) {
   const label = getQuestionLevelLabel(level);
   if (!label) return null;
+  const rank = getQuestionLevelRank(level);
 
-  const sizeClass = size === "sm" ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-[11px]";
   return (
-    <span
-      className={`inline-flex items-center font-semibold rounded-full border bg-[var(--surface-elevated)] border-[var(--border-color)] text-[var(--text-secondary)] uppercase tracking-wide ${sizeClass} ${className}`}
-      title={`Level: ${label}`}
-    >
+    <span className={`level ${className}`} data-level={rank}>
+      <span className="level__bars" aria-hidden>
+        {[1, 2, 3, 4].map((i) => <i key={i} data-on={i <= rank ? "" : undefined} />)}
+      </span>
       {label}
     </span>
   );

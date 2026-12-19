@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import type { RootState } from '@/store';
+import { t } from '@/i18n/ar/dashboard';
 
 /** Persisted root state includes _persist added by redux-persist. */
 type PersistedRootState = RootState & { _persist?: { rehydrated?: boolean } };
@@ -17,25 +18,16 @@ export function DashboardAuthGuard({ children }: { children: React.ReactNode }) 
     const router = useRouter();
     const token = useAppSelector((state) => state.auth.token);
     const rehydrated = useAppSelector((state: PersistedRootState) => state._persist?.rehydrated === true);
-    const [allowed, setAllowed] = useState<boolean | null>(null);
 
     useEffect(() => {
-        if (!rehydrated) {
-            return;
-        }
-        if (token) {
-            setAllowed(true);
-            return;
-        }
-        router.replace('/login');
-        setAllowed(false);
+        if (rehydrated && !token) router.replace('/login');
     }, [rehydrated, token, router]);
 
-    // Show loading until rehydration is complete, then until we've decided allow/redirect.
-    if (!rehydrated || allowed !== true) {
+    if (!rehydrated || !token) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-[var(--bg-body)]">
-                <div className="h-8 w-8 rounded-full border-2 border-[var(--primary)]/30 border-t-[var(--primary)] animate-spin" />
+            <div className="flex min-h-screen items-center justify-center" role="status">
+                <span className="spinner" aria-hidden />
+                <span className="sr-only">{t.nav.loadingDashboard}</span>
             </div>
         );
     }

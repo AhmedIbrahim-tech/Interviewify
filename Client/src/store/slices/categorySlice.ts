@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Category } from '@/types/category';
-import { categoryService } from '@/services/categoryService';
+import { categoryService } from '@/services/categoryService';
+import { errors } from '@/i18n/ar/common';
 
 interface CategoryState {
     items: Category[];
@@ -26,7 +27,7 @@ export const fetchCategories = createAsyncThunk(
                 return rejectWithValue(response.message);
             }
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to fetch categories');
+            return rejectWithValue(error.response?.data?.message || errors.fetchCategories);
         }
     }
 );
@@ -39,7 +40,7 @@ export const addCategory = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to create category');
+            return rejectWithValue(error.response?.data?.message || errors.createCategory);
         }
     }
 );
@@ -52,7 +53,7 @@ export const editCategory = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to update category');
+            return rejectWithValue(error.response?.data?.message || errors.updateCategory);
         }
     }
 );
@@ -65,7 +66,7 @@ export const removeCategory = createAsyncThunk(
             if (response.isSuccess) return id;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to delete category');
+            return rejectWithValue(error.response?.data?.message || errors.deleteCategory);
         }
     }
 );

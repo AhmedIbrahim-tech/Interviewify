@@ -6,30 +6,30 @@ export const siteConfig = {
   /** Main product name (tab, sidebar, login, footer) */
   name: "Interviewify",
   /** Short tagline for page titles */
-  tagline: "Ace Your Next Interview",
+  tagline: "استعد لمقابلتك القادمة",
   /** Full title for default tab and SEO */
   get fullTitle() {
     return `${this.name} | ${this.tagline}`;
   },
   /** SEO title variant (e.g. for Open Graph) */
-  seoTitle: "Interviewify | .NET Core Interview Prep",
+  seoTitle: "Interviewify | الاستعداد لمقابلات .NET Core",
   /** Default meta description */
   description:
-    "Structured .NET Core interview prep — categories, modules, and curated Q&A.",
+    "استعد لمقابلات \u200E.NET Core: أسئلة منتقاة بإجابات نموذجية، مرتبة حسب الموضوع والمستوى.",
   /** Current year (dynamic) */
   get year() {
     return new Date().getFullYear();
   },
   /** Copyright text for footers */
   get copyright() {
-    return `© ${this.year} Interviewify. All rights reserved.`;
+    return `© ${this.year} Interviewify. جميع الحقوق محفوظة.`;
   },
   /** Footer variant (e.g. login page) */
   get copyrightPlatform() {
-    return `© ${this.year} Interviewify Platform`;
+    return `© ${this.year} منصة Interviewify`;
   },
   /** 404 / error page brand label */
-  brandEngine: "Interviewify Engine",
+  brandEngine: "Interviewify",
   /** Icon paths (favicon + apple touch; icon.svg is in app/ and served at /icon.svg) */
   icons: {
     icon: "/icon.svg",

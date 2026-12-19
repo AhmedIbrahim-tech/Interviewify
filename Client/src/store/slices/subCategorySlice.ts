@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { SubCategory } from '@/types/category';
-import { subCategoryService } from '@/services/subCategoryService';
+import { subCategoryService } from '@/services/subCategoryService';
+import { errors } from '@/i18n/ar/common';
 
 interface SubCategoryState {
     items: SubCategory[];
@@ -22,7 +23,7 @@ export const fetchSubCategories = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to fetch paths');
+            return rejectWithValue(error.response?.data?.message || errors.fetchModules);
         }
     }
 );
@@ -35,7 +36,7 @@ export const addSubCategory = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to create path');
+            return rejectWithValue(error.response?.data?.message || errors.createModule);
         }
     }
 );
@@ -48,7 +49,7 @@ export const editSubCategory = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to update path');
+            return rejectWithValue(error.response?.data?.message || errors.updateModule);
         }
     }
 );
@@ -61,7 +62,7 @@ export const removeSubCategory = createAsyncThunk(
             if (response.isSuccess) return id;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to delete path');
+            return rejectWithValue(error.response?.data?.message || errors.deleteModule);
         }
     }
 );

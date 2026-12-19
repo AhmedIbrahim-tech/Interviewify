@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#6366f1"/>
-  <!-- Speech bubble (interview / Q&amp;A) with tail -->
-  <path d="M8 8h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1.5L16 25l-2.5-4H8a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" fill="white"/>
-  <!-- Checkmark: ace / prepared -->
-  <path d="M11 15l3.5 3.5L21 12" stroke="#6366f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>.s{fill:#1A1523}@media (prefers-color-scheme:dark){.s{fill:#5A5461}}</style>
+  <rect class="s" x="8" y="8" width="54" height="54" rx="14"/>
+  <rect x="3" y="3" width="54" height="54" rx="14" fill="#2EE6A6" stroke="#1A1523" stroke-width="3"/>
+  <g transform="translate(30 30) scale(0.86) skewX(-8) translate(-34.8 -34)" fill="none" stroke="#1A1523" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 29v15"/><path d="M16 18.500v.01" stroke-width="8"/>
+    <path d="M28 44V24q0-6.500 7.500-6M23 29h10"/>
+    <path d="M41.500 29l6 14M54.500 29l-9.500 21q-1.500 3-5.500 2.500"/>
+  </g>
 </svg>

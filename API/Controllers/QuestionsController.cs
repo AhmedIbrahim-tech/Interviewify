@@ -13,12 +13,14 @@ public class QuestionsController(IQuestionService service) : ControllerBase
 {
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> GetAll([FromBody] QuestionListFilter? filter, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetAll([FromQuery] QuestionListFilter? filter, CancellationToken cancellationToken = default)
     {
         var f = filter ?? new QuestionListFilter();
+        // Drafts are for admins: they see everything unless they filter; everyone else sees published only.
+        var isActive = User.IsInRole("Admin") ? (Request.Query.ContainsKey("isActive") ? f.IsActive : null) : true;
         var page = f.Page < 1 ? 1 : f.Page;
         var pageSize = f.PageSize is < 1 or > 100 ? 20 : f.PageSize;
-        var filterApplied = f with { Page = page, PageSize = pageSize, SortBy = f.SortBy ?? "CreatedAt" };
+        var filterApplied = f with { IsActive = isActive, Page = page, PageSize = pageSize, SortBy = f.SortBy ?? "CreatedAt" };
         var result = await service.GetPagedAsync(filterApplied, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
         return Ok(result);

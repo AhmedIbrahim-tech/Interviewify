@@ -1,41 +1,27 @@
-import React, { useState, useMemo } from "react";
-import {
-    ChevronDown,
-    ChevronLeft,
-    ChevronRight,
-    Pencil,
-    Trash2,
-    Eye,
-    ArrowUpDown,
-    ChevronUp,
-    ExternalLink,
-    ToggleLeft,
-} from "lucide-react";
-import { CustomSelect } from "./CustomSelect";
+import { t } from '@/i18n/ar/dashboard';
+import React, { useId, useState } from "react";
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
+import { RowActions, type RowActionHandlers } from "./DataGrid";
 
 export interface Column<T> {
     header: string;
     key: keyof T | string;
+    /** Only takes effect when the table also receives `onSort`. */
     sortable?: boolean;
-    render?: (item: T, index: number) => React.ReactNode;
+    render?: (item: T) => React.ReactNode;
 }
 
 export type SortDirection = "asc" | "desc";
 
-interface DataTableProps<T> {
+interface DataTableProps<T> extends RowActionHandlers<T> {
     data: T[];
+    /** The first column is the row's main content. */
     columns: Column<T>[];
+    label: string;
+    empty: React.ReactNode;
     loading?: boolean;
-    onEdit?: (item: T) => void;
-    onDelete?: (id: string | number) => void;
-    onView?: (item: T) => void;
-    onToggleStatus?: (item: T) => void;
-    onOpenInBank?: (item: T) => void;
-    actions?: boolean;
-    renderExpanded?: (item: T) => React.ReactNode;
     pageSize?: number;
     onPageSizeChange?: (size: number) => void;
-    selectable?: boolean;
     sortKey?: string;
     sortDirection?: SortDirection;
     onSort?: (key: string, direction: SortDirection) => void;
@@ -44,302 +30,105 @@ interface DataTableProps<T> {
 export function DataTable<T extends { id: string | number }>({
     data,
     columns,
+    label,
+    empty,
     loading = false,
-    onEdit,
-    onDelete,
-    onView,
-    onToggleStatus,
-    onOpenInBank,
-    actions = true,
-    renderExpanded,
-    pageSize: initialPageSize = 10,
+    pageSize: givenPageSize = 10,
     onPageSizeChange,
-    selectable = true,
     sortKey,
     sortDirection,
     onSort,
+    ...handlers
 }: DataTableProps<T>) {
-    const [expandedRows, setExpandedRows] = useState<Set<string | number>>(new Set());
-    const [currentPage, setCurrentPage] = useState(1);
-    const [selectedRows, setSelectedRows] = useState<Set<string | number>>(new Set());
-    const [internalPageSize, setInternalPageSize] = useState(initialPageSize);
-    const pageSize = onPageSizeChange ? initialPageSize : internalPageSize;
-    const setPageSize = onPageSizeChange ?? setInternalPageSize;
-
-    const totalPages = Math.ceil(data.length / pageSize);
-    const startIdx = (currentPage - 1) * pageSize;
-    const endIdx = startIdx + pageSize;
-    const pagedData = useMemo(() => data.slice(startIdx, endIdx), [data, startIdx, endIdx]);
-
-    React.useEffect(() => {
-        setCurrentPage(1);
-    }, [data.length]);
-
-    const handlePageSizeChange = (value: number) => {
-        setPageSize(value);
-        setCurrentPage(1);
-        onPageSizeChange?.(value);
-    };
-
-    const handleSort = (key: string) => {
-        if (!onSort || columns.find((c) => (c.key as string) === key)?.sortable === false) return;
-        const next = sortKey === key && sortDirection === "desc" ? "asc" : "desc";
-        onSort(key, next);
-    };
-
-    const toggleRow = (id: string | number) => {
-        const next = new Set(expandedRows);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        setExpandedRows(next);
-    };
-
-    const toggleSelectAll = () => {
-        if (selectedRows.size === pagedData.length) {
-            setSelectedRows(new Set());
-        } else {
-            setSelectedRows(new Set(pagedData.map((i) => i.id)));
-        }
-    };
-
-    const toggleSelectRow = (id: string | number) => {
-        const next = new Set(selectedRows);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        setSelectedRows(next);
-    };
+    const sizeId = useId();
+    const [internalPageSize, setInternalPageSize] = useState(givenPageSize);
+    const pageSize = onPageSizeChange ? givenPageSize : internalPageSize;
+    const [page, setPage] = useState(1);
+    const [seenLength, setSeenLength] = useState(data.length);
+    if (seenLength !== data.length) {
+        setSeenLength(data.length);
+        setPage(1);
+    }
 
     if (loading) {
         return (
-            <div className="data-table__loading">
-                <div className="data-table__loading-header" />
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <div key={i} className="data-table__loading-row">
-                        <div className="data-table__loading-cell" />
-                        <div className="data-table__loading-cell" />
-                        <div className="data-table__loading-cell" />
-                        <div className="data-table__loading-cell" style={{ maxWidth: "12%" }} />
-                    </div>
-                ))}
+            <div className="skeleton-list" role="status">
+                <span className="sr-only">{t.common.loadingOf(label)}</span>
+                {[1, 2, 3, 4, 5, 6].map((i) => <span key={i} className="skeleton h-14" aria-hidden />)}
             </div>
         );
     }
+    if (data.length === 0) return <>{empty}</>;
+
+    const totalPages = Math.ceil(data.length / pageSize);
+    const current = Math.min(page, totalPages);
+    const start = (current - 1) * pageSize;
+    const rows = data.slice(start, start + pageSize);
+
+    const changePageSize = (size: number) => {
+        (onPageSizeChange ?? setInternalPageSize)(size);
+        setPage(1);
+    };
 
     return (
-        <div className="data-table">
-            <div className="data-table__scroll">
-                <table className="data-table__table">
-                    <thead className="data-table__thead">
-                        <tr>
-                            {selectable && (
-                                <th className="data-table__th data-table__th--checkbox">
-                                    <input
-                                        type="checkbox"
-                                        className="data-table__checkbox"
-                                        checked={selectedRows.size > 0 && selectedRows.size === pagedData.length}
-                                        onChange={toggleSelectAll}
-                                        aria-label="Select all"
-                                    />
-                                </th>
-                            )}
-                            {columns.map((col, idx) => {
+        <div className="table-wrap">
+            <div className="table-scroll">
+                {/* Explicit roles keep table semantics when rows stack on small screens. */}
+                <table className="table table--stack" role="table" aria-label={label}>
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            {columns.map((col) => {
                                 const key = col.key as string;
-                                const isSorted = sortKey === key;
+                                const sortable = Boolean(col.sortable && onSort);
+                                const sorted = sortable && sortKey === key;
                                 return (
-                                    <th key={idx} className="data-table__th">
-                                        <span
-                                            className="data-table__th-sort"
-                                            role={col.sortable !== false && onSort ? "button" : undefined}
-                                            onClick={col.sortable !== false && onSort ? () => handleSort(key) : undefined}
-                                            onKeyDown={col.sortable !== false && onSort ? (e) => e.key === "Enter" && handleSort(key) : undefined}
-                                            tabIndex={col.sortable !== false && onSort ? 0 : undefined}
-                                        >
-                                            {col.header}
-                                            {col.sortable !== false && (
-                                                isSorted ? (
-                                                    sortDirection === "desc" ? <ChevronDown size={14} aria-hidden /> : <ChevronUp size={14} aria-hidden />
-                                                ) : (
-                                                    <ArrowUpDown size={14} style={{ opacity: 0.6 }} aria-hidden />
-                                                )
-                                            )}
-                                        </span>
+                                    <th key={key} role="columnheader" scope="col" aria-sort={sorted ? (sortDirection === "asc" ? "ascending" : "descending") : undefined}>
+                                        {sortable ? (
+                                            <button type="button" className="table__sort" onClick={() => onSort!(key, sorted && sortDirection === "desc" ? "asc" : "desc")}>
+                                                {col.header}
+                                                {!sorted ? <ArrowUpDown size={14} aria-hidden /> : sortDirection === "desc" ? <ChevronDown size={14} aria-hidden /> : <ChevronUp size={14} aria-hidden />}
+                                            </button>
+                                        ) : col.header}
                                     </th>
                                 );
                             })}
-                            {actions && (
-                                <th className="data-table__th data-table__th--actions">Actions</th>
-                            )}
+                            <th role="columnheader" scope="col" className="table__actions">{t.table.actions}</th>
                         </tr>
                     </thead>
-                    <tbody className="data-table__tbody">
-                        {pagedData.map((item, idx) => {
-                            const isExpanded = expandedRows.has(item.id);
-                            const isSelected = selectedRows.has(item.id);
-                            const rowNum = startIdx + idx + 1;
-
-                            return (
-                                <React.Fragment key={item.id}>
-                                    <tr
-                                        className={`data-table__tr ${isSelected ? "data-table__tr--selected" : ""} ${isExpanded ? "data-table__tr--expanded" : ""}`}
-                                    >
-                                        {selectable && (
-                                            <td className="data-table__td data-table__td--checkbox">
-                                                <input
-                                                    type="checkbox"
-                                                    className="data-table__checkbox"
-                                                    checked={selectedRows.has(item.id)}
-                                                    onChange={() => toggleSelectRow(item.id)}
-                                                    aria-label={`Select row ${rowNum}`}
-                                                />
-                                            </td>
-                                        )}
-                                        {columns.map((col, colIdx) => (
-                                            <td key={colIdx} className="data-table__td">
-                                                {col.render
-                                                    ? col.render(item, idx)
-                                                    : (item[col.key as keyof T] as React.ReactNode)}
-                                            </td>
-                                        ))}
-                                        {actions && (
-                                            <td className="data-table__td">
-                                                <div className="data-table__actions">
-                                                    {renderExpanded && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => toggleRow(item.id)}
-                                                            className={`data-table__expand-btn ${isExpanded ? "data-table__expand-btn--active" : ""}`}
-                                                            title={isExpanded ? "Collapse" : "Expand"}
-                                                            aria-expanded={isExpanded}
-                                                        >
-                                                            {isExpanded ? (
-                                                                <ChevronUp size={16} />
-                                                            ) : (
-                                                                <ChevronDown size={16} />
-                                                            )}
-                                                        </button>
-                                                    )}
-                                                    {onView && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => onView(item)}
-                                                            className="data-table__action-btn data-table__action-btn--view"
-                                                            title="View"
-                                                        >
-                                                            <Eye size={16} />
-                                                        </button>
-                                                    )}
-                                                    {onOpenInBank && (
-                                                        <a
-                                                            href={`/question/${item.id}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="data-table__action-btn data-table__action-btn--view"
-                                                            title="Open in question bank"
-                                                        >
-                                                            <ExternalLink size={16} />
-                                                        </a>
-                                                    )}
-                                                    {onToggleStatus && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => onToggleStatus(item)}
-                                                            className="data-table__action-btn data-table__action-btn--edit"
-                                                            title="Toggle status"
-                                                        >
-                                                            <ToggleLeft size={16} />
-                                                        </button>
-                                                    )}
-                                                    {onEdit && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => onEdit(item)}
-                                                            className="data-table__action-btn data-table__action-btn--edit"
-                                                            title="Edit"
-                                                        >
-                                                            <Pencil size={16} />
-                                                        </button>
-                                                    )}
-                                                    {onDelete && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => onDelete(item.id)}
-                                                            className="data-table__action-btn data-table__action-btn--delete"
-                                                            title="Delete"
-                                                        >
-                                                            <Trash2 size={16} />
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            </td>
-                                        )}
-                                    </tr>
-                                    {isExpanded && renderExpanded && (
-                                        <tr className="data-table__expanded-row">
-                                            <td
-                                                colSpan={
-                                                    columns.length + (selectable ? 1 : 0) + (actions ? 1 : 0)
-                                                }
-                                                className="data-table__expanded-cell"
-                                            >
-                                                <div className="data-table__expanded-inner">
-                                                    {renderExpanded(item)}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    )}
-                                </React.Fragment>
-                            );
-                        })}
+                    <tbody role="rowgroup">
+                        {rows.map((item) => (
+                            <tr key={item.id} role="row">
+                                {columns.map((col, i) => (
+                                    <td key={col.key as string} role="cell" data-label={col.header} className={i === 0 ? "table__main" : undefined}>
+                                        {col.render ? col.render(item) : (item[col.key as keyof T] as React.ReactNode)}
+                                    </td>
+                                ))}
+                                <td role="cell" className="table__actions">
+                                    <RowActions item={item} {...handlers} />
+                                </td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>
 
-            {data.length > 0 && (
-                <div className="data-table__pagination">
-                    <div className="flex items-center gap-2">
-                        <span className="data-table__pagination-label">Rows per page:</span>
-                        <div className="w-24">
-                            <CustomSelect
-                                options={[
-                                    { value: 10, label: "10" },
-                                    { value: 25, label: "25" },
-                                    { value: 50, label: "50" },
-                                ]}
-                                value={pageSize}
-                                onChange={(val) => handlePageSizeChange(Number(val))}
-                                placeholder={String(pageSize)}
-                                direction="top"
-                                className="scale-90"
-                            />
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-6">
-                        <span className="data-table__pagination-range">
-                            {startIdx + 1}-{Math.min(endIdx, data.length)} of {data.length}
-                        </span>
-                        <div className="data-table__pagination-nav">
-                            <button
-                                type="button"
-                                disabled={currentPage === 1}
-                                onClick={() => setCurrentPage((p) => p - 1)}
-                                className="data-table__pagination-btn"
-                                aria-label="Previous page"
-                            >
-                                <ChevronLeft size={18} />
-                            </button>
-                            <button
-                                type="button"
-                                disabled={currentPage === totalPages || totalPages === 0}
-                                onClick={() => setCurrentPage((p) => p + 1)}
-                                className="data-table__pagination-btn"
-                                aria-label="Next page"
-                            >
-                                <ChevronRight size={18} />
-                            </button>
-                        </div>
-                    </div>
+            <div className="table-foot">
+                <div className="table-foot__size">
+                    <label htmlFor={sizeId}>{t.table.rowsPerPage}</label>
+                    <select id={sizeId} className="select" value={pageSize} onChange={(e) => changePageSize(Number(e.target.value))}>
+                        {[10, 25, 50].map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
                 </div>
-            )}
+                <div className="pagination__nav">
+                    <span className="tabular-nums"><bdi dir="ltr">{start + 1}-{start + rows.length}</bdi> {t.table.of} {data.length}</span>
+                    <button type="button" className="icon-btn" disabled={current <= 1} onClick={() => setPage(current - 1)} aria-label={t.table.previous}>
+                        <ChevronLeft size={18} className="icon-dir" />
+                    </button>
+                    <button type="button" className="icon-btn" disabled={current >= totalPages} onClick={() => setPage(current + 1)} aria-label={t.table.next}>
+                        <ChevronRight size={18} className="icon-dir" />
+                    </button>
+                </div>
+            </div>
         </div>
     );
 }

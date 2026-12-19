@@ -29,18 +29,18 @@ public class UploadsController(IFileService fileService) : ControllerBase
         }
         catch (Exception ex)
         {
-            return BadRequest(ApiResult<string>.Failure($"{ex.Message} \n {ex.StackTrace}"));
+            return BadRequest(ApiResult<string>.Failure(Messages.UploadFailed));
         }
     }
 
     [HttpDelete]
     public IActionResult DeleteFile([FromQuery] string filePath)
     {
-        if (string.IsNullOrEmpty(filePath)) return BadRequest(ApiResult<bool>.Failure("File path is required."));
+        if (string.IsNullOrEmpty(filePath)) return BadRequest(ApiResult<bool>.Failure(Messages.FilePathRequired));
         
         // Security check - only allow deleting from uploads folder
         if (!filePath.StartsWith("/uploads/") && !filePath.StartsWith("uploads/"))
-            return BadRequest(ApiResult<bool>.Failure("Action not allowed."));
+            return BadRequest(ApiResult<bool>.Failure(Messages.ActionNotAllowed));
 
         fileService.DeleteFile(filePath);
         return Ok(ApiResult<bool>.Success(true, "File deleted."));

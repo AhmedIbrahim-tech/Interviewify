@@ -1,0 +1,99 @@
+C|1|C#
+C|2|ASP.NET Core
+C|3|Entity Framework
+C|4|SQL وقواعد البيانات
+C|5|JavaScript وتطوير الواجهات
+C|6|تصميم الأنظمة والمعمارية
+S|1|أساسيات اللغة
+S|2|OOP وأنماط التصميم (Design Patterns)
+S|3|LINQ والمجموعات (Collections)
+S|4|Async/Await وتعدد الخيوط (Threading)
+S|5|MVC وControllers
+S|6|Middleware وخط معالجة الطلبات
+S|7|Dependency Injection
+S|8|المصادقة والصلاحيات (Authentication & Authorization)
+S|9|أساسيات EF Core
+S|10|Migrations ومخطط قاعدة البيانات
+S|11|أداء الاستعلامات
+S|12|استعلامات T-SQL
+S|13|الفهارس (Indexes) وتحسين الأداء
+S|14|المعاملات (Transactions)
+S|15|أساسيات JavaScript
+S|16|React
+S|17|TypeScript
+S|18|Clean Architecture
+S|19|Microservices
+S|20|CQRS وEvent Sourcing
+Q|1|ما الفرق بين Value Types وReference Types في C#؟|الـ Value Types (مثل `struct` و`enum` والأنواع الأولية) تُخزَّن في الـ stack وتحمل البيانات مباشرة. أما الـ Reference Types (مثل `class` و`interface` و`delegate`) فتُخزَّن في الـ heap وتحمل المتغيرات مرجعًا إليها. عند النسخ، تُنسخ قيمة الـ Value Type نفسها، بينما يُنسخ المرجع فقط في الـ Reference Type.
+Q|2|اشرح الفرق بين var وobject وdynamic.|`var` هو استنتاج للنوع وقت الترجمة (compile time). `object` هو النوع الأساسي الذي يمكنه حمل أي نوع، مع الـ boxing لأنواع القيمة. `dynamic` يؤجل تحديد النوع إلى وقت التشغيل (runtime) ويسمح بالربط المتأخر (late binding).
+Q|3|ما هي مبادئ SOLID؟|Single Responsibility، وOpen/Closed، وLiskov Substitution، وInterface Segregation، وDependency Inversion. وهي توجّه التصميم نحو كود سهل الصيانة وقابل للاختبار.
+Q|4|ما الفرق بين Task.Run وasync/await؟|`Task.Run` ينقل العمل إلى خيط من الـ thread pool. أما `async/await` فمخصص للعمليات المعتمدة على الإدخال والإخراج (I/O-bound) ويحرر الخيط أثناء الانتظار. استخدم `async/await` مع عمليات الـ I/O، و`Task.Run` فقط عندما تحتاج إلى نقل عمل معتمد على المعالج (CPU-bound).
+Q|5|ما هو الـ Request Pipeline وكيف يعمل الـ Middleware؟|الـ pipeline سلسلة من مكونات الـ middleware. كل مكوّن يمكنه معالجة الطلب، أو استدعاء الـ middleware التالي، أو إنهاء السلسلة (short-circuit). الترتيب مهم، لأنها تعمل بالترتيب الذي سُجّلت به.
+Q|6|اشرح أعمار الخدمات (Service Lifetimes) في حاوية DI المدمجة في ASP.NET Core.|`Transient`: نسخة جديدة لكل طلب (request). `Scoped`: نسخة واحدة لكل scope (مثلًا لكل طلب HTTP). `Singleton`: نسخة واحدة طوال عمر التطبيق.
+Q|7|ما الفرق بين IQueryable وIEnumerable في EF Core؟|`IQueryable` يبني تعبيرات تُترجم إلى SQL وتُنفَّذ على الخادم. `IEnumerable` يعمل في الذاكرة. استخدم `IQueryable` في استعلامات قاعدة البيانات لتجنب تحميل الجداول كاملة.
+Q|8|ما الفرق بين INNER JOIN وLEFT JOIN؟|`INNER JOIN` يُرجع فقط الصفوف المتطابقة من الجدولين. `LEFT JOIN` يُرجع كل صفوف الجدول الأيسر مع الصفوف المطابقة من الأيمن، والصفوف التي لا مطابق لها تظهر أعمدتها اليمنى بالقيمة `NULL`.
+Q|9|اشرح الـ Event Loop وكيف يُنفَّذ الكود غير المتزامن في JavaScript.|يعالج الـ event loop الـ call stack، ثم طابور الـ microtasks (مثل الـ Promises)، ثم طابور الـ macrotasks (مثل `setTimeout`). وهذا يسمح بعمليات I/O غير حاجبة (non-blocking) وبتنفيذ المهام بشكل متداخل (concurrency).
+Q|10|ما الطبقات الرئيسية في Clean Architecture؟|Domain (الكيانات، بلا أي تبعيات)، وApplication (حالات الاستخدام والواجهات)، وInfrastructure (التنفيذ الفعلي وقاعدة البيانات والـ APIs الخارجية)، وPresentation (واجهة المستخدم أو الـ API). تتجه التبعيات إلى الداخل نحو الـ Domain.
+Q|11|ما هما الـ Boxing والـ Unboxing؟|الـ boxing هو تحويل Value Type إلى Reference Type (`object`)، وتُنسخ القيمة إلى الـ heap. الـ unboxing هو العكس، وتُنسخ القيمة مرة أخرى إلى الـ stack. ولكليهما تكلفة على الأداء.
+Q|12|اشرح الـ Nullable Value Types (مثل `int?`).|`Nullable<T>` يغلّف Value Type ليسمح بالقيمة `null`. و`int?` اختصار لـ `Nullable<int>`. استخدم `.HasValue` و`.Value`، أو معامل `??` للتعامل مع قيم `null`.
+Q|13|ما هما String Interpolation وVerbatim Strings؟|الـ interpolation: الصيغة `$"Hello {name}"` تدمج التعبيرات داخل النص. الـ verbatim: الصيغة `@"C:\path"` تعامل الشرطة المائلة العكسية حرفيًا وتسمح بنص متعدد الأسطر دون escape sequences.
+Q|14|ما الفرق بين == وEquals()؟|يمكن عمل overload للمعامل `==`، وهو يقارن المراجع افتراضيًا في الـ Reference Types. أما `Equals()` فيمكن عمل override له لتحقيق المساواة بالقيمة. استخدم `Equals()` للمساواة الدلالية، وأعد تعريف `GetHashCode()` عندما تعيد تعريف `Equals()`.
+Q|15|ما هما Pattern Matching وSwitch Expressions (في C# 8 وما بعدها)؟|الـ pattern matching يتيح المطابقة حسب النوع أو الخاصية أو الشرط. والـ switch expressions تُرجع قيمة، مثل `x switch { 1 => "one", _ => "other" }`، وهي أكثر إيجازًا من جمل `switch`.
+Q|16|اشرح التغليف (Encapsulation) والوراثة (Inheritance) وتعدد الأشكال (Polymorphism) في C#.|التغليف: إخفاء التفاصيل الداخلية باستخدام `private` أو `protected`. الوراثة: الاشتقاق من كلاس أساسي. تعدد الأشكال: عمل override للدوال بحيث يحدد النوع وقت التشغيل أي تنفيذ يعمل.
+Q|17|ما الفرق بين Abstract Class وInterface؟|الـ abstract class يمكن أن يحتوي على تنفيذ وconstructors وحالة (state)، والوراثة منه أحادية. الـ interface عقد فقط (قبل ظهور default interface members)، ويمكن تنفيذ عدة واجهات. فضّل الـ interface للمرونة.
+Q|18|اشرح نمطي Repository وUnit of Work.|الـ Repository يجرّد الوصول إلى البيانات خلف API شبيه بالمجموعات. والـ Unit of Work يجمع عدة عمليات في معاملة واحدة و`SaveChanges` واحدة حفاظًا على الاتساق.
+Q|19|ما هو Factory Pattern ومتى تستخدمه؟|الـ Factory (أو Factory Method) يفوّض إنشاء الكائنات إلى دالة أو نوع مخصص. استخدمه عندما يكون الإنشاء معقدًا، أو عندما تحتاج إلى إرجاع تنفيذات مختلفة حسب السياق.
+Q|20|اشرح Dependency Injection وConstructor Injection.|الـ DI يوفر التبعيات من خارج الكلاس بدلًا من إنشائها داخله. الـ constructor injection يمرر التبعيات عبر الـ constructor، وتتولى الحاوية (container) إنشاءها وحقنها. وهذا يحسّن قابلية الاختبار ويقلل الترابط (loose coupling).
+Q|21|ما هو LINQ؟ وما المقصود بالتنفيذ المؤجل (Deferred Execution) والتنفيذ الفوري (Immediate Execution)؟|LINQ مجموعة من معاملات الاستعلام (`Where` و`Select` وغيرها). التنفيذ المؤجل: يعمل الاستعلام عند المرور على نتائجه (مثلًا بـ `foreach` أو `.ToList()`). التنفيذ الفوري: يعمل لحظة استدعائه (مثل `Count()` و`ToList()`).
+Q|22|اشرح الفرق بين IEnumerable وICollection وIList.|`IEnumerable`: مرور للأمام فقط وللقراءة. `ICollection`: يضيف `Count` و`Add` و`Remove` (قابل للتعديل). `IList`: يضيف الوصول بالفهرس و`Insert` و`RemoveAt`. اختر حسب حاجتك إلى الفهرسة والتعديل.
+Q|23|متى تستخدم Dictionary ومتى تستخدم List؟|`Dictionary`: بحث بالمفتاح بتعقيد `O(1)` عندما تحتاج إلى أزواج مفتاح وقيمة. `List`: مرتبة ويُوصل إليها بالفهرس، ومناسبة للتسلسلات. استخدم `Dictionary` للبحث بالمعرّف أو المفتاح، و`List` للمجموعات المرتبة.
+Q|24|ما الفرق بين Select وSelectMany؟|`Select` يحوّل كل عنصر إلى نتيجة واحدة. `SelectMany` يحوّل كل عنصر إلى مجموعة ثم يدمج النتائج في تسلسل واحد (flatten)، مثل تحويل قائمة الطلبات إلى قائمة عناصر الطلبات.
+Q|25|ما هو ConfigureAwait(false) ومتى تستخدمه؟|`ConfigureAwait(false)` يتجنب التقاط الـ `SynchronizationContext` عند استئناف التنفيذ بعد `await`. استخدمه في كود المكتبات لتجنب الـ deadlocks وتحسين الأداء عندما لا تحتاج إلى العودة إلى السياق الأصلي.
+Q|26|اشرح lock وMonitor وSemaphoreSlim.|`lock` صيغة مختصرة (syntactic sugar) لـ `Monitor.Enter/Exit`، وتسمح بخيط واحد في كل مرة. `SemaphoreSlim` يسمح بعدد N من الخيوط في الوقت نفسه. استخدم `lock` للاستبعاد المتبادل البسيط، و`SemaphoreSlim` لتقييد عدد العمليات المتزامنة (concurrency).
+Q|27|ما هو الـ Deadlock وكيف تتجنبه؟|الـ deadlock: أن ينتظر خيطان أو أكثر أقفال بعضها. تجنبه بأخذ الأقفال بترتيب ثابت، أو باستخدام مهلات زمنية (timeouts)، أو بتجنب الأقفال المتداخلة. وفضّل `async` على الأقفال الحاجبة كلما أمكن.
+Q|28|ما الفرق بين ActionResult وIActionResult؟|`IActionResult` هي الواجهة، و`ActionResult` تنفيذ فعلي لها. تُرجع الـ controllers عادةً `IActionResult` لتسمح بإرجاع أنواع نتائج مختلفة (`Ok` و`NotFound` و`View` وغيرها).
+Q|29|اشرح Model Binding وValidation في ASP.NET Core.|الـ model binding يربط بيانات الطلب (route وquery وbody) بمعاملات الـ action. والتحقق يتم بـ DataAnnotations أو FluentValidation، ويُفحص `ModelState.IsValid` قبل المعالجة. الطلبات غير الصالحة تُرجع `400` مع الأخطاء.
+Q|30|ما استراتيجيات إدارة إصدارات الـ API (API Versioning)؟|في مسار الـ URL (مثل `/api/v1/`)، أو في الـ query string (مثل `?version=1`)، أو في header (مثل `Api-Version`). استخدم استراتيجية ثابتة، ومسار الـ URL هو الشائع في REST. وتتوفر في ASP.NET Core أداة middleware اختيارية لإدارة الإصدارات.
+Q|31|كيف تنفذ معالجة الاستثناءات على مستوى التطبيق (Global Exception Handling) في ASP.NET Core؟|استخدم middleware (مثل معالج استثناءات مخصص) أو `IExceptionFilter`. فضّل الـ middleware الذي يلتقط الاستثناءات ويسجلها ويُرجع استجابة خطأ موحدة. واستخدم `IExceptionHandler` في .NET 8 وما بعده.
+Q|32|ما الترتيب المعتاد لمكونات الـ Middleware؟|معالجة الاستثناءات أولًا، ثم إعادة التوجيه إلى HTTPS، ثم الملفات الثابتة، ثم routing، ثم CORS، ثم authentication، ثم authorization، ثم الـ middleware المخصص، ثم الـ endpoints. الترتيب يؤثر على السلوك (مثلًا يجب أن تسبق المصادقة الـ endpoints).
+Q|33|كيف تنشئ Middleware مخصصًا؟|اكتب كلاس يحتوي على `InvokeAsync(HttpContext, RequestDelegate)`، أو استخدم `app.Use(async (context, next) => { ... await next(); })`. ثم سجّله بـ `app.UseMiddleware<T>()` أو `app.Use()`.
+Q|34|متى تستخدم Transient ومتى Scoped ومتى Singleton؟|`Transient`: للخدمات الخفيفة التي لا تحتفظ بحالة. `Scoped`: للحالة الخاصة بكل طلب (مثل `DbContext`). `Singleton`: للحالة المشتركة والـ caches وإعدادات التطبيق العامة. لا تحقن خدمة `Scoped` داخل `Singleton` أبدًا (captured dependency).
+Q|35|ما الفرق بين AddDbContext وAddDbContextPool؟|`AddDbContext` ينشئ `DbContext` جديدًا لكل scope. `AddDbContextPool` يعيد استخدام نسخ من pool، فيقلل عمليات حجز الذاكرة. استخدم الـ pool في السيناريوهات عالية الحمل، وانتبه لأي حالة يجب ألا تتسرب بين الطلبات.
+Q|36|ما الفرق بين المصادقة (Authentication) والصلاحيات (Authorization)؟|المصادقة: من أنت (الهوية). الصلاحيات: ما الذي يُسمح لك بفعله (الأذونات). ترتيب الـ middleware: `UseAuthentication` ثم `UseAuthorization`، وكلاهما مطلوب لعمل `[Authorize]`.
+Q|37|اشرح خطوات المصادقة باستخدام JWT Bearer.|يرسل العميل بيانات الدخول، فيتحقق الخادم منها ويُرجع JWT. يرسل العميل الـ token في ترويسة `Authorization`. يتحقق الخادم من التوقيع والـ claims. استخدم `AddJwtBearer()` و`[Authorize]` لحماية الـ endpoints.
+Q|38|ما هي Policy-based Authorization وRequirement Handlers؟|الـ policies تحدد القواعد (مثل `MustHaveRole`). الـ requirement يمثل شرطًا يُفحص، والـ handlers تنفذ `IAuthorizationHandler` لتقييمه. سجّل الـ policies في `AddAuthorization`، وطبّقها بـ `[Authorize(Policy = "Name")]`.
+Q|39|ما هو Change Tracking ومتى يُستخدم؟|الـ change tracking يتتبع الكيانات المحمَّلة وتعديلاتها، و`SaveChanges` يحفظ تلك التغييرات. استخدم `AsNoTracking()` في استعلامات القراءة فقط لتحسين الأداء وتجنب التحديثات غير المقصودة.
+Q|40|اشرح Eager Loading وExplicit Loading وLazy Loading.|الـ eager: `Include()` يحمّل البيانات المرتبطة في الاستعلام نفسه. الـ explicit: `context.Entry(entity).Collection(x => x.Items).Load()` يحمّل عندما تطلب ذلك. الـ lazy: يحمّل عند أول وصول (يتطلب proxies أو إعداد lazy loading). فضّل `Include` الصريح للحصول على استعلامات متوقعة.
+Q|41|ما هي مشكلة N+1 Query وكيف تحلها؟|مشكلة N+1: استعلام واحد لجلب القائمة، ثم استعلام إضافي لكل عنصر لجلب navigation property. الحل باستخدام `Include()` للمجموعات، أو باستعلام واحد بـ projection يحمّل البيانات المطلوبة.
+Q|42|ما هي EF Core Migrations وكيف تضيف واحدة؟|الـ migrations تغييرات على مخطط قاعدة البيانات بإصدارات متتابعة. للإضافة: `dotnet ef migrations add <Name>`. للتطبيق: `dotnet ef database update`. تولّد الـ migrations دالتي `Up` و`Down`، فراجعها قبل التطبيق.
+Q|43|كيف تتعامل مع البيانات الحساسة (مثل Connection Strings) عند استخدام Migrations؟|تجنب رفع الـ connection strings إلى المستودع. استخدم الإعدادات (appsettings أو متغيرات البيئة أو User Secrets). تعمل الـ migrations وقت التصميم (design time) بإعدادات المشروع، فتأكد من أن اتصال بيئة التطوير آمن.
+Q|44|ما هي Shadow Property ومتى تستخدمها؟|خاصية ليس لها CLR property في الكيان لكنها معرّفة في الـ model. استخدمها لحقول التدقيق (مثل `CreatedAt` و`UpdatedBy`) أو لأعمدة أخرى لا تريدها في نوع الكيان.
+Q|45|كيف تسجّل أو تفحص أوامر SQL التي يولّدها EF Core؟|استخدم `LogTo()` أو `EnableSensitiveDataLogging` في بيئة التطوير. أو استخدم logging provider واضبط `LogLevel` للفئة `Microsoft.EntityFrameworkCore.Database.Command` على `Information`.
+Q|46|ما هي Compiled Queries ومتى تكون مفيدة؟|`CompiledQuery.Compile()` يترجم الاستعلام مرة واحدة ويعيد استخدام الخطة. مفيدة في المسارات الكثيفة التي تتكرر فيها استعلامات بالشكل نفسه، لأنها تقلل تكلفة التخطيط.
+Q|47|كيف تحسّن استعلام EF Core بطيئًا؟|استخدم `AsNoTracking()` للقراءة فقط، واجلب الأعمدة المطلوبة فقط (projection)، وأضف `Include` عند الحاجة فقط، وأضف indexes في قاعدة البيانات، وتجنب client evaluation (راجع السجلات)، وفكّر في raw SQL أو stored procedures للاستعلامات المعقدة.
+Q|48|ما الفرق بين WHERE وHAVING؟|`WHERE` يرشّح الصفوف قبل التجميع، و`HAVING` يرشّح بعد `GROUP BY`. استخدم `HAVING` للشروط على الدوال التجميعية (مثل `HAVING COUNT(*) > 1`).
+Q|49|اشرح Common Table Expressions (CTE) ومتى تستخدمها.|صيغة الـ CTE: `WITH cte AS (SELECT ...) SELECT * FROM cte`. تحسّن قابلية قراءة الاستعلامات المعقدة وتسمح بالـ recursion. استخدمها للمنطق متعدد الخطوات أو للتسلسلات الهرمية التكرارية.
+Q|50|ما هي Window Functions؟ اذكر أمثلة.|الـ window functions تحسب على partition دون دمج الصفوف. أمثلة: `ROW_NUMBER()` و`RANK()` و`SUM() OVER (PARTITION BY ... ORDER BY ...)` و`LAG/LEAD`. استخدمها للترتيب والمجاميع التراكمية والمقارنة بين الصفوف.
+Q|51|ما الفرق بين Clustered Index وNon-clustered Index؟|الـ clustered: واحد فقط لكل جدول، ويحدد الترتيب الفعلي للصفوف. الـ non-clustered: بنية منفصلة تحتوي على مؤشر إلى الصف. اختر مفتاح الـ clustered بعناية (غالبًا الـ PK)، وأضف non-clustered لأعمدة الترشيح والترتيب.
+Q|52|متى لا يفيد الـ Index، أو قد يضر بالأداء؟|في الجداول الصغيرة (المسح رخيص)، أو عند كثافة الكتابة العالية جدًا (تكلفة صيانة الـ index)، أو عندما يكون الـ index غير مناسب للاستعلام. كثرة الـ indexes تبطئ الإدراج والتحديث. قِس باستخدام execution plans وحمل العمل الفعلي.
+Q|53|ما هو Covering Index؟|index يحتوي على كل الأعمدة التي يحتاجها الاستعلام (بما فيها أعمدة `INCLUDE`). يستطيع المحرك تلبية الاستعلام من الـ index وحده دون key lookups، مما يحسّن الأداء.
+Q|54|ما هي خصائص ACID؟|Atomicity: كل شيء أو لا شيء. Consistency: حالة صالحة قبل المعاملة وبعدها. Isolation: المعاملات المتزامنة لا ترى بيانات غير مؤكدة (uncommitted) بشكل ضار. Durability: البيانات المؤكدة (committed) تظل محفوظة.
+Q|55|اشرح مستويات العزل (Isolation Levels) مثل Read Committed وSerializable.|`Read Uncommitted`: يسمح بالـ dirty reads. `Read Committed`: يمنع الـ dirty reads. `Repeatable Read`: يمنع الـ dirty reads ويضمن تكرار القراءة نفسها. `Serializable`: عزل كامل. المستويات الأعلى تقلل الشذوذ لكنها قد تزيد الـ blocking والـ deadlocks.
+Q|56|ما الفرق بين let وconst وvar؟|`let` و`const` نطاقهما الكتلة (block scope)، و`const` يمنع إعادة الإسناد للمتغير. `var` نطاقه الدالة ويخضع للـ hoisting. فضّل `const` افتراضيًا، و`let` عند الحاجة إلى إعادة الإسناد، وتجنب `var` في الكود الجديد.
+Q|57|اشرح الـ Closures واذكر استخدامًا عمليًا.|الـ closure: احتفاظ الدالة بالوصول إلى متغيرات النطاق المحيط بها. تُستخدم للحالة الخاصة (private state) والـ factories والـ callbacks. انتبه عند استخدامها مع الحلقات (استخدم `let` أو IIFE).
+Q|58|ما هي الـ Promises وasync/await؟|الـ Promise تمثل قيمة أو خطأً مستقبليًا. و`async/await` صيغة للتعامل مع الـ promises: دالة `async` تُرجع promise، و`await` يوقف التنفيذ مؤقتًا حتى تُحسم. تُستخدم لكتابة تدفق غير متزامن دون callbacks متداخلة بعمق.
+Q|59|ما هو الـ Virtual DOM وكيف يستخدمه React؟|الـ virtual DOM تمثيل لواجهة المستخدم في الذاكرة. يقارنه React بالنسخة السابقة ويحدّث الـ DOM الحقيقي في المواضع اللازمة فقط، فيقلل عمليات الـ DOM المكلفة.
+Q|60|اشرح React Hooks: useState وuseEffect.|`useState` يحتفظ بحالة المكوّن، وتحديثها يؤدي إلى إعادة الرسم (re-render). `useEffect` ينفذ التأثيرات الجانبية بعد الرسم، وتتحكم مصفوفة التبعيات في توقيت إعادة تشغيله. يُستخدم لجلب البيانات أو الاشتراكات أو المزامنة مع أنظمة خارجية.
+Q|61|ما الفرق بين Controlled وUncontrolled Components؟|الـ controlled: حالة النموذج محفوظة في React state، ويحدد المكوّن الأب `value` و`onChange`. الـ uncontrolled: الـ DOM هو من يحتفظ بالحالة، وتُقرأ عبر refs. فضّل الـ controlled للتحقق ولوجود مصدر واحد للحقيقة.
+Q|62|متى تستخدم useMemo ومتى useCallback؟|`useMemo` يحفظ (memoize) قيمة محسوبة، و`useCallback` يحفظ مرجع دالة. استخدمهما لتجنب إعادة الحساب غير الضرورية أو إعادة رسم المكونات الأبناء عند تمرير callbacks. ولا تبالغ في التحسين.
+Q|63|ما الفرق بين types وinterfaces في TypeScript؟|كلاهما يصف أشكال البيانات. الـ interfaces يمكن توسيعها ودمجها، والـ types تدعم الـ unions والـ mapped types. فضّل `interface` لأشكال الكائنات، و`type` للـ unions والـ intersections والأسماء المستعارة (aliases).
+Q|64|اشرح الـ Generics في TypeScript مع مثال.|الـ generics تجعل الأنواع معاملات، مثل `function identity<T>(x: T): T { return x; }`. تُستخدم لبناء APIs قابلة لإعادة الاستخدام وآمنة الأنواع (مثل `ApiResult<T>` و`Array<T>`). وقيّدها بـ `extends` عند الحاجة.
+Q|65|ما هو Strict Mode ولماذا تستخدمه؟|الـ strict mode يفعّل فحوصات أكثر صرامة (`strictNullChecks` و`noImplicitAny` وغيرها)، فيكتشف أخطاء أكثر وقت الترجمة. فعّله في `tsconfig.json`، واعتمده تدريجيًا إذا كنت تنقل مشروعًا كبيرًا.
+Q|66|ما هي Dependency Rule؟|تتجه التبعيات إلى الداخل. الـ Domain بلا أي تبعيات. الـ Application يعتمد على الـ Domain. الـ Infrastructure والـ Presentation يعتمدان على الـ Application (والـ Domain). لا توجد تبعيات من الطبقات الداخلية إلى الخارج.
+Q|67|لماذا نُبقي الـ Domain خاليًا من اهتمامات البنية التحتية (Infrastructure)؟|يجب أن ينمذج الـ Domain قواعد العمل فقط. أما البنية التحتية (قاعدة البيانات وHTTP ونظام الملفات) فتتغير مع الوقت. إبقاء الـ Domain نقيًا يجعله قابلًا للاختبار والنقل، ويمكنك تبديل التنفيذات دون تغيير المنطق الأساسي.
+Q|68|ما مزايا الـ Microservices وما مقايضاتها (Trade-offs)؟|المزايا: نشر مستقل، وقابلية للتوسع، وتنوع في التقنيات. المقايضات: تعقيد الأنظمة الموزعة، وزمن استجابة الشبكة، والاتساق النهائي (eventual consistency)، والعبء التشغيلي. استخدمها عندما يبرر ذلك حجم الفريق ومجال العمل.
+Q|69|كيف تتواصل الـ Microservices؟ ومتى تختار التواصل المتزامن أو غير المتزامن؟|المتزامن: HTTP أو gRPC بأسلوب الطلب والاستجابة. غير المتزامن: طوابير الرسائل (مثل RabbitMQ وKafka) للأحداث. استخدم المتزامن عندما تحتاج إلى رد فوري، وغير المتزامن لفك الارتباط والمرونة (resilience) والتدفقات المبنية على الأحداث.
+Q|70|ما هو API Gateway Pattern؟|نقطة دخول واحدة للعملاء، توجّه الطلبات إلى خدمات الـ backend، ويمكنها تجميع الاستجابات ومعالجة المصادقة وتحديد المعدل (rate limiting) وتحويل الصيغ. تقلل عدد الرحلات بين العميل والخادم وتجمع الاهتمامات المشتركة (cross-cutting concerns) في مكان واحد.
+Q|71|ما هو CQRS؟|Command Query Responsibility Segregation: فصل نموذج القراءة عن نموذج الكتابة. الـ commands تغيّر الحالة، والـ queries تُرجع البيانات. يسمح بتوسيع وتخزين مختلفين للقراءة والكتابة، ويمكن استخدام نماذج مختلفة لكل جانب.
+Q|72|ما هو Event Sourcing ببساطة؟|تخزين التغييرات كسجل أحداث بدلًا من تخزين الحالة الحالية، وتُستنتج الحالة بإعادة تشغيل الأحداث. يتيح التدقيق (audit) والعودة بالزمن وعدة نماذج قراءة. ومن تعقيداته: التخزين، وإعادة التشغيل، والاتساق النهائي.
+Q|73|متى تختار CQRS أو Event Sourcing؟|CQRS: عندما تختلف أنماط القراءة والكتابة اختلافًا واضحًا أو تحتاج إلى توسيع مختلف لكل منهما. Event Sourcing: عندما تحتاج إلى التاريخ الكامل أو التدقيق أو منطق معقد مبني على الأحداث. كلاهما يضيف تعقيدًا، فاستخدمه عندما تفوق الفائدة التكلفة.

@@ -20,7 +20,7 @@ public class UserService(
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
         if (user == null)
-            return ApiResult<UserResponseDto?>.Failure("User not found.");
+            return ApiResult<UserResponseDto?>.Failure(Messages.UserNotFound);
         return ApiResult<UserResponseDto?>.Success(new UserResponseDto(user.Id, user.FullName, user.Email, user.Role.ToString(), user.Status.ToString(), user.ProfilePicture));
     }
 
@@ -28,7 +28,7 @@ public class UserService(
     {
         var existing = await userRepository.GetByEmailAsync(dto.Email, cancellationToken);
         if (existing != null)
-            return ApiResult<UserResponseDto>.Failure("User with this email already exists.");
+            return ApiResult<UserResponseDto>.Failure(Messages.EmailTaken);
 
         var user = new User
         {
@@ -49,11 +49,11 @@ public class UserService(
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
         if (user == null)
-            return ApiResult<UserResponseDto>.Failure("User not found.");
+            return ApiResult<UserResponseDto>.Failure(Messages.UserNotFound);
 
         var existingByEmail = await userRepository.GetByEmailAsync(dto.Email, cancellationToken);
         if (existingByEmail != null && existingByEmail.Id != id)
-            return ApiResult<UserResponseDto>.Failure("Another user with this email already exists.");
+            return ApiResult<UserResponseDto>.Failure(Messages.EmailTakenByOther);
 
         user.FullName = dto.FullName;
         user.Email = dto.Email;
@@ -69,11 +69,11 @@ public class UserService(
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
         if (user == null)
-            return ApiResult<UserResponseDto>.Failure("User not found.");
+            return ApiResult<UserResponseDto>.Failure(Messages.UserNotFound);
 
         var existingByEmail = await userRepository.GetByEmailAsync(dto.Email, cancellationToken);
         if (existingByEmail != null && existingByEmail.Id != id)
-            return ApiResult<UserResponseDto>.Failure("Another user with this email already exists.");
+            return ApiResult<UserResponseDto>.Failure(Messages.EmailTakenByOther);
 
         user.FullName = dto.FullName;
         user.Email = dto.Email;
@@ -88,10 +88,10 @@ public class UserService(
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
         if (user == null)
-            return ApiResult<bool>.Failure("User not found.");
+            return ApiResult<bool>.Failure(Messages.UserNotFound);
 
         if (!passwordHasher.Verify(user.PasswordHash, dto.CurrentPassword))
-            return ApiResult<bool>.Failure("Invalid current password.");
+            return ApiResult<bool>.Failure(Messages.WrongCurrentPassword);
 
         user.PasswordHash = passwordHasher.Hash(dto.NewPassword);
         userRepository.Update(user);
@@ -104,7 +104,7 @@ public class UserService(
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
         if (user == null)
-            return ApiResult<bool>.Failure("User not found.");
+            return ApiResult<bool>.Failure(Messages.UserNotFound);
 
         userRepository.Delete(user);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -115,7 +115,7 @@ public class UserService(
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
         if (user == null)
-            return ApiResult<UserResponseDto>.Failure("User not found.");
+            return ApiResult<UserResponseDto>.Failure(Messages.UserNotFound);
 
         user.Status = user.Status == UserStatus.Active ? UserStatus.Inactive : UserStatus.Active;
         userRepository.Update(user);

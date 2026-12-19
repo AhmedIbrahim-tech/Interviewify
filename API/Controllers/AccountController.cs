@@ -52,7 +52,7 @@ public class AccountController(
     {
         var validation = await validator.ValidateAsync(dto, cancellationToken);
         if (!validation.IsValid)
-            return BadRequest(ApiResult<UserResponseDto>.Failure("Validation failed", validation.Errors.Select(e => e.ErrorMessage)));
+            return BadRequest(ApiResult<UserResponseDto>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
             
         var result = await userService.UpdateProfileAsync(UserId, dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);
@@ -64,7 +64,7 @@ public class AccountController(
     {
         var validation = await validator.ValidateAsync(dto, cancellationToken);
         if (!validation.IsValid)
-            return BadRequest(ApiResult<bool>.Failure("Validation failed", validation.Errors.Select(e => e.ErrorMessage)));
+            return BadRequest(ApiResult<bool>.Failure(Messages.ValidationFailed, validation.Errors.Select(e => e.ErrorMessage)));
             
         var result = await userService.ChangePasswordAsync(UserId, dto, cancellationToken);
         if (!result.IsSuccess) return BadRequest(result);

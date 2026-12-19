@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { authService, LoginRequest } from '@/services/authService';
-import type { RootState } from '@/store';
+import type { RootState } from '@/store';
+import { errors } from '@/i18n/ar/common';
 
 // ── Types ───────────────────────────────────────────────────────────
 export interface AuthUser {
@@ -48,9 +49,9 @@ export const loginUser = createAsyncThunk<
                     refreshToken,
                 };
             }
-            return rejectWithValue(response.message || 'Login failed');
+            return rejectWithValue(response.message || errors.login);
         } catch (err: any) {
-            return rejectWithValue(err.response?.data?.message || 'Something went wrong');
+            return rejectWithValue(err.response?.data?.message || errors.generic);
         }
     }
 );
@@ -111,7 +112,7 @@ const authSlice = createSlice({
             })
             .addCase(loginUser.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.payload || 'Login failed';
+                state.error = action.payload || errors.login;
             })
             // logoutUser
             .addCase(logoutUser.fulfilled, (state) => {

@@ -50,7 +50,7 @@ public class QuestionService : IQuestionService
     {
         var e = await _repository.GetByIdAsync(id, cancellationToken);
         if (e == null)
-            return ApiResult<QuestionResponseDto?>.Failure("Question not found.");
+            return ApiResult<QuestionResponseDto?>.Failure(Messages.QuestionNotFound);
         return ApiResult<QuestionResponseDto?>.Success(new QuestionResponseDto(e.Id, e.Title, e.TitleAr, e.Answer, e.AnswerAr, e.CategoryId, e.SubCategoryId, e.Level, e.IsActive, e.CreatedAt, e.Category?.Name, e.SubCategory?.Name));
     }
 
@@ -78,7 +78,7 @@ public class QuestionService : IQuestionService
     {
         var entity = await _repository.GetByIdForUpdateAsync(id, cancellationToken);
         if (entity == null)
-            return ApiResult<QuestionResponseDto>.Failure("Question not found.");
+            return ApiResult<QuestionResponseDto>.Failure(Messages.QuestionNotFound);
         entity.Title = dto.Title;
         entity.TitleAr = dto.TitleAr;
         entity.Answer = dto.Answer ?? string.Empty;
@@ -90,7 +90,7 @@ public class QuestionService : IQuestionService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var updated = await _repository.GetByIdAsync(id, cancellationToken);
         if (updated == null)
-            return ApiResult<QuestionResponseDto>.Failure("Question not found after update.");
+            return ApiResult<QuestionResponseDto>.Failure(Messages.QuestionNotFoundAfterUpdate);
         return ApiResult<QuestionResponseDto>.Success(new QuestionResponseDto(updated.Id, updated.Title, updated.TitleAr, updated.Answer, updated.AnswerAr, updated.CategoryId, updated.SubCategoryId, updated.Level, updated.IsActive, updated.CreatedAt, updated.Category?.Name, updated.SubCategory?.Name));
     }
 
@@ -98,12 +98,12 @@ public class QuestionService : IQuestionService
     {
         var entity = await _repository.GetByIdForUpdateAsync(id, cancellationToken);
         if (entity == null)
-            return ApiResult<QuestionResponseDto>.Failure("Question not found.");
+            return ApiResult<QuestionResponseDto>.Failure(Messages.QuestionNotFound);
         entity.IsActive = !entity.IsActive;
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var updated = await _repository.GetByIdAsync(id, cancellationToken);
         if (updated == null)
-            return ApiResult<QuestionResponseDto>.Failure("Question not found after update.");
+            return ApiResult<QuestionResponseDto>.Failure(Messages.QuestionNotFoundAfterUpdate);
         return ApiResult<QuestionResponseDto>.Success(new QuestionResponseDto(updated.Id, updated.Title, updated.TitleAr, updated.Answer, updated.AnswerAr, updated.CategoryId, updated.SubCategoryId, updated.Level, updated.IsActive, updated.CreatedAt, updated.Category?.Name, updated.SubCategory?.Name));
     }
 
@@ -111,7 +111,7 @@ public class QuestionService : IQuestionService
     {
         var entity = await _repository.GetByIdAsync(id, cancellationToken);
         if (entity == null)
-            return ApiResult<bool>.Failure("Question not found.");
+            return ApiResult<bool>.Failure(Messages.QuestionNotFound);
         _repository.Delete(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResult<bool>.Success(true);

@@ -1,29 +1,27 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { questionService } from "@/services/questionService";
-import { subCategoryService } from "@/services/subCategoryService";
 import { Question } from "@/types/question";
-import { SubCategory } from "@/types/category";
 import { AnswerContent } from "@/components/shared/AnswerContent";
 import { notify } from "@/lib/notify";
-import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
-import { ChevronLeft, ChevronRight, Menu, X, BookOpen, Terminal, Layers, Home, ArrowLeft, FolderOpen } from "lucide-react";
-import { getQuestionLevelLabel } from "@/constants/questionLevels";
-
-type AnswerLang = "en" | "ar";
+import { ArrowLeft, ArrowRight, List } from "lucide-react";
+import { LevelBadge } from "@/components/shared/LevelBadge";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { Dialog } from "@/components/ui/Dialog";
+import { common } from "@/i18n/ar/common";
+import { reader as t } from "@/i18n/ar/public";
+import { questionTitle } from "@/lib/content";
+import { bidi } from "@/lib/bidi";
 
 const QuestionDetailPage = () => {
   const { id } = useParams();
-  const router = useRouter();
   const [question, setQuestion] = useState<Question | null>(null);
   const [siblings, setSiblings] = useState<Question[]>([]);
-  const [modules, setModules] = useState<SubCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [answerLang, setAnswerLang] = useState<AnswerLang>("ar");
 
   useEffect(() => {
     const loadData = async () => {
@@ -33,17 +31,13 @@ const QuestionDetailPage = () => {
         if (response.isSuccess) {
           const currentQ = response.data;
           setQuestion(currentQ);
-          const [siblingsRes, modulesRes] = await Promise.all([
-            questionService.getQuestionsBySubCategory(currentQ.subCategoryId),
-            subCategoryService.getSubCategoriesByCategoryId(currentQ.categoryId),
-          ]);
+          const siblingsRes = await questionService.getQuestionsBySubCategory(currentQ.subCategoryId);
           if (siblingsRes.isSuccess) setSiblings(siblingsRes.data);
-          if (modulesRes.isSuccess) setModules(modulesRes.data);
         } else {
           notify.error(response.message);
         }
       } catch {
-        notify.error("Failed to load question details");
+        notify.error(t.loadFailed);
       } finally {
         setLoading(false);
       }
@@ -55,271 +49,121 @@ const QuestionDetailPage = () => {
   const nextQuestion = currentIndex !== -1 && currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null;
   const prevQuestion = currentIndex !== -1 && currentIndex > 0 ? siblings[currentIndex - 1] : null;
 
-  const navigateTo = (qid: string) => {
-    router.push(`/question/${qid}`);
-  };
-
   if (loading) {
     return (
-      <div className="page-question" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <LoadingSpinner />
+      <div className="site">
+        <SiteHeader />
+        <main id="main" className="site-wrap site-wrap--narrow site-main skeleton-list" aria-busy="true" aria-label={t.loading}>
+          <span className="skeleton h-8 w-1/3" />
+          <span className="skeleton h-24" />
+          <span className="skeleton h-72" />
+        </main>
       </div>
     );
   }
-  if (!question) return null;
+  if (!question) {
+    return (
+      <div className="site">
+        <SiteHeader />
+        <main id="main" className="site-wrap site-wrap--narrow site-main">
+          <div className="empty">
+            <h1>{t.unavailable}</h1>
+            <p>{t.unavailableText}</p>
+            <Link href="/questions" className="btn btn--sm btn--primary">{t.openBank}</Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
-  const hasEn = Boolean(question.answer?.trim());
-  const hasAr = Boolean(question.answerAr?.trim());
-  const hasBoth = hasEn && hasAr;
-  const effectiveLang: AnswerLang = hasBoth ? answerLang : hasAr ? "ar" : "en";
+  const answerAr = question.answerAr?.trim();
+  const answer = answerAr || question.answer?.trim();
+  const answerLang = answerAr || !answer ? "ar" : "en";
+  const title = questionTitle(question);
+
+  const moduleIndex = (
+    <ol className="index-list">
+      {siblings.map((s, idx) => {
+        const item = questionTitle(s);
+        return (
+          <li key={s.id}>
+            <Link
+              href={`/question/${s.id}`}
+              aria-current={String(s.id) === String(id) ? "page" : undefined}
+              onClick={() => setIsSidebarOpen(false)}
+            >
+              <span aria-hidden>{String(idx + 1).padStart(2, "0")}</span>
+              <span dir={item.dir} lang={item.lang}>{item.text}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
 
   return (
-    <div className="page-question">
-      {isSidebarOpen && (
-        <div className="page-question__overlay" onClick={() => setIsSidebarOpen(false)} aria-hidden />
-      )}
+    <div className="site">
+      <SiteHeader />
+      <div className="site-wrap reader">
+        <aside className="reader__index" aria-label={t.questionsIn(question.subCategoryName ?? "")}>
+          <h2><Link href={`/subcategory/${question.subCategoryId}`}>{question.subCategoryName}</Link></h2>
+          {moduleIndex}
+        </aside>
 
-      <aside
-        className={`page-question__sidebar ${isSidebarOpen ? "page-question__sidebar--open" : ""}`}
-      >
-        <div className="page-question__sidebar-header">
-          <div>
-            <h2 className="page-question__sidebar-title">Interactive Index</h2>
-            <h3 className="page-question__sidebar-subtitle">{question.subCategoryName}</h3>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(false)}
-            className="page-question__sidebar-close"
-            aria-label="Close sidebar"
-          >
-            <X size={20} />
-          </button>
-        </div>
+        <main id="main" className="reader__main">
+          <nav aria-label={common.breadcrumb} className="crumbs">
+            <Link href={`/category/${question.categoryId}`}>{bidi(question.categoryName ?? "")}</Link>
+            <Link href={`/subcategory/${question.subCategoryId}`}>{question.subCategoryName}</Link>
+          </nav>
 
-        <div className="page-question__sidebar-list no-scrollbar">
-          {siblings.map((s, idx) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => {
-                navigateTo(String(s.id));
-                if (typeof window !== "undefined" && window.innerWidth < 1024) setIsSidebarOpen(false);
-              }}
-              className={`page-question__sidebar-item ${id === s.id ? "page-question__sidebar-item--active" : ""}`}
-            >
-              <span className="page-question__sidebar-item-num">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-              <span className="page-question__sidebar-item-title" dir={effectiveLang === "ar" && s.titleAr?.trim() ? "rtl" : "ltr"}>
-                {effectiveLang === "ar" && s.titleAr?.trim() ? s.titleAr : s.title}
-              </span>
-            </button>
-          ))}
-          {siblings.length === 0 && (
-            <div style={{ textAlign: "center", padding: "2.5rem 0" }}>
-              <p style={{ color: "var(--muted-text)", fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.2em" }}>
-                No siblings found
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div className="page-question__sidebar-footer">
-          <Link href={`/subcategory/${question.subCategoryId}`} className="page-question__sidebar-back">
-            <span className="page-question__sidebar-back-icon">
-              <ArrowLeft size={14} />
-            </span>
-            Back to module
-          </Link>
-          <Link href="/" className="page-question__sidebar-home">
-            <span className="page-question__sidebar-home-icon">
-              <Home size={14} />
-            </span>
-            Home
-          </Link>
-        </div>
-      </aside>
-
-      <main className="page-question__main">
-        <div className="page-question__bg-orb page-question__bg-orb--1" aria-hidden />
-        <div className="page-question__bg-orb page-question__bg-orb--2" aria-hidden />
-
-        <div className="page-question__mobile-bar">
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(true)}
-            className="page-question__mobile-menu-btn"
-            aria-label="Open menu"
-          >
-            <Menu size={20} />
-          </button>
-          <div className="page-question__mobile-step">
-            <span className="page-question__mobile-step-label">Curated Step</span>
-            <span className="page-question__mobile-step-value">
-              {currentIndex + 1} / {siblings.length}
-            </span>
-          </div>
-        </div>
-
-        <div className="page-question__content">
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className={`page-question__toggle-btn ${isSidebarOpen ? "page-question__toggle-btn--open" : ""}`}
-            aria-label={isSidebarOpen ? "Close index" : "Open index"}
-          >
-            {isSidebarOpen ? <X size={28} /> : <Layers size={28} />}
-          </button>
-
-          <div className="page-question__reading">
-            <article className="page-question__article">
-              <div className="page-question__article-header">
-                <div className="page-question__article-icon-wrap">
-                  <Terminal size={28} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="page-question__article-label-group">
-                    <span className="page-question__article-label">Technical Challenge</span>
-                    <div className="page-question__article-label-dot" />
-                  </div>
-                  {effectiveLang === "ar" && question.titleAr?.trim() ? (
-                    <h1 className="page-question__article-title page-question__article-title--rtl" dir="rtl">
-                      {question.titleAr}
-                    </h1>
-                  ) : (
-                    <h1 className="page-question__article-title">{question.title}</h1>
-                  )}
-                </div>
-              </div>
-              <div className="page-question__badges">
-                <span className="page-question__badge">
-                   <FolderOpen size={12} />
-                   {question.categoryName}
-                </span>
-                <span className="page-question__badge page-question__badge--accent">
-                   <Layers size={12} />
-                   {question.subCategoryName}
-                </span>
-                {question.level != null && (
-                  <span className="page-question__badge">
-                    {getQuestionLevelLabel(question.level)}
-                  </span>
-                )}
-              </div>
-            </article>
-
-            <section className="page-question__answer-section">
-              {(hasEn || hasAr) ? (
-                <div className="page-question__answer-card">
-                  <div className="page-question__answer-header">
-                    <div className="page-question__answer-icon">
-                      <BookOpen size={24} />
-                    </div>
-                    <div>
-                      <h2 className="page-question__answer-heading">Answer</h2>
-                      <p className="page-question__answer-sub">
-                        {hasBoth ? "Model answer and explanation" : hasAr ? "الإجابة والشرح" : "Model answer and explanation"}
-                      </p>
-                    </div>
-                  </div>
-                  {hasBoth && (
-                    <div className="page-question__answer-tabs" role="tablist" aria-label="Answer language">
-                      {[
-                        { value: "ar" as const, label: "العربية", panelId: "answer-panel-ar", tabId: "answer-tab-ar" },
-                        { value: "en" as const, label: "English", panelId: "answer-panel-en", tabId: "answer-tab-en" },
-                      ].map((tab) => (
-                        <button
-                          key={tab.value}
-                          type="button"
-                          role="tab"
-                          aria-selected={effectiveLang === tab.value}
-                          aria-controls={tab.panelId}
-                          id={tab.tabId}
-                          className={`page-question__answer-tab ${effectiveLang === tab.value ? "page-question__answer-tab--active" : ""}`}
-                          onClick={() => setAnswerLang(tab.value)}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <div className="page-question__answer-body custom-scrollbar">
-                    {hasAr && (
-                      <div
-                        id="answer-panel-ar"
-                        role="tabpanel"
-                        aria-labelledby="answer-tab-ar"
-                        dir="rtl"
-                        className={`page-question__answer-tab-panel ${effectiveLang === "ar" ? "page-question__answer-tab-panel--active" : ""}`}
-                      >
-                        <AnswerContent content={question.answerAr!} lang="ar" />
-                      </div>
-                    )}
-                    {hasEn && (
-                      <div
-                        id="answer-panel-en"
-                        role="tabpanel"
-                        aria-labelledby="answer-tab-en"
-                        dir="ltr"
-                        className={`page-question__answer-tab-panel ${effectiveLang === "en" ? "page-question__answer-tab-panel--active" : ""}`}
-                      >
-                        <AnswerContent content={question.answer!} lang="en" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="page-question__answer-card">
-                  <div className="page-question__answer-header">
-                    <div className="page-question__answer-icon">
-                      <BookOpen size={24} />
-                    </div>
-                    <div>
-                      <h2 className="page-question__answer-heading">Answer</h2>
-                      <p className="page-question__answer-sub">Model answer and explanation</p>
-                    </div>
-                  </div>
-                  <div className="page-question__answer-body custom-scrollbar">
-                    <p className="answer-content__placeholder">No answer has been added yet.</p>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* Inline question navigation – compact, part of reading flow */}
-            {siblings.length > 0 && (
-              <nav className="page-question__nav-wrap" aria-label="Question navigation">
-                <div className="page-question__nav-inner">
-                  <button
-                    type="button"
-                    disabled={!prevQuestion}
-                    onClick={() => prevQuestion && navigateTo(String(prevQuestion.id))}
-                    className="page-question__nav-btn"
-                    aria-label="Previous question"
-                  >
-                    <ChevronLeft size={20} strokeWidth={2.5} />
-                  </button>
-                  <span className="page-question__nav-label">
-                    <span className="page-question__nav-current">{currentIndex + 1}</span>
-                    <span className="page-question__nav-sep">/</span>
-                    <span className="page-question__nav-total">{siblings.length}</span>
-                  </span>
-                  <button
-                    type="button"
-                    disabled={!nextQuestion}
-                    onClick={() => nextQuestion && navigateTo(String(nextQuestion.id))}
-                    className="page-question__nav-btn"
-                    aria-label="Next question"
-                  >
-                    <ChevronRight size={20} strokeWidth={2.5} />
-                  </button>
-                </div>
-              </nav>
+          <div className="reader__meta">
+            {currentIndex !== -1 && <span className="chip chip--muted">{t.position(currentIndex + 1, siblings.length)}</span>}
+            <LevelBadge level={question.level} />
+            {siblings.length > 1 && (
+              <button type="button" className="btn btn--sm reader__index-btn" onClick={() => setIsSidebarOpen(true)}>
+                <List size={16} aria-hidden /> {t.allInModule}
+              </button>
             )}
           </div>
-        </div>
-      </main>
+
+          <h1 className="reader__title" dir={title.dir} lang={title.lang}>{title.text}</h1>
+
+          <section className="answer-sheet" aria-labelledby="answer-title">
+            <div className="answer-sheet__head">
+              <h2 id="answer-title">{t.answer}</h2>
+            </div>
+            <div className="answer-sheet__body" lang={answerLang} dir={answerLang === "ar" ? "rtl" : "ltr"}>
+              {answer ? (
+                <>
+                  {answerLang === "en" && <p className="hint" lang="ar" dir="rtl">{t.notTranslated}</p>}
+                  <AnswerContent content={answer} lang={answerLang} />
+                </>
+              ) : (
+                <p className="answer-content__placeholder">{common.noAnswer}</p>
+              )}
+            </div>
+          </section>
+
+          {siblings.length > 0 && (
+            <nav className="pager" aria-label={t.navigation}>
+              {([[t.previous, prevQuestion], [t.next, nextQuestion]] as const).map(([label, q], i) =>
+                q ? (
+                  <Link key={label} href={`/question/${q.id}`} className={`pager__link ${i ? "pager__link--next" : ""}`}>
+                    <span>{i === 0 && <ArrowRight size={16} aria-hidden />}{label}{i === 1 && <ArrowLeft size={16} aria-hidden />}</span>
+                    <strong dir={questionTitle(q).dir} lang={questionTitle(q).lang}>{questionTitle(q).text}</strong>
+                  </Link>
+                ) : (
+                  <span key={label} className="pager__end">{i ? t.last : t.first}</span>
+                )
+              )}
+            </nav>
+          )}
+        </main>
+      </div>
+
+      <Dialog open={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} title={question.subCategoryName} variant="drawer">
+        <div className="dialog__body">{moduleIndex}</div>
+      </Dialog>
     </div>
   );
 };

@@ -1,189 +1,153 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { questionService } from "@/services/questionService";
-import { QuestionListItem } from "@/types/question";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
-import { getQuestionLevelLabel } from "@/constants/questionLevels";
+import { Search } from "lucide-react";
+import { loadBank } from "@/lib/questionBank";
+import { Category } from "@/types/category";
+import { Question } from "@/types/question";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { QuestionRow } from "@/components/shared/QuestionRow";
+import { Pagination } from "@/components/ui/Pagination";
+import { getQuestionLevelLabel, getQuestionLevelRank } from "@/constants/questionLevels";
+import { common, counts } from "@/i18n/ar/common";
+import { bank as t } from "@/i18n/ar/public";
+import { matchesSearch } from "@/lib/content";
+import { bidi } from "@/lib/bidi";
 
 const PAGE_SIZE = 20;
 
 export default function QuestionsBankPage() {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const levelParam = searchParams.get("level");
-  const categoryParam = searchParams.get("categoryId");
-  const pageParam = searchParams.get("page");
+  const query = searchParams.get("q") ?? "";
+  const levelParam = parseInt(searchParams.get("level") ?? "", 10);
+  const level = Number.isNaN(levelParam) ? null : levelParam;
+  const categoryId = searchParams.get("categoryId") ?? "";
+  const pageParam = parseInt(searchParams.get("page") ?? "1", 10);
 
-  const [items, setItems] = useState<QuestionListItem[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [page, setPage] = useState(() => {
-    const p = pageParam ? parseInt(pageParam, 10) : 1;
-    return Number.isNaN(p) || p < 1 ? 1 : p;
-  });
-  const [level, setLevel] = useState<number | null>(() => {
-    if (levelParam === null) return null;
-    const n = parseInt(levelParam, 10);
-    return Number.isNaN(n) ? null : n;
-  });
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [term, setTerm] = useState(query);
 
-  /* Sync level and page from URL so level tabs and pagination links work correctly */
-  useEffect(() => {
-    const p = pageParam ? parseInt(pageParam, 10) : 1;
-    setPage(Number.isNaN(p) || p < 1 ? 1 : p);
-  }, [pageParam]);
-  useEffect(() => {
-    if (levelParam === null) setLevel(null);
-    else {
-      const n = parseInt(levelParam, 10);
-      setLevel(Number.isNaN(n) ? null : n);
-    }
-  }, [levelParam]);
+  const load = useCallback(
+    () =>
+      loadBank()
+        .then((data) => { setCategories(data.categories); setQuestions(data.questions); }, () => setFailed(true))
+        .finally(() => setLoading(false)),
+    [],
+  );
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await questionService.getQuestionsPaged({
-        categoryId: categoryParam ? parseInt(categoryParam, 10) : undefined,
-        level: level ?? undefined,
-        isActive: true,
-        page,
-        pageSize: PAGE_SIZE,
-        sortBy: "CreatedAt",
-        sortDescending: false,
-      });
-      if (res.isSuccess && res.data) {
-        setItems(res.data.items);
-        setTotalCount(res.data.totalCount);
-      }
-    } catch {
-      setItems([]);
-      setTotalCount(0);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, level, categoryParam]);
+  useEffect(() => { load(); }, [load]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const hrefFor = (next: { page?: number; level?: number | null; categoryId?: string; q?: string }) => {
+    const value = { page: 1, level, categoryId, q: term, ...next };
+    const params = new URLSearchParams();
+    if (value.q.trim()) params.set("q", value.q.trim());
+    if (value.categoryId) params.set("categoryId", value.categoryId);
+    if (value.level !== null) params.set("level", String(value.level));
+    if (value.page > 1) params.set("page", String(value.page));
+    const qs = params.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
+  };
 
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
-  const displayTitle = (q: QuestionListItem) => (q.titleAr?.trim() ? q.titleAr : q.title);
-  const isRtl = (q: QuestionListItem) => Boolean(q.titleAr?.trim());
+  const found = useMemo(
+    () =>
+      questions.filter(
+        (q) =>
+          (level === null || getQuestionLevelRank(q.level) === level + 1) &&
+          (!categoryId || String(q.categoryId) === categoryId) &&
+          matchesSearch(term, [q.titleAr, q.title, q.answerAr, q.answer, q.categoryName, q.subCategoryName]),
+      ),
+    [questions, level, categoryId, term],
+  );
+  const totalPages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
+  const page = Math.min(Math.max(Number.isNaN(pageParam) ? 1 : pageParam, 1), totalPages);
+  const shown = found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
-    <div className="page-questions-bank">
-      <div className="page-questions-bank__wrap">
-        <Link href="/" className="page-questions-bank__back">
-          ← Back to home
-        </Link>
-        <h1 className="page-questions-bank__title">Question Bank</h1>
-        <p className="page-questions-bank__desc">
-          Browse questions by level. Use the home page to filter by category and module.
-        </p>
-        <div className="page-questions-bank__meta">
-          {!loading && (
-            <div className="page-questions-bank__stats">
-              <div className="page-questions-bank__stat-card">
-                <span className="page-questions-bank__stat-label">Total Questions</span>
-                <span className="page-questions-bank__stat-value">{totalCount}</span>
-              </div>
-              {level !== null && (
-                <div className="page-questions-bank__stat-card page-questions-bank__stat-card--filter">
-                  <span className="page-questions-bank__stat-label">Current Level</span>
-                  <span className="page-questions-bank__stat-value">{getQuestionLevelLabel(level)}</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+    <div className="site">
+      <SiteHeader />
+      <main id="main" className="site-wrap site-wrap--narrow site-main">
+        <header className="page-intro">
+          <h1>{t.title}</h1>
+          <p role="status">
+            {loading ? t.fetching : `${counts.questions(found.length)}${level !== null ? ` · ${getQuestionLevelLabel(level)}` : ""}`}
+          </p>
+        </header>
 
-        <div className="page-questions-bank__filter-bar">
-          <span className="page-questions-bank__filter-label">Filter by Level:</span>
-          <div className="page-questions-bank__level-tabs">
-            <Link
-              href="/questions"
-              className={`page-questions-bank__tab ${level === null ? "page-questions-bank__tab--active" : ""}`}
-            >
-              All Levels
-            </Link>
-            {[0, 1, 2, 3].map((val) => (
-              <Link
-                key={val}
-                href={`/questions?level=${val}`}
-                className={`page-questions-bank__tab ${level === val ? "page-questions-bank__tab--active" : ""}`}
-              >
-                {getQuestionLevelLabel(val)}
-              </Link>
-            ))}
+        <form
+          className="bank-tools"
+          role="search"
+          onSubmit={(e) => { e.preventDefault(); router.replace(hrefFor({ q: term }), { scroll: false }); }}
+        >
+          <div className="input-wrap">
+            <Search size={20} aria-hidden />
+            <input
+              type="search"
+              className="input"
+              aria-label={t.searchAria}
+              placeholder={t.searchPlaceholder}
+              value={term}
+              onChange={(e) => {
+                setTerm(e.target.value);
+                window.history.replaceState(null, "", hrefFor({ q: e.target.value }));
+              }}
+            />
           </div>
-        </div>
+          <select
+            className="select"
+            aria-label={t.topicFilter}
+            value={categoryId}
+            onChange={(e) => router.replace(hrefFor({ categoryId: e.target.value }), { scroll: false })}
+          >
+            <option value="">{t.allTopics}</option>
+            {categories.map((c) => <option key={c.id} value={String(c.id)}>{bidi(c.name)}</option>)}
+          </select>
+        </form>
 
-        <div className="page-questions-bank__list-outer">
+        <nav className="segmented" aria-label={common.filterByLevel}>
+          {[null, 0, 1, 2, 3].map((value) => (
+            <Link key={String(value)} href={hrefFor({ level: value })} scroll={false} aria-current={level === value ? "page" : undefined}>
+              {value === null ? common.allLevels : getQuestionLevelLabel(value)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-5">
           {loading ? (
-            <div className="page-questions-bank__loading">
-              <LoadingSpinner />
+            <div className="skeleton-list" aria-busy="true" aria-label={t.loadingQuestions}>
+              {[1, 2, 3, 4, 5].map((i) => <span key={i} className="skeleton h-20" />)}
+            </div>
+          ) : failed ? (
+            <div className="alert" role="alert">
+              <span>{t.loadFailed}</span>
+              <button type="button" className="btn btn--sm" onClick={() => { setLoading(true); setFailed(false); load(); }}>{common.retry}</button>
+            </div>
+          ) : found.length === 0 ? (
+            <div className="empty">
+              <h2>{t.emptyTitle}</h2>
+              <p>{t.emptyText}</p>
+              <Link href={pathname} onClick={() => setTerm("")} className="btn btn--sm btn--primary">{t.showAll}</Link>
             </div>
           ) : (
-            <div className="page-questions-bank__list">
-              {items.map((q, idx) => (
-                <Link key={q.id} href={`/question/${q.id}`} className="page-questions-bank__card">
-                  <span className="page-questions-bank__card-num">
-                    {(page - 1) * PAGE_SIZE + idx + 1}
-                  </span>
-                  <div className="page-questions-bank__card-content">
-                    <h3 className="page-questions-bank__card-title" dir={isRtl(q) ? "rtl" : "ltr"}>
-                      {displayTitle(q)}
-                    </h3>
-                    <div className="page-questions-bank__card-meta">
-                      {q.categoryName && <span>{q.categoryName}</span>}
-                      {q.subCategoryName && <span>{q.subCategoryName}</span>}
-                      {q.level != null && <span>{getQuestionLevelLabel(q.level)}</span>}
-                    </div>
-                  </div>
-                  <ArrowRight size={18} className="page-questions-bank__card-arrow" />
-                </Link>
+            <ol className="rows">
+              {shown.map((q, idx) => (
+                <QuestionRow key={q.id} question={q} number={(page - 1) * PAGE_SIZE + idx + 1} show={["category", "module"]} />
               ))}
-              {items.length === 0 && (
-                <div className="page-questions-bank__empty">
-                  <p>No questions found for this filter.</p>
-                </div>
-              )}
-            </div>
+            </ol>
           )}
-
-          {totalPages > 1 && !loading && (
-            <div className="page-questions-bank__pagination">
-              <span className="page-questions-bank__pagination-range">
-                {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, totalCount)} of {totalCount}
-              </span>
-              <div className="page-questions-bank__pagination-btns">
-                <Link
-                  href={page <= 1 ? "/questions" : `/questions?page=${page - 1}${level != null ? `&level=${level}` : ""}`}
-                  className={`page-questions-bank__pagination-btn ${page <= 1 ? "page-questions-bank__pagination-btn--disabled" : ""}`}
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft size={18} />
-                </Link>
-                <span className="page-questions-bank__pagination-page">
-                  {page} / {totalPages}
-                </span>
-                <Link
-                  href={page >= totalPages ? "#" : `/questions?page=${page + 1}${level != null ? `&level=${level}` : ""}`}
-                  className={`page-questions-bank__pagination-btn ${page >= totalPages ? "page-questions-bank__pagination-btn--disabled" : ""}`}
-                  aria-label="Next page"
-                >
-                  <ChevronRight size={18} />
-                </Link>
-              </div>
-            </div>
+          {!loading && !failed && totalPages > 1 && (
+            <Pagination page={page} totalPages={totalPages} totalCount={found.length} pageSize={PAGE_SIZE} hrefFor={(p) => hrefFor({ page: p })} />
           )}
         </div>
-      </div>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

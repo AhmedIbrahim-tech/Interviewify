@@ -5,192 +5,120 @@ import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { questionService } from "@/services/questionService";
 import { subCategoryService } from "@/services/subCategoryService";
-import { QuestionListItem } from "@/types/question";
+import { Question } from "@/types/question";
 import { SubCategory } from "@/types/category";
 import { notify } from "@/lib/notify";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
-import { QUESTION_LEVELS, QUESTION_LEVEL_VALUES, getQuestionLevelLabel } from "@/constants/questionLevels";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { QuestionRow } from "@/components/shared/QuestionRow";
+import { Pagination } from "@/components/ui/Pagination";
+import { QUESTION_LEVELS, QUESTION_LEVEL_VALUES, getQuestionLevelRank } from "@/constants/questionLevels";
+import { common } from "@/i18n/ar/common";
+import { modulePage as t } from "@/i18n/ar/public";
+import { bidi } from "@/lib/bidi";
 
 const PAGE_SIZE = 15;
 
 const SubCategoryQuestionsPage = () => {
   const { id } = useParams();
   const searchParams = useSearchParams();
-  const levelParam = searchParams.get("level");
   const [subCategory, setSubCategory] = useState<SubCategory | null>(null);
-  const [questions, setQuestions] = useState<QuestionListItem[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [page, setPage] = useState(1);
+  const [all, setAll] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
-  const [levelFilter, setLevelFilter] = useState<number | null>(null);
 
-  // Sync state from URL
-  useEffect(() => {
-    const p = searchParams.get("page") ? parseInt(searchParams.get("page")!, 10) : 1;
-    setPage(Number.isNaN(p) || p < 1 ? 1 : p);
-    
-    const l = searchParams.get("level");
-    if (l === null) setLevelFilter(null);
-    else {
-      const n = parseInt(l, 10);
-      setLevelFilter(Number.isNaN(n) ? null : n);
-    }
-  }, [searchParams]);
+  const levelParam = parseInt(searchParams.get("level") ?? "", 10);
+  const levelFilter = Number.isNaN(levelParam) ? null : levelParam;
+  const pageParam = parseInt(searchParams.get("page") ?? "1", 10);
 
   const load = useCallback(async () => {
     if (!id) return;
     setLoading(true);
     try {
-      const subRes = await subCategoryService.getSubCategoryById(Number(id));
+      const [subRes, res] = await Promise.all([
+        subCategoryService.getSubCategoryById(Number(id)),
+        questionService.getQuestionsBySubCategory(Number(id)),
+      ]);
       if (subRes.isSuccess) setSubCategory(subRes.data);
-
-      const res = await questionService.getQuestionsPaged({
-        subCategoryId: Number(id),
-        level: levelFilter ?? undefined,
-        isActive: true,
-        page,
-        pageSize: PAGE_SIZE,
-        sortBy: "CreatedAt",
-        sortDescending: false,
-      });
-      if (res.isSuccess && res.data) {
-        setQuestions(res.data.items);
-        setTotalCount(res.data.totalCount);
-      } else if (!subRes.isSuccess) {
-        notify.error(subRes.message || "Module not found");
-      }
+      else notify.error(subRes.message || t.loadFailed);
+      if (res.isSuccess) setAll(res.data);
     } catch {
-      notify.error("Failed to load module");
+      notify.error(t.loadFailed);
     } finally {
       setLoading(false);
     }
-  }, [id, levelFilter, page]);
+  }, [id]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const categoryId = subCategory?.categoryId ?? questions[0]?.categoryId;
-  const categoryName = questions[0]?.categoryName ?? "Topic";
-  const moduleName = subCategory?.name ?? questions[0]?.subCategoryName ?? "Module";
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+  const filtered = levelFilter === null ? all : all.filter((q) => getQuestionLevelRank(q.level) === levelFilter + 1);
+  const totalCount = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const page = Math.min(Math.max(Number.isNaN(pageParam) ? 1 : pageParam, 1), totalPages);
+  const questions = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const displayTitle = (q: QuestionListItem) => (q.titleAr?.trim() ? q.titleAr : q.title);
-  const isRtl = (q: QuestionListItem) => Boolean(q.titleAr?.trim());
+  const categoryId = subCategory?.categoryId ?? all[0]?.categoryId;
+  const categoryName = all[0]?.categoryName ?? common.topic;
+  const moduleName = subCategory?.name ?? all[0]?.subCategoryName ?? common.module;
+
+  const hrefFor = (nextPage: number, level: number | null = levelFilter) => {
+    const params = new URLSearchParams();
+    if (level !== null) params.set("level", String(level));
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const qs = params.toString();
+    return qs ? `/subcategory/${id}?${qs}` : `/subcategory/${id}`;
+  };
 
   return (
-    <div className="page-subcategory page-subcategory--with-pagination">
-      <div className="page-subcategory__wrap">
-        <Link
-          href={categoryId ? `/category/${categoryId}` : "/"}
-          className="page-subcategory__back"
-        >
-          <span className="page-subcategory__back-arrow">←</span> Back to {categoryName}
-        </Link>
+    <div className="site">
+      <SiteHeader />
+      <main id="main" className="site-wrap site-wrap--narrow site-main">
+        <nav aria-label={common.breadcrumb} className="crumbs">
+          <Link href="/">{common.allTopics}</Link>
+          {categoryId && <Link href={`/category/${categoryId}`}>{bidi(categoryName)}</Link>}
+          <span aria-current="page">{bidi(moduleName)}</span>
+        </nav>
 
-        <div className="page-subcategory__header">
-          <div className="page-subcategory__label-row">
-            <span className="page-subcategory__label-dot" />
-            <span className="page-subcategory__label-text">Module</span>
-          </div>
-          <h1 className="page-subcategory__title">{moduleName}</h1>
-          <p className="page-subcategory__desc">
-            Questions and answers for this module. Filter by level or click a question to view the full solution.
-          </p>
+        <header className="page-intro">
+          <h1>{bidi(moduleName)}</h1>
+          <p>{t.intro}</p>
+        </header>
 
-        <div className="page-subcategory__filter-bar">
-          <span className="page-subcategory__level-label">Level Filter:</span>
-          <div className="page-subcategory__level-chips">
-            <Link
-              href={`/subcategory/${id}`}
-              className={`page-subcategory__level-chip ${levelFilter === null ? "page-subcategory__level-chip--active" : ""}`}
-            >
-              All Levels
-            </Link>
-            {QUESTION_LEVELS.map(({ value, label }) => {
-              const val = QUESTION_LEVEL_VALUES[value];
-              return (
-                <Link
-                  key={value}
-                  href={`/subcategory/${id}?level=${val}`}
-                  className={`page-subcategory__level-chip ${levelFilter === val ? "page-subcategory__level-chip--active" : ""}`}
-                >
-                  {label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-        </div>
+        <nav className="segmented" aria-label={common.filterByLevel}>
+          <Link href={hrefFor(1, null)} aria-current={levelFilter === null ? "page" : undefined}>{common.allLevels}</Link>
+          {QUESTION_LEVELS.map(({ value, label }) => {
+            const val = QUESTION_LEVEL_VALUES[value];
+            return (
+              <Link key={value} href={hrefFor(1, val)} aria-current={levelFilter === val ? "page" : undefined}>{label}</Link>
+            );
+          })}
+        </nav>
 
-        <div className="page-subcategory__list-outer">
-          <div className="page-subcategory__list page-subcategory__list--scrollable">
-            {loading ? (
-              <div className="page-subcategory__loading">
-                <LoadingSpinner />
-              </div>
-            ) : (
-              <>
-                {questions.map((q, idx) => (
-                  <Link key={q.id} href={`/question/${q.id}`} className="page-subcategory__question-card">
-                    <div className="page-subcategory__question-inner">
-                      <div className="page-subcategory__question-left">
-                        <span className="page-subcategory__question-num">
-                          {String((page - 1) * PAGE_SIZE + idx + 1).padStart(2, "0")}
-                        </span>
-                        <h3 className="page-subcategory__question-title" dir={isRtl(q) ? "rtl" : "ltr"}>
-                          {displayTitle(q)}
-                        </h3>
-                        {q.level != null && (
-                          <span className="page-subcategory__question-level">{getQuestionLevelLabel(q.level)}</span>
-                        )}
-                      </div>
-                      <div className="page-subcategory__question-right">
-                        <span className="page-subcategory__question-view">View</span>
-                        <ArrowRight size={16} style={{ color: "var(--accent)" }} />
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-                {!loading && questions.length === 0 && (
-                  <div className="page-subcategory__empty">
-                    <p>No questions in this module{levelFilter != null ? " for this level" : ""} yet.</p>
-                    <p>Content may be added later.</p>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {!loading && totalCount > PAGE_SIZE && (
-            <div className="page-subcategory__pagination">
-              <span className="page-subcategory__pagination-range">
-                Displaying <strong>{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, totalCount)}</strong> of <strong>{totalCount}</strong> items
-              </span>
-              <div className="page-subcategory__pagination-btns">
-                <Link
-                  href={page <= 1 ? "#" : `/subcategory/${id}?page=${page - 1}${levelFilter !== null ? `&level=${levelFilter}` : ""}`}
-                  className={`page-subcategory__pagination-btn ${page <= 1 ? "page-subcategory__pagination-btn--disabled" : ""}`}
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft size={18} />
-                </Link>
-                <span className="page-subcategory__pagination-page">
-                  {page} <span className="text-[var(--text-muted)] opacity-50 mx-1">/</span> {totalPages}
-                </span>
-                <Link
-                  href={page >= totalPages ? "#" : `/subcategory/${id}?page=${page + 1}${levelFilter !== null ? `&level=${levelFilter}` : ""}`}
-                  className={`page-subcategory__pagination-btn ${page >= totalPages ? "page-subcategory__pagination-btn--disabled" : ""}`}
-                  aria-label="Next page"
-                >
-                  <ChevronRight size={18} />
-                </Link>
-              </div>
+        <div className="mt-5">
+          {loading ? (
+            <div className="skeleton-list" aria-busy="true" aria-label={common.loading}>
+              {[1, 2, 3, 4].map((i) => <span key={i} className="skeleton h-20" />)}
             </div>
+          ) : questions.length === 0 ? (
+            <div className="empty">
+              <h2>{levelFilter != null ? t.emptyAtLevel : t.empty}</h2>
+              <p>{levelFilter != null ? t.tryAnotherLevel : t.pending}</p>
+              <Link href={levelFilter != null ? hrefFor(1, null) : "/"} className="btn btn--sm btn--primary">
+                {levelFilter != null ? t.showAllLevels : t.pickAnother}
+              </Link>
+            </div>
+          ) : (
+            <ol className="rows">
+              {questions.map((q, idx) => <QuestionRow key={q.id} question={q} number={(page - 1) * PAGE_SIZE + idx + 1} />)}
+            </ol>
+          )}
+          {!loading && totalCount > PAGE_SIZE && (
+            <Pagination page={page} totalPages={totalPages} totalCount={totalCount} pageSize={PAGE_SIZE} hrefFor={(p) => hrefFor(p)} />
           )}
         </div>
-      </div>
+      </main>
+      <SiteFooter />
     </div>
   );
 };

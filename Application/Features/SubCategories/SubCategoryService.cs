@@ -32,7 +32,7 @@ public class SubCategoryService : ISubCategoryService
     public async Task<ApiResult<SubCategoryResponseDto>> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var e = await _repository.GetByIdAsync(id, cancellationToken);
-        if (e == null) return ApiResult<SubCategoryResponseDto>.Failure("SubCategory not found.");
+        if (e == null) return ApiResult<SubCategoryResponseDto>.Failure(Messages.ModuleNotFound);
         return ApiResult<SubCategoryResponseDto>.Success(new SubCategoryResponseDto(e.Id, e.Name, e.CategoryId, e.DisplayOrder, e.Category?.Name));
     }
 
@@ -48,7 +48,7 @@ public class SubCategoryService : ISubCategoryService
     {
         var entity = await _repository.GetByIdAsync(id, cancellationToken);
         if (entity == null)
-            return ApiResult<SubCategoryResponseDto>.Failure("SubCategory not found.");
+            return ApiResult<SubCategoryResponseDto>.Failure(Messages.ModuleNotFound);
         entity.Name = dto.Name;
         entity.DisplayOrder = dto.DisplayOrder;
         _repository.Update(entity);
@@ -60,7 +60,7 @@ public class SubCategoryService : ISubCategoryService
     {
         var entity = await _repository.GetByIdAsync(id, cancellationToken);
         if (entity == null)
-            return ApiResult<bool>.Failure("SubCategory not found.");
+            return ApiResult<bool>.Failure(Messages.ModuleNotFound);
         _repository.Delete(entity);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResult<bool>.Success(true);

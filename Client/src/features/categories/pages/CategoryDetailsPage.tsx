@@ -6,12 +6,17 @@ import Link from "next/link";
 import { categoryService } from "@/services/categoryService";
 import { Category, SubCategory } from "@/types/category";
 import { notify } from "@/lib/notify";
-import Image from "next/image";
-import { getCategoryImage } from "@/utils/imageHelpers";
 import { questionService } from "@/services/questionService";
 import { Question } from "@/types/question";
-import { Sparkles, ArrowRight, BookOpen, Terminal, Layers } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { QuestionRow } from "@/components/shared/QuestionRow";
+import { CategoryIcon, categoryTone } from "@/components/shared/CategoryIcon";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
+import { common, counts } from "@/i18n/ar/common";
+import { topicPage as t } from "@/i18n/ar/public";
+import { bidi } from "@/lib/bidi";
 
 const CategoryDetailsPage = () => {
   const { id } = useParams();
@@ -34,7 +39,7 @@ const CategoryDetailsPage = () => {
           router.push("/");
         }
       } catch {
-        notify.error("Failed to load category experience");
+        notify.error(t.loadFailed);
         router.push("/");
       } finally {
         setLoading(false);
@@ -47,147 +52,73 @@ const CategoryDetailsPage = () => {
     if (questions.length > 0) {
       router.push(`/question/${questions[0].id}`);
     } else {
-      notify.info("Questions are being prepared for this category.");
+      notify.info(t.preparing);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="page-category" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <LoadingSpinner />
-      </div>
-    );
-  }
-  if (!category) return null;
+  const modules = category?.subCategories ?? [];
 
   return (
-    <div className="page-category">
-      <div className="page-category__wrap">
-        <Link href="/" className="page-category__back">
-          <span className="page-category__back-icon">←</span>
-          Back to All Tracks
-        </Link>
+    <div className="site">
+      <SiteHeader />
+      <main id="main" className="site-wrap site-main">
+        {loading ? (
+          <div className="flex justify-center py-24"><LoadingSpinner /></div>
+        ) : category && (
+          <>
+            <nav aria-label={common.breadcrumb} className="crumbs">
+              <Link href="/">{common.allTopics}</Link>
+              <span aria-current="page">{bidi(category.name)}</span>
+            </nav>
 
-        <div className="page-category__hero-grid">
-          <div className="page-category__hero-image-wrap">
-            <Image
-              src={getCategoryImage(category.name, undefined, Number(category.id))}
-              alt={category.name}
-              fill
-              className="page-category__hero-image"
-            />
-            <div className="page-category__hero-overlay" />
-            <div className="page-category__hero-badge-wrap">
-              <div className="page-category__hero-badge-inner">
-                <Sparkles size={24} />
+            <header className={`title-block ${categoryTone(category.id)}`}>
+              <CategoryIcon name={category.name} size={44} />
+              <div>
+                <h1>{bidi(category.name)}</h1>
+                <p>{category.description || t.fallbackDescription}</p>
               </div>
-            </div>
-          </div>
-
-          <div>
-            <div className="page-category__label-row">
-              <span className="page-category__label-dot" />
-              <span className="page-category__label-text">Learning Path</span>
-            </div>
-            <h1 className="page-category__title">{category.name}</h1>
-            <p className="page-category__desc">
-              {category.description ||
-                "Master the core concepts and advanced techniques needed to excel in your technical interviews for this domain."}
-            </p>
-            <div className="page-category__actions">
-              <button type="button" onClick={handleStartJourney} className="page-category__btn page-category__btn--primary">
-                Start Journey <ArrowRight size={16} strokeWidth={3} />
+              <button type="button" onClick={handleStartJourney} className="btn">
+                {t.startFirst} <ArrowLeft size={18} aria-hidden />
               </button>
-              <button type="button" className="page-category__btn page-category__btn--secondary">
-                <BookOpen size={16} /> Library
-              </button>
-            </div>
-          </div>
-        </div>
+            </header>
 
-        <div className="page-category__section">
-          <div className="page-category__section-header">
-            <div className="page-category__section-title-row">
-              <div className="page-category__section-icon-wrap">
-                <Layers size={20} />
-              </div>
-              <h2 className="page-category__section-heading">Modules</h2>
-            </div>
-            <span className="page-category__section-badge">
-              {category.subCategories?.length || 0} modules
-            </span>
-          </div>
-          <div className="page-category__modules-grid">
-            {category.subCategories?.map((sub: SubCategory, idx: number) => (
-              <Link key={sub.id} href={`/subcategory/${sub.id}`} className="page-category__module-card">
-                <div>
-                  <div className="page-category__module-num">
-                    Module {String(idx + 1).padStart(2, "0")}
-                  </div>
-                  <h3 className="page-category__module-title">{sub.name}</h3>
-                  <span className="page-category__module-cta">
-                    Explore Module <ArrowRight size={12} strokeWidth={3} />
-                  </span>
-                </div>
-                <div className="page-category__module-deco">
-                  <Terminal size={120} />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
+            <div className="split">
+              <section aria-labelledby="modules-title" className="split__side">
+                <h2 id="modules-title" className="section-title">{t.modules}</h2>
+                {modules.length === 0 ? (
+                  <div className="empty"><p>{t.noModules}</p></div>
+                ) : (
+                  <ul className="rows">
+                    {modules.map((sub: SubCategory) => (
+                      <li key={sub.id}>
+                        <Link href={`/subcategory/${sub.id}`} className="row">
+                          <span className="row__main row__title">{bidi(sub.name)}</span>
+                          <ArrowLeft size={18} className="row__go" aria-hidden />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
 
-        <div className="page-category__section">
-          <div className="page-category__section-header">
-            <div className="page-category__section-title-row">
-              <div className="page-category__section-icon-wrap page-category__section-icon-wrap--accent">
-                <Terminal size={20} />
-              </div>
-              <h2 className="page-category__section-heading">Questions</h2>
+              <section aria-labelledby="questions-title" className="min-w-0">
+                <h2 id="questions-title" className="section-title">{counts.questions(questions.length)}</h2>
+                {questions.length === 0 ? (
+                  <div className="empty">
+                    <p>{t.pending}</p>
+                    <Link href="/questions" className="btn btn--sm btn--primary">{t.openBank}</Link>
+                  </div>
+                ) : (
+                  <ol className="rows">
+                    {questions.map((q, idx) => <QuestionRow key={q.id} question={q} number={idx + 1} show={["module"]} />)}
+                  </ol>
+                )}
+              </section>
             </div>
-            <span className="page-category__section-badge page-category__section-badge--accent">
-              {questions.length} questions
-            </span>
-          </div>
-          <div className="page-category__questions-list">
-            {questions.map((q, idx) => (
-              <Link key={q.id} href={`/question/${q.id}`} className="page-category__question-card">
-                <div className="page-category__question-inner">
-                  <div className="page-category__question-left">
-                    <div className="page-category__question-num">
-                      <span className="page-category__question-num-label">Ques</span>
-                      <span className="page-category__question-num-val">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <div className="page-category__question-meta">
-                      <span className="page-category__question-tag">{q.subCategoryName}</span>
-                      <h3 className="page-category__question-heading" dir={q.titleAr?.trim() ? "rtl" : "ltr"}>
-                        {q.titleAr?.trim() ? q.titleAr : q.title}
-                      </h3>
-                    </div>
-                  </div>
-                  <div className="page-category__question-right">
-                    <div className="page-category__question-hint">
-                      <span className="page-category__question-hint-label">Expert Insights Available</span>
-                      <span className="page-category__question-hint-sub">Mastery Check</span>
-                    </div>
-                    <div className="page-category__question-arrow">
-                      <ArrowRight size={20} strokeWidth={3} />
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-            {questions.length === 0 && (
-              <div className="page-category__empty-questions">
-                <p>Curating detailed challenges for this category.</p>
-                <p>Check back shortly for premium content.</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+          </>
+        )}
+      </main>
+      <SiteFooter />
     </div>
   );
 };

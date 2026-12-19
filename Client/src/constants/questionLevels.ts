@@ -9,10 +9,10 @@ export const QUESTION_LEVEL_VALUES: Record<QuestionLevel, number> = {
 };
 
 export const QUESTION_LEVELS: { value: QuestionLevel; label: string }[] = [
-  { value: 'Fresh', label: 'Fresh' },
-  { value: 'Junior', label: 'Junior' },
-  { value: 'MidLevel', label: 'Mid-Level' },
-  { value: 'Senior', label: 'Senior' },
+  { value: 'Fresh', label: 'حديث التخرج' },
+  { value: 'Junior', label: 'مبتدئ' },
+  { value: 'MidLevel', label: 'متوسط' },
+  { value: 'Senior', label: 'خبير' },
 ];
 
 export function getQuestionLevelLabel(level: QuestionLevel | string | number | null | undefined): string {
@@ -23,4 +23,11 @@ export function getQuestionLevelLabel(level: QuestionLevel | string | number | n
   }
   const found = QUESTION_LEVELS.find((l) => l.value === level);
   return found?.label ?? String(level);
+}
+
+/** 1 (Fresh) to 4 (Senior); 0 when unknown. Accepts the API's enum name or number. */
+export function getQuestionLevelRank(level: QuestionLevel | string | number | null | undefined): number {
+  if (level == null || level === '') return 0;
+  const value = typeof level === 'number' ? level : QUESTION_LEVEL_VALUES[level as QuestionLevel];
+  return value == null ? 0 : value + 1;
 }

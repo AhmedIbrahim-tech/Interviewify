@@ -1,3 +1,5 @@
+using Application.Common;
+using Microsoft.AspNetCore.Mvc;
 using API.Services;
 using Application;
 using Application.Interfaces;
@@ -16,6 +18,8 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory =
+    _ => new BadRequestObjectResult(ApiResult<object>.Failure(Messages.ValidationFailed)));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

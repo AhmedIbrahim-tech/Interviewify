@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { siteConfig } from "@/config/site";
+import { arabic, body, display } from "./fonts";
 
 export const metadata: Metadata = {
   title: siteConfig.fullTitle,
@@ -10,13 +10,14 @@ export const metadata: Metadata = {
   icons: siteConfig.icons,
   openGraph: {
     title: siteConfig.seoTitle,
-    description: "Full-stack interview prep platform for .NET Core developers — categories, subcategories & curated Q&A.",
+    description: siteConfig.description,
+    locale: "ar_AR",
     images: [siteConfig.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.seoTitle,
-    description: "Full-stack interview prep platform for .NET Core developers.",
+    description: siteConfig.description,
     images: [siteConfig.ogImage],
   },
 };
@@ -27,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className={`${display.variable} ${body.variable} ${arabic.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

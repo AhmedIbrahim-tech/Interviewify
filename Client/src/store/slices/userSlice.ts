@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { User, CreateUserDto, UpdateUserDto } from '@/types/user';
-import { userService } from '@/services/userService';
+import { userService } from '@/services/userService';
+import { errors } from '@/i18n/ar/common';
 
 interface UserState {
     items: User[];
@@ -22,7 +23,7 @@ export const fetchUsers = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to fetch candidates');
+            return rejectWithValue(error.response?.data?.message || errors.fetchUsers);
         }
     }
 );
@@ -35,7 +36,7 @@ export const addUser = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to create candidate');
+            return rejectWithValue(error.response?.data?.message || errors.createUser);
         }
     }
 );
@@ -48,7 +49,7 @@ export const editUser = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to update candidate');
+            return rejectWithValue(error.response?.data?.message || errors.updateUser);
         }
     }
 );
@@ -61,7 +62,7 @@ export const removeUser = createAsyncThunk(
             if (response.isSuccess) return id;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to delete candidate');
+            return rejectWithValue(error.response?.data?.message || errors.deleteUser);
         }
     }
 );
@@ -74,7 +75,7 @@ export const toggleUserStatus = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to toggle status');
+            return rejectWithValue(error.response?.data?.message || errors.toggleStatus);
         }
     }
 );

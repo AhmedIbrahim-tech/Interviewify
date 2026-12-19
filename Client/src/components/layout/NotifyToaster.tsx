@@ -13,7 +13,10 @@ export function NotifyToaster() {
   return (
     <Toaster
       theme={theme}
-      position="bottom-right"
+      position="bottom-left"
+      dir="rtl"
+      containerAriaLabel="الإشعارات"
+      toastOptions={{ closeButtonAriaLabel: "إغلاق" }}
       expand={false}
       richColors={false}
       closeButton

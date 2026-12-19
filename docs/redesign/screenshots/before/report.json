@@ -1,0 +1,563 @@
+[
+ {
+  "name": "home",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/",
+  "logs": [],
+  "axe": [
+   "button-name x6 e.g. section:nth-child(1) > .page-home__grid > .group.bg-\\[var\\(--card\\)\\].rounded-2xl:nth-child(1) > .p-6.flex-col.flex-1 > .gap-3.pt-4.border-t > .w-10.hover\\:bg-\\[var\\(--surface\\)\\].h-10",
+   "color-contrast x20 e.g. .page-home__logo-link > .page-home__brand > .page-home__brand-accent | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 13.5pt"
+  ]
+ },
+ {
+  "name": "home",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/",
+  "logs": [],
+  "axe": [
+   "button-name x6 e.g. section:nth-child(1) > .page-home__grid > .group.bg-\\[var\\(--card\\)\\].rounded-2xl:nth-child(1) > .p-6.flex-col.flex-1 > .gap-3.pt-4.border-t > .w-10.hover\\:bg-\\[var\\(--surface\\)\\].h-10",
+   "color-contrast x20 e.g. .page-home__logo-link > .page-home__brand > .page-home__brand-accent | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 13.5pt"
+  ]
+ },
+ {
+  "name": "questions",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/questions",
+  "logs": [],
+  "axe": [
+   "color-contrast x1 e.g. .page-questions-bank__tab--active | Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt"
+  ]
+ },
+ {
+  "name": "questions",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/questions",
+  "logs": [],
+  "axe": [
+   "color-contrast x1 e.g. .page-questions-bank__tab--active | Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt"
+  ]
+ },
+ {
+  "name": "category",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/category/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x28 e.g. .page-category__label-text | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 8.3pt "
+  ]
+ },
+ {
+  "name": "category",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/category/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x28 e.g. .page-category__label-text | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 8.3pt "
+  ]
+ },
+ {
+  "name": "module",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/subcategory/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x2 e.g. .page-subcategory__label-text | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 7.5pt "
+  ]
+ },
+ {
+  "name": "module",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/subcategory/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x2 e.g. .page-subcategory__label-text | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 7.5pt "
+  ]
+ },
+ {
+  "name": "question",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/question/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x3 e.g. .page-question__article-label | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 8.3pt "
+  ]
+ },
+ {
+  "name": "question",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/question/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x4 e.g. .page-question__mobile-step-label | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 7.5pt ",
+   "scrollable-region-focusable x1 e.g. .page-question__answer-body"
+  ]
+ },
+ {
+  "name": "login",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/login",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .right-4",
+   "color-contrast x4 e.g. .inline-flex | Element has insufficient color contrast of 4.46 (foreground color: #6366f1, background color: #ffffff, font size: 8.3pt "
+  ]
+ },
+ {
+  "name": "login",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/login",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .right-4",
+   "color-contrast x3 e.g. .hover\\:text-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 4.26 (foreground color: #6366f1, background color: #f8fafc, font size: 9.0pt "
+  ]
+ },
+ {
+  "name": "notfound",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/nope",
+  "logs": [],
+  "axe": [
+   "color-contrast x2 e.g. .page-not-found__btn--primary | Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt"
+  ]
+ },
+ {
+  "name": "notfound",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/nope",
+  "logs": [],
+  "axe": [
+   "color-contrast x2 e.g. .page-not-found__btn--primary | Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt"
+  ]
+ },
+ {
+  "name": "dash",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/dashboard",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .p-2\\.5.transition-colors.relative",
+   "color-contrast x9 e.g. .text-\\[var\\(--primary\\)\\].bg-\\[var\\(--primary-light\\)\\][href$=\"dashboard\"] > span | Element has insufficient color contrast of 3.99 (foreground color: #6366f1, background color: #eef2ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/dashboard",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .lg\\:hidden.p-1\\.5",
+   "color-contrast x7 e.g. .page-dashboard__card-link | Element has insufficient color contrast of 4.46 (foreground color: #6366f1, background color: #ffffff, font size: 9.0pt "
+  ]
+ },
+ {
+  "name": "dash-categories",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/dashboard/categories",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .p-2\\.5.relative.transition-colors",
+   "color-contrast x16 e.g. a[href$=\"categories\"] > span | Element has insufficient color contrast of 3.99 (foreground color: #6366f1, background color: #eef2ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash-categories",
+  "w": 390,
+  "theme": "light",
+  "overflow": 267,
+  "url": "/dashboard/categories",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .lg\\:hidden.p-1\\.5.hover\\:bg-\\[var\\(--surface-elevated\\)\\]",
+   "color-contrast x14 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash-questions",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/dashboard/questions",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .transition-colors.relative.p-2\\.5",
+   "color-contrast x23 e.g. a[href$=\"questions\"] > span | Element has insufficient color contrast of 3.99 (foreground color: #6366f1, background color: #eef2ff, font size: 9.8pt ",
+   "select-name x4 e.g. .min-w-\\[130px\\]:nth-child(1)"
+  ]
+ },
+ {
+  "name": "dash-questions",
+  "w": 390,
+  "theme": "light",
+  "overflow": 435,
+  "url": "/dashboard/questions",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .lg\\:hidden.p-1\\.5.hover\\:bg-\\[var\\(--surface-elevated\\)\\]",
+   "color-contrast x21 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 9.8pt ",
+   "select-name x4 e.g. .min-w-\\[130px\\]:nth-child(1)"
+  ]
+ },
+ {
+  "name": "dash-users",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/dashboard/users",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .p-2\\.5.transition-colors.relative",
+   "color-contrast x6 e.g. a[href$=\"users\"] > span | Element has insufficient color contrast of 3.99 (foreground color: #6366f1, background color: #eef2ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash-users",
+  "w": 390,
+  "theme": "light",
+  "overflow": 325,
+  "url": "/dashboard/users",
+  "logs": [],
+  "axe": [
+   "button-name x5 e.g. .lg\\:hidden.p-1\\.5.hover\\:bg-\\[var\\(--surface-elevated\\)\\]",
+   "color-contrast x4 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash-settings",
+  "w": 1440,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/dashboard/settings",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .p-2\\.5.relative.transition-colors",
+   "color-contrast x4 e.g. .text-\\[var\\(--primary\\)\\] > span | Element has insufficient color contrast of 3.99 (foreground color: #6366f1, background color: #eef2ff, font size: 9.8pt ",
+   "label x2 e.g. input[value=\"Ahmed Eprahim\"]"
+  ]
+ },
+ {
+  "name": "dash-settings",
+  "w": 390,
+  "theme": "light",
+  "overflow": 0,
+  "url": "/dashboard/settings",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .lg\\:hidden.p-1\\.5.text-\\[var\\(--text-muted\\)\\]",
+   "color-contrast x2 e.g. .page-settings__tab | Element has insufficient color contrast of 4.46 (foreground color: #6366f1, background color: #ffffff, font size: 9.8pt ",
+   "label x2 e.g. input[value=\"Ahmed Eprahim\"]"
+  ]
+ },
+ {
+  "name": "home",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/",
+  "logs": [],
+  "axe": [
+   "button-name x6 e.g. section:nth-child(1) > .page-home__grid > .group.bg-\\[var\\(--card\\)\\].rounded-2xl:nth-child(1) > .p-6.flex-col.flex-1 > .gap-3.pt-4.border-t > .w-10.hover\\:bg-\\[var\\(--surface\\)\\].h-10",
+   "color-contrast x13 e.g. .page-home__btn-signin | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.0pt "
+  ]
+ },
+ {
+  "name": "home",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/",
+  "logs": [],
+  "axe": [
+   "button-name x6 e.g. section:nth-child(1) > .page-home__grid > .group.bg-\\[var\\(--card\\)\\].rounded-2xl:nth-child(1) > .p-6.flex-col.flex-1 > .gap-3.pt-4.border-t > .w-10.hover\\:bg-\\[var\\(--surface\\)\\].h-10",
+   "color-contrast x13 e.g. .page-home__btn-signin | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.0pt "
+  ]
+ },
+ {
+  "name": "questions",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/questions",
+  "logs": [],
+  "axe": [
+   "color-contrast x1 e.g. .page-questions-bank__tab--active | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 10.5pt"
+  ]
+ },
+ {
+  "name": "questions",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/questions",
+  "logs": [],
+  "axe": [
+   "color-contrast x1 e.g. .page-questions-bank__tab--active | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 10.5pt"
+  ]
+ },
+ {
+  "name": "category",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/category/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x5 e.g. .page-category__btn--primary | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.0pt "
+  ]
+ },
+ {
+  "name": "category",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/category/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x5 e.g. .page-category__btn--primary | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.0pt "
+  ]
+ },
+ {
+  "name": "module",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/subcategory/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x1 e.g. .page-subcategory__level-chip--active | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "module",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/subcategory/1",
+  "logs": [],
+  "axe": [
+   "color-contrast x1 e.g. .page-subcategory__level-chip--active | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "question",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/question/1",
+  "logs": [],
+  "axe": []
+ },
+ {
+  "name": "question",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/question/1",
+  "logs": [],
+  "axe": [
+   "scrollable-region-focusable x1 e.g. .page-question__answer-body"
+  ]
+ },
+ {
+  "name": "login",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/login",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .right-4",
+   "color-contrast x1 e.g. .page-login__submit > span | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 11.3pt"
+  ]
+ },
+ {
+  "name": "login",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/login",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .right-4",
+   "color-contrast x1 e.g. .page-login__submit > span | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 11.3pt"
+  ]
+ },
+ {
+  "name": "notfound",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/nope",
+  "logs": [],
+  "axe": [
+   "color-contrast x1 e.g. .page-not-found__btn--primary | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 10.5pt"
+  ]
+ },
+ {
+  "name": "notfound",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/nope",
+  "logs": [],
+  "axe": [
+   "color-contrast x1 e.g. .page-not-found__btn--primary | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 10.5pt"
+  ]
+ },
+ {
+  "name": "dash",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/dashboard",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .p-2\\.5.transition-colors.relative"
+  ]
+ },
+ {
+  "name": "dash",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/dashboard",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .lg\\:hidden.p-1\\.5"
+  ]
+ },
+ {
+  "name": "dash-categories",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/dashboard/categories",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .p-2\\.5.relative.transition-colors",
+   "color-contrast x1 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash-categories",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 267,
+  "url": "/dashboard/categories",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .lg\\:hidden.p-1\\.5.hover\\:bg-\\[var\\(--surface-elevated\\)\\]",
+   "color-contrast x1 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash-questions",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/dashboard/questions",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .transition-colors.relative.p-2\\.5",
+   "color-contrast x1 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.8pt ",
+   "select-name x4 e.g. .min-w-\\[130px\\]:nth-child(1)"
+  ]
+ },
+ {
+  "name": "dash-questions",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 435,
+  "url": "/dashboard/questions",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .lg\\:hidden.p-1\\.5.hover\\:bg-\\[var\\(--surface-elevated\\)\\]",
+   "color-contrast x1 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.8pt ",
+   "select-name x4 e.g. .min-w-\\[130px\\]:nth-child(1)"
+  ]
+ },
+ {
+  "name": "dash-users",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/dashboard/users",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .p-2\\.5.transition-colors.relative",
+   "color-contrast x1 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash-users",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 325,
+  "url": "/dashboard/users",
+  "logs": [],
+  "axe": [
+   "button-name x5 e.g. .lg\\:hidden.p-1\\.5.hover\\:bg-\\[var\\(--surface-elevated\\)\\]",
+   "color-contrast x1 e.g. .hover\\:bg-\\[var\\(--primary-hover\\)\\] | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 9.8pt "
+  ]
+ },
+ {
+  "name": "dash-settings",
+  "w": 1440,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/dashboard/settings",
+  "logs": [],
+  "axe": [
+   "button-name x1 e.g. .p-2\\.5.relative.transition-colors",
+   "color-contrast x1 e.g. .page-settings__submit | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 10.5pt",
+   "label x2 e.g. input[value=\"Ahmed Eprahim\"]"
+  ]
+ },
+ {
+  "name": "dash-settings",
+  "w": 390,
+  "theme": "dark",
+  "overflow": 0,
+  "url": "/dashboard/settings",
+  "logs": [],
+  "axe": [
+   "button-name x3 e.g. .lg\\:hidden.p-1\\.5.text-\\[var\\(--text-muted\\)\\]",
+   "color-contrast x1 e.g. .page-settings__submit | Element has insufficient color contrast of 3.12 (foreground color: #ffffff, background color: #7c86ff, font size: 10.5pt",
+   "label x2 e.g. input[value=\"Ahmed Eprahim\"]"
+  ]
+ }
+]

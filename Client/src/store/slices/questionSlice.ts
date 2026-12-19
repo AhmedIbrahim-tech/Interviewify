@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Question, CreateQuestionDto, UpdateQuestionDto } from '@/types/question';
-import { questionService } from '@/services/questionService';
+import { questionService } from '@/services/questionService';
+import { errors } from '@/i18n/ar/common';
 
 interface QuestionState {
     items: Question[];
@@ -14,19 +15,25 @@ const initialState: QuestionState = {
     error: null,
 };
 
-/** Fetches first page of questions (up to 500). Backend returns paged list; we store items for dashboard. */
+/**
+ * Fetches the question list for the dashboard. The API caps a page at 100, so follow the pages,
+ * and stop when a page brings nothing new: today the API ignores the paging parameters on this route.
+ */
 export const fetchQuestions = createAsyncThunk(
     'questions/fetchAll',
     async (_, { rejectWithValue }) => {
         try {
-            const response = await questionService.getQuestionsPaged({ page: 1, pageSize: 500 });
-            if (response.isSuccess && response.data?.items) {
-                const items = response.data.items.map((li) => ({ ...li, answer: '', answerAr: null })) as Question[];
-                return items;
+            const byId = new Map<Question['id'], Question>();
+            for (let page = 1; ; page++) {
+                const response = await questionService.getQuestionsPaged({ page, pageSize: 100 });
+                if (!response.isSuccess || !response.data?.items) return rejectWithValue(response.message);
+                const before = byId.size;
+                // List items carry no answers; load the question by id before showing or editing it.
+                for (const li of response.data.items) byId.set(li.id, { ...li, answer: '', answerAr: null } as Question);
+                if (byId.size === before || byId.size >= response.data.totalCount) return [...byId.values()];
             }
-            return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to fetch questions');
+            return rejectWithValue(error.response?.data?.message || errors.fetchQuestions);
         }
     }
 );
@@ -39,7 +46,7 @@ export const addQuestion = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to create question');
+            return rejectWithValue(error.response?.data?.message || errors.createQuestion);
         }
     }
 );
@@ -52,7 +59,7 @@ export const editQuestion = createAsyncThunk(
             if (response.isSuccess) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to update question');
+            return rejectWithValue(error.response?.data?.message || errors.updateQuestion);
         }
     }
 );
@@ -65,7 +72,7 @@ export const removeQuestion = createAsyncThunk(
             if (response.isSuccess) return id;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to delete question');
+            return rejectWithValue(error.response?.data?.message || errors.deleteQuestion);
         }
     }
 );
@@ -78,7 +85,7 @@ export const toggleQuestionStatus = createAsyncThunk(
             if (response.isSuccess && response.data) return response.data;
             return rejectWithValue(response.message);
         } catch (error: any) {
-            return rejectWithValue(error.response?.data?.message || 'Failed to toggle status');
+            return rejectWithValue(error.response?.data?.message || errors.toggleStatus);
         }
     }
 );

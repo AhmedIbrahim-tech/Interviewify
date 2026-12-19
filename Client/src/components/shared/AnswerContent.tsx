@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown from "react-markdown";
+import { common } from "@/i18n/ar/common";
+import { bidi } from "@/lib/bidi";
 
 export type AnswerContentLang = "en" | "ar";
 
@@ -16,7 +18,7 @@ interface AnswerContentProps {
   compact?: boolean;
 }
 
-const emptyPlaceholder = "No answer yet.";
+const emptyPlaceholder = common.noAnswer;
 
 /** Map common markdown language tags to short labels for the code block header. */
 const CODE_LANG_LABELS: Record<string, string> = {
@@ -36,9 +38,9 @@ const CODE_LANG_LABELS: Record<string, string> = {
 };
 
 function getCodeBlockLabel(className?: string | null): string {
-  if (!className) return "Code";
+  if (!className) return common.code;
   const match = className.match(/language-(\w+)/);
-  if (!match) return "Code";
+  if (!match) return common.code;
   const lang = match[1].toLowerCase();
   return CODE_LANG_LABELS[lang] ?? lang;
 }
@@ -49,11 +51,11 @@ function getCodeBlockLabel(className?: string | null): string {
  */
 export function AnswerContent({
   content,
-  lang = "en",
+  lang = "ar",
   className = "",
   compact = false,
 }: AnswerContentProps) {
-  const text = (content ?? "").trim() || emptyPlaceholder;
+  const text = bidi((content ?? "").trim()) || emptyPlaceholder;
   const isRtl = lang === "ar";
   const isPlaceholder = text === emptyPlaceholder;
 
@@ -90,7 +92,7 @@ export function AnswerContent({
               <li className="answer-content__li">{children}</li>
             ),
             pre: ({ children }) => {
-              let codeLabel = "Code";
+              let codeLabel = common.code;
               React.Children.forEach(children, (child) => {
                 if (React.isValidElement(child)) {
                   const props = child.props as { className?: string };
@@ -119,7 +121,7 @@ export function AnswerContent({
                 );
               }
               return (
-                <code className="answer-content__code" {...rest}>
+                <code className="answer-content__code" dir="ltr" {...rest}>
                   {children}
                 </code>
               );

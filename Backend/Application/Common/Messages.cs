@@ -18,12 +18,12 @@ public static class Messages
     public const string CategoryNotFound = "لم يتم العثور على التصنيف المطلوب.";
     public const string QuestionNotFound = "لم يتم العثور على السؤال المطلوب.";
     public const string QuestionExampleNotFound = "لم يتم العثور على المثال التطبيقي المطلوب.";
-    public const string ModuleNotFound = "لم يتم العثور على الوحدة المطلوبة.";
+    public const string ModuleNotFound = "لم يتم العثور على الموضوع المطلوب.";
     public const string ResourceNotFound = "العنوان المطلوب غير موجود.";
 
     // Conflicts
-    public const string CategoryHasModules = "لا يمكن حذف هذا التصنيف لأنه يحتوي على وحدات. احذف وحداته أولًا.";
-    public const string ModuleHasQuestions = "لا يمكن حذف هذه الوحدة لأنها تحتوي على أسئلة. انقل الأسئلة أو احذفها أولًا.";
+    public const string CategoryHasModules = "لا يمكن حذف هذا التصنيف لأنه يحتوي على موضوعات. احذف موضوعاته أولًا.";
+    public const string ModuleHasQuestions = "لا يمكن حذف هذا الموضوع لأنه يحتوي على أسئلة. انقل الأسئلة أو احذفها أولًا.";
     public const string EmailTaken = "يوجد مستخدم مسجل بهذا البريد الإلكتروني.";
     public const string CannotDeleteSelf = "لا يمكنك حذف حسابك الذي تستخدمه الآن.";
     public const string CannotSuspendSelf = "لا يمكنك إيقاف حسابك الذي تستخدمه الآن.";
@@ -36,7 +36,7 @@ public static class Messages
     public const string InvalidValue = "قيمة غير صالحة.";
     public const string InvalidRole = "يجب أن يكون الدور Admin أو User.";
     public const string WrongCurrentPassword = "كلمة المرور الحالية غير صحيحة.";
-    public const string ModuleNotInCategory = "الوحدة المختارة لا تتبع هذا التصنيف.";
+    public const string ModuleNotInCategory = "الموضوع المختار لا يتبع هذا التصنيف.";
 
     // Files
     public const string FileRequired = "اختر ملفًا لرفعه.";
@@ -65,9 +65,9 @@ public static class Messages
     public const string CategoryShown = "أصبح التصنيف ظاهرًا للقراء.";
     public const string CategoryHidden = "تم إخفاء التصنيف.";
     public const string CategoryDeleted = "تم حذف التصنيف.";
-    public const string ModuleCreated = "تمت إضافة الوحدة بنجاح.";
-    public const string ModuleUpdated = "تم تحديث الوحدة بنجاح.";
-    public const string ModuleDeleted = "تم حذف الوحدة.";
+    public const string ModuleCreated = "تمت إضافة الموضوع بنجاح.";
+    public const string ModuleUpdated = "تم تحديث الموضوع بنجاح.";
+    public const string ModuleDeleted = "تم حذف الموضوع.";
     public const string UserCreated = "تمت إضافة المستخدم بنجاح.";
     public const string UserUpdated = "تم تحديث بيانات المستخدم بنجاح.";
     public const string UserActivated = "تم تفعيل الحساب.";

@@ -16,12 +16,16 @@ export class ApiError extends Error {
 }
 
 const BY_STATUS: Record<number, string> = {
+    400: errors.badRequest,
     401: errors.unauthorized,
     403: errors.forbidden,
     404: errors.notFound,
     409: errors.conflict,
     413: errors.tooLarge,
     415: errors.unsupported,
+    422: errors.validationFailed,
+    429: errors.rateLimited,
+    503: errors.serviceUnavailable,
 };
 
 /** Server text is shown only when it is Arabic; framework or proxy English never reaches the reader. */
@@ -34,7 +38,11 @@ function fromBody(body: unknown, status: number | undefined, fallback: string): 
     for (const item of validationErrors ?? []) {
         if (item?.name && !(item.name in fields)) fields[item.name] = item.description;
     }
-    const statusText = status === undefined ? undefined : status >= 500 ? errors.server : BY_STATUS[status];
+    const statusText = status === undefined
+        ? undefined
+        : status === 400 && fallback !== errors.generic
+            ? undefined
+            : BY_STATUS[status] ?? (status >= 500 ? errors.server : undefined);
     return new ApiError(arabic(message) ?? statusText ?? fallback, status, code ?? undefined, fields);
 }
 

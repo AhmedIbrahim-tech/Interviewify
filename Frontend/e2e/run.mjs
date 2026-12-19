@@ -22,7 +22,7 @@ const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 
-const seeder = fs.readFileSync(path.join(ROOT, 'Backend/Infrastructure/Data/DbSeeder.cs'), 'utf8');
+const seeder = fs.readFileSync(path.join(ROOT, 'Backend/Infrastructure/Data/Seeding/DbSeeder.cs'), 'utf8');
 const ADMIN = { email: 'admin@interviewify.local', password: seeder.match(/HashPassword\("([^"]+)"\)/)[1] };
 
 async function until(check, label, timeout = 15000) {

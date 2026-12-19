@@ -20,4 +20,19 @@ describe('CustomSelect', () => {
         expect(trigger.hasAttribute('disabled')).toBe(true);
         expect(screen.getByRole('alert').textContent).toBe('اختر التصنيف');
     });
+    it('supports keyboard navigation and typeahead in short lists', () => {
+        render(<CustomSelect label="التقنية" value="" onChange={vi.fn()}
+            options={[{ value: 'csharp', label: 'C#' }, { value: 'sql', label: 'SQL' }, { value: 'ef', label: 'EF Core' }]} />);
+        const options = screen.getAllByRole('option', { hidden: true });
+        const focusSpies = options.map((opt) => vi.spyOn(opt, 'focus'));
+
+        fireEvent.keyDown(options[0], { key: 'ArrowDown' });
+        expect(focusSpies[0]).toHaveBeenCalledTimes(1);
+
+        fireEvent.keyDown(options[0], { key: 'End' });
+        expect(focusSpies[2]).toHaveBeenCalledTimes(1);
+
+        fireEvent.keyDown(options[0], { key: 's' });
+        expect(focusSpies[1]).toHaveBeenCalledTimes(1);
+    });
 });

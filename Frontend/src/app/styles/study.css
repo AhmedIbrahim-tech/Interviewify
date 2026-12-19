@@ -50,7 +50,7 @@
   .session__tally dd { font-family: var(--stack-display); font-weight: 800; font-size: 2rem; }
 }
 
-.code-token--keyword { color: var(--mint-deep); font-weight: 800; }
-.code-token--string { color: var(--coral-deep); }
-.code-token--number { color: var(--mint-deep); }
-.code-token--comment { color: var(--ink-3); font-style: italic; }
+.answer-content__code-wrap .code-token--keyword { color: #6ff0c2; font-weight: 800; }
+.answer-content__code-wrap .code-token--string { color: #ff9db0; }
+.answer-content__code-wrap .code-token--number { color: #ffe566; }
+.answer-content__code-wrap .code-token--comment { color: #ada3ac; font-style: italic; }

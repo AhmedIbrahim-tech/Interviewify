@@ -4,7 +4,7 @@
  */
 import type { QuestionLevel } from '@/shared/constants/questionLevels';
 import type { Category, SubCategory, UpdateCategoryPayload, UpdateModulePayload } from '@/shared/types/category';
-import type { CreateQuestionDto, Question, QuestionExample, QuestionExampleInput, QuestionExampleType, UpdateQuestionDto } from '@/shared/types/question';
+import type { CreateQuestionDto, Question, QuestionExample, QuestionExampleInput, QuestionExampleType, QuestionReference, QuestionReferenceInput, UpdateQuestionDto } from '@/shared/types/question';
 import type { UpdateUserDto, User } from '@/shared/types/user';
 
 export interface UserForm {
@@ -106,7 +106,35 @@ export const toQuestionForm = (q: Question): QuestionForm => ({
     isActive: q.isActive,
 });
 
-export const questionCreate = (form: QuestionForm, examples?: QuestionExampleForm[]): CreateQuestionDto => ({
+export interface QuestionReferenceForm {
+    key: string;
+    id?: number;
+    title: string;
+    url: string;
+    displayOrder: number;
+}
+
+export const toQuestionReferenceForm = (r: QuestionReference, idx = 0): QuestionReferenceForm => ({
+    key: `ref-${r.id}`,
+    id: r.id,
+    title: r.title,
+    url: r.url,
+    displayOrder: r.displayOrder > 0 ? r.displayOrder : idx + 1,
+});
+
+export const mapReferencesPayload = (refs: QuestionReferenceForm[]): QuestionReferenceInput[] =>
+    refs.map((r, idx) => ({
+        ...(r.id ? { id: r.id } : {}),
+        title: r.title.trim(),
+        url: r.url.trim(),
+        displayOrder: idx + 1,
+    }));
+
+export const questionCreate = (
+    form: QuestionForm,
+    examples?: QuestionExampleForm[],
+    references?: QuestionReferenceForm[],
+): CreateQuestionDto => ({
     titleAr: form.titleAr,
     answerAr: form.answerAr,
     level: form.level,
@@ -114,11 +142,18 @@ export const questionCreate = (form: QuestionForm, examples?: QuestionExampleFor
     categoryId: Number(form.categoryId),
     subCategoryId: Number(form.subCategoryId),
     ...(examples && examples.length > 0 ? { examples: mapExamplesPayload(examples) } : {}),
+    ...(references && references.length > 0 ? { references: mapReferencesPayload(references) } : {}),
 });
 
 /** `loaded` is the full record: the editor never opens without it, so no answer is sent that was not read. */
-export const questionUpdate = (form: QuestionForm, loaded: Question, examples?: QuestionExampleForm[]): UpdateQuestionDto => ({
+export const questionUpdate = (
+    form: QuestionForm,
+    loaded: Question,
+    examples?: QuestionExampleForm[],
+    references?: QuestionReferenceForm[],
+): UpdateQuestionDto => ({
     ...questionCreate(form),
     version: loaded.version,
     ...(examples !== undefined ? { examples: mapExamplesPayload(examples) } : {}),
+    ...(references !== undefined ? { references: mapReferencesPayload(references) } : {}),
 });

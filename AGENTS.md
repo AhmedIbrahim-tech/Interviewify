@@ -49,6 +49,14 @@ The architecture follows `D:\Projects\MasterTemplate` where it fits this product
 - Never weaken a test or suppress a diagnostic to make a check pass.
 - No push or deployment without the owner's explicit approval.
 
+### Verification Strategy & Usage Optimization (Permanent Rule)
+
+- **Task-level:** Run only targeted tests/checks relevant to the changed functionality; do not automatically re-run the entire suite after every minor change.
+- **Batch-level:** Group related tasks into logical batches, then run comprehensive checks (backend/frontend builds & tests, TypeScript, ESLint, E2E/regression) once per batch without duplicating already-passing runs.
+- **Visual & Impeccable:** Group related visual changes before running Impeccable (`doctor`, `audit`, `critique`) and capturing representative screenshots; avoid redundant browser sessions.
+- **Status accuracy:** Use `IMPLEMENTED` when code is complete but verification is pending, and `VERIFIED` only after all applicable checks pass with recorded evidence; explicitly record deferred checks.
+- **Final delivery gate:** Run one comprehensive verification cycle (builds, full tests, E2E/regression, security/dependency audits, DB migration check, accessibility, responsive light/dark, Impeccable, final screenshots) before delivery, with Repository Cleanup (`T30`) as the final task.
+
 ## MasterTemplate rules adopted vs. preserved Interviewify choices
 
 The owner approved full architectural alignment with `D:\Projects\MasterTemplate` (strictly read-only reference), preserving Interviewify's .NET 10, React 19.3.1, Next.js 16.5.3, pnpm, Arabic-only RTL, Ink & Cream UI/UX, and JWT + BCrypt auth stack:

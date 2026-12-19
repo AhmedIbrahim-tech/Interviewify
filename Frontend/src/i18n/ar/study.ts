@@ -16,7 +16,7 @@ export const practice = {
   loadFailed: "تعذر تجهيز الجلسة.",
   emptyTitle: "لا توجد أسئلة في هذه الجلسة",
   emptyReview: "ليس لديك أسئلة تحتاج مراجعة الآن.",
-  emptyText: "اختر موضوعًا أو وحدة لتتدرّب عليها.",
+  emptyText: "اختر تصنيفًا أو موضوعًا لتتدرّب عليه.",
   pickTopic: "اختر موضوعًا",
   doneTitle: "انتهت الجلسة",
   doneText: (n: number) => `الأسئلة التي قيّمتها في هذه الجلسة: ${n}.`,
@@ -28,7 +28,7 @@ export const practice = {
 };
 
 export const study = {
-  practiseModule: "تدرّب على هذه الوحدة",
+  practiseModule: "تدرّب على هذا الموضوع",
   practiseTopic: "تدرّب على هذا الموضوع",
   openAll: "افتح كل الإجابات",
   closeAll: "أغلق كل الإجابات",

@@ -19,7 +19,7 @@ public static class FieldNames
         ["Answer"] = "الإجابة بالإنجليزية",
         ["AnswerAr"] = "الإجابة",
         ["CategoryId"] = "التصنيف",
-        ["SubCategoryId"] = "الوحدة",
+        ["SubCategoryId"] = "الموضوع",
         ["Level"] = "المستوى",
         ["DisplayOrder"] = "ترتيب العرض",
         ["Explanation"] = "الشرح",

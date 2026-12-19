@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, LucideIcon } from 'lucide-react';
 import { common } from '@/i18n/ar/common';
 
@@ -29,21 +29,40 @@ export function CustomSelect({ options, value, onChange, placeholder = common.se
     const [search, setSearch] = useState('');
     const selected = options.find(option => String(option.value) === String(value));
     const filtered = options.filter(option => option.label.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
+
+    const positionPopup = useCallback(() => {
+        const button = trigger.current;
+        const panel = popup.current;
+        if (!button || !panel) return;
+        const rect = button.getBoundingClientRect();
+        const below = window.innerHeight - rect.bottom - 12;
+        const above = rect.top - 12;
+        const height = Math.max(120, Math.min(320, Math.max(below, above)));
+        panel.style.width = `${Math.min(rect.width, window.innerWidth - 24)}px`;
+        panel.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - rect.width - 12))}px`;
+        panel.style.top = `${below >= Math.min(320, above) ? rect.bottom + 6 : Math.max(12, rect.top - height - 6)}px`;
+        panel.style.maxHeight = `${height}px`;
+    }, []);
+
+    useEffect(() => {
+        if (!open) return;
+        const update = () => positionPopup();
+        window.addEventListener('resize', update);
+        window.addEventListener('scroll', update, true);
+        return () => {
+            window.removeEventListener('resize', update);
+            window.removeEventListener('scroll', update, true);
+        };
+    }, [open, positionPopup]);
+
     const close = () => { popup.current?.hidePopover?.(); trigger.current?.focus(); };
     const show = () => {
         const button = trigger.current;
         const panel = popup.current;
         if (!button || !panel || disabled) return;
         setSearch('');
-        const rect = button.getBoundingClientRect();
-        const below = window.innerHeight - rect.bottom - 12;
-        const above = rect.top - 12;
-        const height = Math.min(320, Math.max(below, above));
-        panel.style.width = `${Math.min(rect.width, window.innerWidth - 24)}px`;
-        panel.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - rect.width - 12))}px`;
-        panel.style.top = `${below >= Math.min(320, above) ? rect.bottom + 6 : Math.max(12, rect.top - height - 6)}px`;
-        panel.style.maxHeight = `${height}px`;
-        panel.showPopover();
+        positionPopup();
+        panel.showPopover?.();
         requestAnimationFrame(() => {
             (panel.querySelector<HTMLInputElement>('input') ?? panel.querySelector<HTMLButtonElement>('[aria-selected="true"]:not(:disabled)') ?? panel.querySelector<HTMLButtonElement>('[role="option"]:not(:disabled)'))?.focus();
         });
@@ -63,14 +82,22 @@ export function CustomSelect({ options, value, onChange, placeholder = common.se
             onToggle={event => setOpen(event.newState === 'open')}
             onKeyDown={event => {
                 if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); return; }
-                if (event.key === 'Tab') { popup.current?.hidePopover(); return; }
+                if (event.key === 'Tab') { popup.current?.hidePopover?.(); return; }
                 const buttons = Array.from(popup.current?.querySelectorAll<HTMLButtonElement>('[role="option"]:not(:disabled)') ?? []);
+                if (!buttons.length) return;
                 const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
                 let next: number | undefined;
                 if (event.key === 'ArrowDown') next = (index + 1) % buttons.length;
-                if (event.key === 'ArrowUp') next = (index - 1 + buttons.length) % buttons.length;
-                if (event.key === 'Home' && event.target instanceof HTMLButtonElement) next = 0;
-                if (event.key === 'End' && event.target instanceof HTMLButtonElement) next = buttons.length - 1;
+                else if (event.key === 'ArrowUp') next = (index - 1 + buttons.length) % buttons.length;
+                else if (event.key === 'Home' && event.target instanceof HTMLButtonElement) next = 0;
+                else if (event.key === 'End' && event.target instanceof HTMLButtonElement) next = buttons.length - 1;
+                else if (!searchable && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    const char = event.key.toLocaleLowerCase();
+                    const ordered = index >= 0 ? [...buttons.slice(index + 1), ...buttons.slice(0, index + 1)] : buttons;
+                    const match = ordered.find(btn => (btn.textContent ?? '').trim().toLocaleLowerCase().startsWith(char));
+                    if (match) { event.preventDefault(); match.focus(); }
+                    return;
+                }
                 if (next !== undefined) { event.preventDefault(); buttons[next]?.focus(); }
             }}>
             {searchable && <input className="input" type="search" aria-label="البحث في الخيارات" placeholder="ابحث في الخيارات" value={search} onChange={event => setSearch(event.target.value)} />}

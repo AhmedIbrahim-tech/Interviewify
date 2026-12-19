@@ -53,8 +53,9 @@ export function QuestionFilters({ list: state }: { list: QuestionListState }) {
                 />
                 <CustomSelect
                     label={t.questions.module}
-                    options={[{ value: '', label: t.questions.allModules }, ...(categoryId ? subCategories.map((o) => ({ ...o, label: bidiSafe(o.label) })) : [])]}
-                    value={String(subCategoryId ?? '')}
+                    placeholder={t.questions.selectCategoryFirst}
+                    options={categoryId ? [{ value: '', label: t.questions.allModules }, ...subCategories.map((o) => ({ ...o, label: bidiSafe(o.label) }))] : []}
+                    value={categoryId ? String(subCategoryId ?? '') : ''}
                     onChange={(value) => setQuery({ subCategoryId: value })}
                     disabled={!categoryId}
                 />

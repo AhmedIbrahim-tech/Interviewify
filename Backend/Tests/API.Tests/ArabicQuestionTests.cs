@@ -1,4 +1,4 @@
-﻿using Infrastructure.Data;
+﻿using Infrastructure.Data.Seeding.Seeders;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 
@@ -38,7 +38,6 @@ public sealed class ArabicQuestionTests(ApiFixture api) : IClassFixture<ApiFixtu
         var before = await api.WithDbAsync(db => db.QuestionExamples.CountAsync());
         Assert.True(before >= 85);
         Assert.Equal(0, await api.WithDbAsync(db => QuestionExampleSeeder.SeedAsync(db)));
-        await DraftQuestionSeeder.SeedAsync(api.Services);
         Assert.Equal(0, await api.WithDbAsync(db => db.Questions.CountAsync(q => !q.Examples.Any())));
         var count = await api.WithDbAsync(db => db.QuestionExamples.CountAsync());
         Assert.Equal(0, await api.WithDbAsync(db => QuestionExampleSeeder.SeedAsync(db)));

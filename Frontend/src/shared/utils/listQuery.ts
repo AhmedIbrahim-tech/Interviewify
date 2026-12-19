@@ -50,9 +50,11 @@ export function readSort<T extends string>(params: Params, fields: readonly T[],
 
 /** The public question bank's filters. `level` is the API's enum number, 0 (Fresh) to 4 (Expert). */
 export function bankQuery(params: Params) {
+    const categoryId = readInt(params, 'categoryId');
     return {
         search: readSearch(params) || undefined,
-        categoryId: readInt(params, 'categoryId'),
+        categoryId,
+        subCategoryId: categoryId ? readInt(params, 'subCategoryId') : undefined,
         level: readInt(params, 'level', 0, 4),
         page: readPage(params),
         pageSize: DEFAULT_PAGE_SIZE,

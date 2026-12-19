@@ -6,10 +6,10 @@ import Link from "next/link";
 import { ArrowLeft, Search } from "lucide-react";
 import { SiteHeader } from "@/shared/layouts/SiteHeader";
 import { SiteFooter } from "@/shared/layouts/SiteFooter";
+import { EmptyState, InlineAlert } from "@/shared/components/states";
 import { TopicMap } from "@/modules/home/components/TopicMap";
 import { QUESTION_LEVELS, QUESTION_LEVEL_VALUES } from "@/shared/constants/questionLevels";
 import { LevelIcon } from "@/shared/components/LevelIcon";
-import { common } from "@/i18n/ar/common";
 import { home as t } from "@/i18n/ar/public";
 import { bidi } from "@/shared/utils/bidi";
 import { study } from "@/i18n/ar/study";
@@ -94,15 +94,9 @@ export default function HomeView() {
               {[1, 2].map((i) => <span key={i} className="skeleton h-32" />)}
             </div>
           ) : topics.error ? (
-            <div className="alert" role="alert">
-              <span>{t.loadFailed} {topics.error.message}</span>
-              <button type="button" className="btn btn--sm" onClick={topics.reload}>{common.retry}</button>
-            </div>
+            <InlineAlert title={t.loadFailed.replace(/:$/, "")} description={topics.error.message} onRetry={topics.reload} />
           ) : categories.length === 0 ? (
-            <div className="empty">
-              <h3>{t.emptyTitle}</h3>
-              <p>{t.emptyText}</p>
-            </div>
+            <EmptyState title={t.emptyTitle} description={t.emptyText} />
           ) : (
             <TopicMap categories={categories} query={search} />
           )}

@@ -6,11 +6,12 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { SiteHeader } from "@/shared/layouts/SiteHeader";
 import { SiteFooter } from "@/shared/layouts/SiteFooter";
+import { EmptyState, ErrorState } from "@/shared/components/states";
 import { QuestionRow } from "@/shared/components/QuestionRow";
 import { Pagination } from "@/shared/components/ui/Pagination";
 import { QUESTION_LEVELS, QUESTION_LEVEL_VALUES, getQuestionLevelLabel } from "@/shared/constants/questionLevels";
 import { common, counts } from "@/i18n/ar/common";
-import { bank as t } from "@/i18n/ar/public";
+import { bank as t, home } from "@/i18n/ar/public";
 import { bidi } from "@/shared/utils/bidi";
 import { MAX_SEARCH_LENGTH } from "@/shared/utils/listQuery";
 import { useQuestionBank } from "@/modules/questions/hooks/useQuestionBank";
@@ -48,7 +49,20 @@ export default function QuestionsBankView() {
           </div>
           <CustomSelect placeholder={t.topicFilter} value={query.categoryId ?? ""}
             options={[{ value: "", label: t.allTopics }, ...(topics.data ?? []).map(c => ({ value: String(c.id), label: bidi(c.name) }))]}
-            onChange={value => setQuery({ categoryId: String(value) })} />
+            onChange={value => setQuery({ categoryId: String(value), subCategoryId: null })} />
+          <CustomSelect
+            placeholder={query.categoryId ? home.allModules : common.selectCategoryFirst}
+            disabled={!query.categoryId}
+            value={query.categoryId ? String(query.subCategoryId ?? "") : ""}
+            options={query.categoryId
+              ? [
+                  { value: "", label: home.allModules },
+                  ...((topics.data ?? []).find((c) => String(c.id) === String(query.categoryId))?.subCategories ?? [])
+                    .map((s) => ({ value: String(s.id), label: bidi(s.name) })),
+                ]
+              : []}
+            onChange={value => setQuery({ subCategoryId: String(value) })}
+          />
         </form>
 
         <nav className="segmented" aria-label={common.filterByLevel}>
@@ -65,16 +79,13 @@ export default function QuestionsBankView() {
               {[1, 2, 3, 4, 5].map((i) => <span key={i} className="skeleton h-20" />)}
             </div>
           ) : result.error ? (
-            <div className="alert" role="alert">
-              <span>{result.error.message}</span>
-              <button type="button" className="btn btn--sm" onClick={result.reload}>{common.retry}</button>
-            </div>
+            <ErrorState title={t.loadFailed} description={result.error.message} onRetry={result.reload} />
           ) : !data || data.totalCount === 0 ? (
-            <div className="empty">
-              <h2>{t.emptyTitle}</h2>
-              <p>{t.emptyText}</p>
-              <Link href={pathname} className="btn btn--sm btn--primary">{t.showAll}</Link>
-            </div>
+            <EmptyState
+              title={t.emptyTitle}
+              description={t.emptyText}
+              action={<Link href={pathname} className="btn btn--sm btn--primary">{t.showAll}</Link>}
+            />
           ) : (
             <ol className="rows">
               {data.items.map((q, i) => (

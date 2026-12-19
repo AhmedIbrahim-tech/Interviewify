@@ -7,7 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Data/QuestionExamples.seed.json" />
+    <EmbeddedResource Include="Data/Seeding/SeedData/Examples/QuestionExamples.seed.json" />
+    <Content Include="Data\Seeding\SeedData\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

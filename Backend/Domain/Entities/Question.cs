@@ -18,4 +18,5 @@ public class Question
     public Category Category { get; set; } = null!;
     public SubCategory SubCategory { get; set; } = null!;
     public ICollection<QuestionExample> Examples { get; set; } = new List<QuestionExample>();
+    public ICollection<QuestionReference> References { get; set; } = new List<QuestionReference>();
 }

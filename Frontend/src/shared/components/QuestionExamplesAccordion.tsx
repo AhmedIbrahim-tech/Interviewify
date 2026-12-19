@@ -5,6 +5,7 @@ import { AlertTriangle, Briefcase, ChevronDown, Code2, Lightbulb } from "lucide-
 import type { QuestionExample, QuestionExampleType } from "@/shared/types/question";
 import { AnswerContent } from "@/shared/components/AnswerContent";
 import { bidi } from "@/shared/utils/bidi";
+import { formatExamplesCount } from "@/shared/utils/arabicPlural";
 import { reader as t } from "@/i18n/ar/public";
 
 const TYPE_META: Record<QuestionExampleType, { label: string; tone: string; Icon: React.ComponentType<{ size?: number; "aria-hidden"?: boolean }> }> = {
@@ -35,7 +36,7 @@ export function QuestionExamplesAccordion({ examples }: QuestionExamplesAccordio
     <section className="doc-examples" aria-labelledby={`${instanceId}-title`}>
       <div className="doc-examples__head">
         <h2 id={`${instanceId}-title`} className="doc-article__heading">{t.practicalExamples}</h2>
-        <span className="chip chip--muted tabular-nums">{examples.length}</span>
+        <span className="chip chip--muted tabular-nums">{formatExamplesCount(examples.length)}</span>
       </div>
 
       <div className="accordion">

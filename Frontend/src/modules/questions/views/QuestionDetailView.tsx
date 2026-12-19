@@ -17,6 +17,8 @@ import { ReviewToggle } from "@/shared/components/ReviewToggle";
 import { useQuestionReader } from "@/modules/questions/hooks/useQuestionReader";
 import { QuestionSidebar } from "@/modules/questions/components/QuestionSidebar";
 import { QuestionExamplesAccordion } from "@/shared/components/QuestionExamplesAccordion";
+import { QuestionReferencesList } from "@/shared/components/QuestionReferencesList";
+import { ErrorState } from "@/shared/components/states";
 
 const QuestionDetailView = () => {
   const {
@@ -47,10 +49,7 @@ const QuestionDetailView = () => {
       <div className="site">
         <SiteHeader />
         <main id="main" className="site-wrap site-wrap--narrow site-main">
-          <div className="alert" role="alert">
-            <span>{page.error.message}</span>
-            <button type="button" className="btn btn--sm" onClick={page.reload}>{common.retry}</button>
-          </div>
+          <ErrorState title={t.loadFailed} description={page.error.message} onRetry={page.reload} />
         </main>
         <SiteFooter />
       </div>
@@ -100,37 +99,54 @@ const QuestionDetailView = () => {
       <div className={`site-wrap doc-shell ${sidebarCollapsed ? "doc-shell--collapsed" : ""}`}>
         {!sidebarCollapsed && (
           <aside className="doc-sidebar" aria-label={t.questionsIn(question.subCategoryName ?? "")}>
+            {siblings.length > 0 && (
+              <div className="doc-sidebar__bar">
+                <button
+                  type="button"
+                  className="btn btn--sm doc-collapse-btn"
+                  onClick={toggleSidebarCollapsed}
+                  aria-expanded
+                  aria-label={t.collapseSidebar}
+                  title={t.collapseSidebar}
+                >
+                  <PanelRightClose size={16} aria-hidden />
+                  <span>{t.collapseSidebar}</span>
+                </button>
+              </div>
+            )}
             {sidebar}
           </aside>
         )}
 
         <main id="main" className="doc-main">
           <div className="doc-topbar">
-            <nav aria-label={common.breadcrumb} className="crumbs">
-              <Link href={`/category/${question.categoryId}`}>{bidi(question.categoryName ?? "")}</Link>
-              <Link href={`/subcategory/${question.subCategoryId}`}>{bidi(question.subCategoryName ?? "")}</Link>
-            </nav>
-
-            <div className="doc-topbar__controls">
-              {siblings.length > 0 && (
+            <div className="doc-topbar__start">
+              {siblings.length > 0 && sidebarCollapsed && (
                 <button
                   type="button"
                   className="btn btn--sm doc-collapse-btn"
                   onClick={toggleSidebarCollapsed}
-                  aria-expanded={!sidebarCollapsed}
-                  aria-label={sidebarCollapsed ? t.expandSidebar : t.collapseSidebar}
-                  title={sidebarCollapsed ? t.expandSidebar : t.collapseSidebar}
+                  aria-expanded={false}
+                  aria-label={t.expandSidebar}
+                  title={t.expandSidebar}
                 >
-                  {sidebarCollapsed ? <PanelRightOpen size={16} aria-hidden /> : <PanelRightClose size={16} aria-hidden />}
-                  <span>{sidebarCollapsed ? t.expandSidebar : t.collapseSidebar}</span>
+                  <PanelRightOpen size={16} aria-hidden />
+                  <span>{t.expandSidebar}</span>
                 </button>
               )}
-              {siblings.length > 1 && (
+              <nav aria-label={common.breadcrumb} className="crumbs">
+                <Link href={`/category/${question.categoryId}`}>{bidi(question.categoryName ?? "")}</Link>
+                <Link href={`/subcategory/${question.subCategoryId}`}>{bidi(question.subCategoryName ?? "")}</Link>
+              </nav>
+            </div>
+
+            {siblings.length > 1 && (
+              <div className="doc-topbar__controls">
                 <button type="button" className="btn btn--sm reader__index-btn" onClick={() => setIsSidebarOpen(true)}>
                   <List size={16} aria-hidden /> {t.allInModule}
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           <header className="doc-header">
@@ -193,6 +209,10 @@ const QuestionDetailView = () => {
 
           {answerVisible && question.examples && question.examples.length > 0 && (
             <QuestionExamplesAccordion key={question.id} examples={question.examples} />
+          )}
+
+          {answerVisible && question.references && question.references.length > 0 && (
+            <QuestionReferencesList references={question.references} />
           )}
 
           <footer className="doc-footer">

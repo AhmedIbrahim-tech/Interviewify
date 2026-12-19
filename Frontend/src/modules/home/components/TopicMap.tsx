@@ -5,8 +5,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CategoryIcon, categoryTone } from "@/shared/components/CategoryIcon";
 import { QuestionRow } from "@/shared/components/QuestionRow";
-import { common, counts } from "@/i18n/ar/common";
+import { counts } from "@/i18n/ar/common";
 import { home as t } from "@/i18n/ar/public";
+import { InlineAlert } from "@/shared/components/states";
 import { bidi } from "@/shared/utils/bidi";
 import { matchesSearch } from "@/shared/utils/content";
 import { loadQuestions } from "@/shared/utils/questionBank";
@@ -108,10 +109,7 @@ export function TopicMap({ categories, query }: { categories: Category[]; query:
             <span className="skeleton h-72" />
           </div>
         ) : status === "failed" ? (
-          <div className="alert" role="alert">
-            <span>{t.questionsFailed}</span>
-            <button type="button" className="btn btn--sm" onClick={bank.reload}>{common.retry}</button>
-          </div>
+          <InlineAlert title={t.questionsFailed} onRetry={bank.reload} />
         ) : (
           <>
             <div className="tmap__head">

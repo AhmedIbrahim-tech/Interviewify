@@ -15,6 +15,11 @@ describe("questionTitle & bidiSafe", () => {
     expect(bidiSafe("الفرق بين Equals() و int?")).toBe("الفرق بين Equals()\u200E و int?\u200E");
   });
 
+  it("normalizes missing spaces between Arabic words and English terms without breaking single-letter prefixes", () => {
+    expect(questionTitle({ title: "LINQ", titleAr: "استخدمLINQفي الاستعلام" }).text).toBe("استخدم LINQ في الاستعلام");
+    expect(questionTitle({ title: "Equals", titleAr: "ما الفرق بين == وEquals()؟" }).text).toContain("وEquals()\u200E");
+  });
+
   it("matches Arabic and English search terms across fields", () => {
     expect(matchesSearch("المصادقة jwt", ["Authentication", "شرح المصادقة باستخدام JWT"])).toBe(true);
     expect(matchesSearch("ef core", ["Entity Framework", "EF Core Basics"])).toBe(true);

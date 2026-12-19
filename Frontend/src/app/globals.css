@@ -20,7 +20,10 @@
   --coral: #ff6b88;
   --on-accent: #1a1523;
   --mint-deep: #0a6b49;
+  --mint-soft: color-mix(in srgb, var(--mint) 22%, var(--sheet));
   --coral-deep: #a81f42;
+  --coral-soft: color-mix(in srgb, var(--coral) 16%, var(--sheet));
+  --sun-soft: color-mix(in srgb, var(--sun) 20%, var(--sheet));
   --focus: var(--ink);
   --overlay: rgb(26 21 35 / 0.55);
 
@@ -40,16 +43,20 @@
 
 .dark {
   color-scheme: dark;
-  --cream: #141315;
-  --band: #1c1b1f;
-  --sheet: #222025;
-  --ink: #f6eee8;
-  --ink-2: #d6ccd2;
-  --ink-3: #ada3ac;
-  --shadow: #5a5461;
-  --mint-deep: #6ff0c2;
-  --coral-deep: #ff9db0;
-  --overlay: rgb(0 0 0 / 0.68);
+  --cream: #171717;
+  --band: #1f1f21;
+  --sheet: #282528;
+  --ink: #fff8f0;
+  --ink-2: #e4dcd4;
+  --ink-3: #b3aba3;
+  --shadow: #4f4a50;
+  --coral: #ff5a7a;
+  --mint-deep: #2ee6a6;
+  --coral-deep: #ff8fa6;
+  --mint-soft: color-mix(in srgb, var(--mint) 18%, var(--sheet));
+  --coral-soft: color-mix(in srgb, var(--coral) 18%, var(--sheet));
+  --sun-soft: color-mix(in srgb, var(--sun) 16%, var(--sheet));
+  --overlay: rgb(0 0 0 / 0.72);
 }
 
 /*

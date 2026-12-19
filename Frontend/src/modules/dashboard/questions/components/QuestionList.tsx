@@ -1,9 +1,10 @@
 import { DataTable, type Column } from '@/shared/components/DataTable';
-import { DataGrid } from '@/shared/components/DataGrid';
+import { TableFoot } from '@/shared/components/TableFoot';
 import { LevelBadge } from '@/shared/components/LevelBadge';
 import { t, formatDate } from '@/i18n/ar/dashboard';
 import type { Question } from '@/shared/types/question';
 import { displayTitle, displayTitleDir, statusChip } from '@/modules/dashboard/questions/components/questionDisplay';
+import { QuestionCard } from '@/modules/dashboard/questions/components/QuestionCard';
 import type { QuestionListState } from '@/modules/dashboard/questions/hooks/useQuestionList';
 import type { QuestionActionsState } from '@/modules/dashboard/questions/hooks/useQuestionActions';
 
@@ -42,7 +43,7 @@ export function QuestionList({ list: state, actions: handlers }: { list: Questio
         </div>
     );
 
-    const actions = {
+    const sharedActions = {
         itemName: displayTitle,
         onView: setViewingQuestion,
         onEdit: (q: Question) => setEditor({ question: q }),
@@ -51,40 +52,54 @@ export function QuestionList({ list: state, actions: handlers }: { list: Questio
         isPublished: (q: Question) => q.isActive,
         openHref: (q: Question) => `/question/${q.id}`,
     };
+
     if (viewMode === 'grid') {
+        if (firstLoad) {
+            return (
+                <div className="cards" role="status">
+                    <span className="sr-only">{t.common.loading}</span>
+                    {[1, 2, 3, 4, 5, 6].map((i) => <span key={i} className="skeleton h-48" aria-hidden />)}
+                </div>
+            );
+        }
+        if (questions.length === 0) return <>{empty}</>;
+
         return (
-            <DataGrid
-                data={questions}
-                paging={paging}
-                loading={firstLoad}
-                empty={empty}
-                {...actions}
-                renderItem={(q) => (
-                    <>
-                        <h2 className="w-full" dir={displayTitleDir()}>{displayTitle(q)}</h2>
-                        <p>{q.categoryName} · {q.subCategoryName}</p>
-                        <div className="tags">
-                            {statusChip(q)}
-                            <LevelBadge level={q.level} />
-                            <span className="hint">{formatDate(q.createdAt)}</span>
-                        </div>
-                    </>
-                )}
-            />
+            <div key="grid" className="view-stage">
+                <ul className="cards qcards-grid">
+                    {questions.map((q) => (
+                        <QuestionCard
+                            key={q.id}
+                            question={q}
+                            onView={sharedActions.onView}
+                            onEdit={sharedActions.onEdit}
+                            onDelete={sharedActions.onDelete}
+                            onToggleStatus={sharedActions.onToggleStatus}
+                            openHref={sharedActions.openHref(q)}
+                        />
+                    ))}
+                </ul>
+                <div className="table-wrap cards__pages">
+                    <TableFoot {...paging} shown={questions.length} />
+                </div>
+            </div>
         );
     }
+
     return (
-        <DataTable
-            label={t.questions.title}
-            data={questions}
-            paging={paging}
-            columns={columns}
-            loading={firstLoad}
-            empty={empty}
-            sortKey={sort.sortBy}
-            sortDirection={sort.direction}
-            onSort={(key, direction) => setQuery({ sort: key, dir: direction })}
-            {...actions}
-        />
+        <div key="table" className="view-stage">
+            <DataTable
+                label={t.questions.title}
+                data={questions}
+                paging={paging}
+                columns={columns}
+                loading={firstLoad}
+                empty={empty}
+                sortKey={sort.sortBy}
+                sortDirection={sort.direction}
+                onSort={(key, direction) => setQuery({ sort: key, dir: direction })}
+                {...sharedActions}
+            />
+        </div>
     );
 }

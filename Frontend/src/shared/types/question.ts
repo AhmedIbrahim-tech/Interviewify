@@ -2,6 +2,21 @@ import type { QuestionLevel } from '@/shared/constants/questionLevels';
 
 export type QuestionExampleType = 'PracticalExample' | 'CodeExample' | 'RealWorldScenario' | 'CommonMistakes';
 
+export interface QuestionReference {
+    id: number;
+    questionId: number;
+    title: string;
+    url: string;
+    displayOrder: number;
+}
+
+export interface QuestionReferenceInput {
+    id?: number;
+    title: string;
+    url: string;
+    displayOrder: number;
+}
+
 export interface QuestionExample {
     id: number;
     questionId: number;
@@ -38,6 +53,7 @@ export interface QuestionListItem {
     /** Only when the list was asked for with includeAnswers. */
     answer?: string | null;
     answerAr?: string | null;
+    examplesCount?: number;
 }
 
 /** id is number from API; route params may be string. */
@@ -61,7 +77,9 @@ export interface Question {
     subCategoryName?: string;
     /** Send back on update; a stale one is refused. */
     version?: string | null;
+    examplesCount?: number;
     examples?: QuestionExample[];
+    references?: QuestionReference[];
 }
 
 export interface QuestionsQuery {

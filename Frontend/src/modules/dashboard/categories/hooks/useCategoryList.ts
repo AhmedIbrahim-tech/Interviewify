@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { ViewMode } from '@/shared/components/DataGrid';
+import { useEffect } from 'react';
+import { useViewMode } from '@/shared/hooks/useViewMode';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { fetchCategories as fetchCategoriesLookup } from '@/store/slices/lookup.slice';
 import { categoryService } from '@/shared/services/category.service';
@@ -55,7 +55,7 @@ export function useCategoryList() {
     const categories = categoryList.data?.items ?? [];
     const subCategories = moduleList.data?.items ?? [];
 
-    const [viewMode, setViewMode] = useState<ViewMode>('table');
+    const [viewMode, setViewMode] = useViewMode({ storageKey: 'interviewify.dashboard.categories.viewMode.v1' });
 
     useEffect(() => {
         dispatch(fetchCategoriesLookup());

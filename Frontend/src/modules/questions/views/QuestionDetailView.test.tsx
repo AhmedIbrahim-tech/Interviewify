@@ -71,7 +71,7 @@ describe("QuestionDetailView", () => {
     expect(await screen.findByRole("button", { name: "فهمت السؤال" })).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("0");
 
-    const search = screen.getByPlaceholderText("ابحث في أسئلة الوحدة…");
+    const search = screen.getByPlaceholderText("ابحث في أسئلة الموضوع…");
     fireEvent.change(search, { target: { value: "Middleware" } });
     expect(screen.queryByText(/ما هو LINQ/)).toBeNull();
     expect(screen.getAllByText(/ما هو Middleware/).length).toBeGreaterThanOrEqual(1);
@@ -137,9 +137,12 @@ describe("QuestionDetailView", () => {
     const firstRender = render(<Provider store={store}><ThemeProvider><QuestionDetailView /></ThemeProvider></Provider>);
     const collapseBtn = await screen.findByRole("button", { name: "إخفاء القائمة" });
     expect(collapseBtn.getAttribute("aria-expanded")).toBe("true");
+    expect(collapseBtn.closest(".doc-sidebar")).toBeTruthy();
 
     fireEvent.click(collapseBtn);
-    expect(await screen.findByRole("button", { name: "إظهار القائمة" })).toBeTruthy();
+    const expandAfterClick = await screen.findByRole("button", { name: "إظهار القائمة" });
+    expect(expandAfterClick).toBeTruthy();
+    expect(expandAfterClick.closest(".doc-topbar__start")).toBeTruthy();
     expect(window.localStorage.getItem("interviewify.reader.sidebarCollapsed.v1")).toBe("true");
     expect(answerVisibilityPref.read()).toBe(false);
 
@@ -147,6 +150,7 @@ describe("QuestionDetailView", () => {
     render(<Provider store={store}><ThemeProvider><QuestionDetailView /></ThemeProvider></Provider>);
     const expandBtn = await screen.findByRole("button", { name: "إظهار القائمة" });
     expect(expandBtn.getAttribute("aria-expanded")).toBe("false");
+    expect(expandBtn.closest(".doc-topbar__start")).toBeTruthy();
   });
 
   it("renders practical examples accordion only when answer is visible and examples exist, and toggles items", async () => {
@@ -188,6 +192,7 @@ describe("QuestionDetailView", () => {
     // Visible when answer is shown; first item expanded by default
     fireEvent.click(screen.getByRole("button", { name: "إظهار الإجابة" }));
     expect(await screen.findByText("أمثلة تطبيقية")).toBeTruthy();
+    expect(screen.getByText("مثالان")).toBeTruthy();
     expect(screen.getByText("شرح المثال الأول.")).toBeTruthy();
     expect(screen.getByText((_text, element) => element?.tagName === "CODE" && element.textContent?.trim() === "Console.WriteLine(1);")).toBeTruthy();
     expect(screen.queryByText("شرح الخطأ الشائع.")).toBeNull();
@@ -201,6 +206,30 @@ describe("QuestionDetailView", () => {
     // Hiding answer hides the entire examples section
     fireEvent.click(screen.getByRole("button", { name: "إخفاء الإجابة" }));
     expect(screen.queryByText("أمثلة تطبيقية")).toBeNull();
+  });
+
+  it("renders المصادر والمراجع only when answer is visible and references exist", async () => {
+    const { fireEvent } = await import("@testing-library/react");
+    vi.spyOn(questionService, "getById").mockResolvedValue(ok(question(93, {
+      isActive: true,
+      answerAr: "إجابة",
+      references: [
+        { id: 1, questionId: 93, title: "Angular Components", url: "https://angular.dev/guide/components", displayOrder: 1 },
+      ],
+    })));
+    vi.spyOn(questionService, "getBySubCategory").mockResolvedValue(ok([question(93)]));
+
+    render(<Provider store={store}><ThemeProvider><QuestionDetailView /></ThemeProvider></Provider>);
+    expect(await screen.findByRole("button", { name: "إظهار الإجابة" })).toBeTruthy();
+    expect(screen.queryByText("المصادر والمراجع")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "إظهار الإجابة" }));
+    expect(await screen.findByText("المصادر والمراجع")).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Angular Components" });
+    expect(link.getAttribute("href")).toBe("https://angular.dev/guide/components");
+
+    fireEvent.click(screen.getByRole("button", { name: "إخفاء الإجابة" }));
+    expect(screen.queryByText("المصادر والمراجع")).toBeNull();
   });
 
   it("does not render examples section when question has no examples", async () => {

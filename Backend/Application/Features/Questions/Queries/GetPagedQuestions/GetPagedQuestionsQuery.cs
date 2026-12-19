@@ -11,7 +11,8 @@ public sealed class GetPagedQuestionsQueryHandler(IQuestionRepository repository
     public async Task<GenericBaseResponse<PagedResult<QuestionListItemResponse>>> Handle(GetPagedQuestionsQuery request, CancellationToken cancellationToken)
     {
         var page = await repository.GetPagedAsync(request.Query, cancellationToken);
-        var list = page.Items.Select(e => QuestionMappings.ToListItem(e, request.Query.IncludeAnswers)).ToList();
+        var exampleCounts = await repository.GetExampleCountsAsync(page.Items.Select(e => e.Id), cancellationToken);
+        var list = page.Items.Select(e => QuestionMappings.ToListItem(e, request.Query.IncludeAnswers, exampleCounts.GetValueOrDefault(e.Id))).ToList();
         return GenericBaseResponse<PagedResult<QuestionListItemResponse>>.Success(
             new PagedResult<QuestionListItemResponse>(list, page.TotalCount, page.PageIndex, page.PageSize));
     }

@@ -5,6 +5,7 @@ import { t, formatDate, bidiSafe } from "@/i18n/ar/dashboard";
 import { Dialog } from "@/shared/components/ui/Dialog";
 import { Question } from "@/shared/types/question";
 import { QuestionExamplesAccordion } from "@/shared/components/QuestionExamplesAccordion";
+import { QuestionReferencesList } from "@/shared/components/QuestionReferencesList";
 import { AnswerContent } from "@/shared/components/AnswerContent";
 import { StatusBadge } from "@/shared/components/StatusBadge";
 import { LevelBadge } from "@/shared/components/LevelBadge";
@@ -36,6 +37,7 @@ export function QuestionViewModal({ question, onClose }: { question: Question; o
                 : <p className="hint">{t.questions.noArabicAnswer}</p>}
             </div>
             {detail.examples && <QuestionExamplesAccordion key={detail.id} examples={detail.examples} />}
+            {detail.references && detail.references.length > 0 && <QuestionReferencesList references={detail.references} />}
 
           </>
         )}

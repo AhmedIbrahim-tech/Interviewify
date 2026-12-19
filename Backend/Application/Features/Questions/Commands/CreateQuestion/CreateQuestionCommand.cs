@@ -1,6 +1,7 @@
 using Application.Features.Questions.DTOs.Requests;
 using Application.Features.Questions.DTOs.Responses;
 using Application.Features.Questions.Mapping;
+using Application.Features.Questions.Validators;
 using Domain.Entities;
 using Domain.Enums;
 
@@ -15,7 +16,8 @@ public sealed record CreateQuestionCommand(
     int SubCategoryId,
     QuestionLevel Level = QuestionLevel.Junior,
     bool IsActive = true,
-    IReadOnlyList<QuestionExampleItemRequest>? Examples = null) : IRequest<GenericBaseResponse<QuestionResponse>>;
+    IReadOnlyList<QuestionExampleItemRequest>? Examples = null,
+    IReadOnlyList<QuestionReferenceItemRequest>? References = null) : IRequest<GenericBaseResponse<QuestionResponse>>;
 
 public sealed class CreateQuestionCommandHandler(
     IQuestionRepository repository,
@@ -51,6 +53,14 @@ public sealed class CreateQuestionCommandHandler(
                     DisplayOrder = ex.DisplayOrder > 0 ? ex.DisplayOrder : index + 1,
                 })
                 .ToList() ?? [],
+            References = request.References?
+                .Select((r, index) => new QuestionReference
+                {
+                    Title = r.Title.Trim(),
+                    Url = r.Url.Trim(),
+                    DisplayOrder = r.DisplayOrder > 0 ? r.DisplayOrder : index + 1,
+                })
+                .ToList() ?? [],
         };
         await repository.AddAsync(entity, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -71,5 +81,6 @@ public sealed class CreateQuestionCommandValidator : AbstractValidator<CreateQue
         RuleFor(x => x.SubCategoryId).GreaterThan(0);
         RuleFor(x => x.Level).IsInEnum();
         RuleForEach(x => x.Examples).SetValidator(new QuestionExampleItemValidator()).When(x => x.Examples != null);
+        RuleForEach(x => x.References).SetValidator(new QuestionReferenceItemValidator()).When(x => x.References != null);
     }
 }

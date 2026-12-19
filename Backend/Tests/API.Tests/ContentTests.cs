@@ -1,4 +1,4 @@
-using Infrastructure.Data;
+using Infrastructure.Data.Seeding.Seeders;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Text.Json.Nodes;
@@ -180,19 +180,6 @@ public sealed class ContentTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal(1, found.Number("totalCount"));
         var modules = await api.Admin.Data(HttpMethod.Get, $"/api/subcategories/paged?categoryId={categoryId}&sortBy=Name");
         Assert.Equal(1, modules.Number("totalCount"));
-    }
-
-    [Fact]
-    public async Task Sample_drafts_are_added_once_and_never_published()
-    {
-        var before = await api.WithDbAsync(db => db.Questions.CountAsync(q => q.IsActive));
-        var (added, _) = await DraftQuestionSeeder.SeedAsync(api.Services);
-        var (again, skipped) = await DraftQuestionSeeder.SeedAsync(api.Services);
-
-        Assert.True(added > 0);
-        Assert.Equal(0, again);
-        Assert.Equal(added, skipped);
-        Assert.Equal(before, await api.WithDbAsync(db => db.Questions.CountAsync(q => q.IsActive)));
     }
 
     [Fact]

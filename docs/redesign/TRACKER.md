@@ -1,7 +1,7 @@
 # Interviewify master task tracker
 
 Synchronized with `docs/handover/TASK-TRACKER.md`, which holds requirements, evidence and next actions per ID.
-Only VERIFIED counts. **42 of 46 verified (91.3%).** T44–T46 active; T30 cleanup awaits final owner approval. Owner decisions: `docs/handover/OWNER-DECISIONS.md`.
+Only VERIFIED counts. **53 of 54 verified (98.1%).** T30 cleanup awaits final owner approval. Owner decisions: `docs/handover/OWNER-DECISIONS.md`.
 
 ## Tasks
 
@@ -50,9 +50,17 @@ Only VERIFIED counts. **42 of 46 verified (91.3%).** T44–T46 active; T30 clean
 | T41 | Repository architecture: Backend/ and Frontend/ separation | VERIFIED |
 | T42 | Question Reader targeted improvements (sidebar & answer toggles + persistence) | VERIFIED |
 | T43 | Question Reader final UI/UX refinements (header progress bar, title scale, bidi, فهمت السؤال/تم الفهم) | VERIFIED |
-| T44 | Sticky Sidebar (owner approved) | IN PROGRESS |
-| T45 | Practical Examples ("أمثلة تطبيقية") backend, DB migration, reader Accordion & admin CRUD | IN PROGRESS |
-| T46 | Enrich existing question bank with practical examples & review log | NOT STARTED |
+| T44 | Sticky Sidebar (owner approved) | VERIFIED |
+| T45 | Practical Examples ("أمثلة تطبيقية") backend, DB migration, reader Accordion & admin CRUD | VERIFIED |
+| T46 | Enrich existing question bank with practical examples & review log | VERIFIED |
+| T47 | Question Reader & platform refinements (centered collapsed layout, full-width progress, toggle placement, Arabic plural count, title scale, bidi/spacing, English-original removal) | VERIFIED |
+| T48 | Dark Mode refinements (code token contrast on dark code blocks, `--mint-soft` token, `.title-block .btn` surface) | VERIFIED |
+| T49 | Shared Feedback System refinements (Sonner toast close button & `.alert .btn` contrast in light/dark) | VERIFIED |
+| T50 | Platform-wide shared Dropdown redesign (`CustomSelect` Popover, resize/scroll placement, keyboard/typeahead, `TableFoot`/`QuestionsBankView`) | VERIFIED |
+| T51 | Persistent View Preferences (`useViewMode` URL + `localStorage`) & Question Card redesign (`QuestionCard`, three-dot menu, `ExamplesCount`, animations) | VERIFIED |
+| T52 | Question References (`"المصادر والمراجع"`) + Angular 60→56 questions, 60 examples, 65 official references & idempotent Draft seeding | VERIFIED |
+| T53 | Data Structure & Generic Seeder refactoring (`Data/Seeding/{Seeders,SeedData}`, generic `QuestionSeeder`, `Angular.seed.json`) | VERIFIED |
+| T54 | Simplify & automate category-based seeding (`DbSeeder` startup in Development only, remove CLI flags, per-category check + `sp_getapplock`) | VERIFIED |
 
 
 ## Dropdown redesign checkpoint (2026-12-19)

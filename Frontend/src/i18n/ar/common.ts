@@ -19,7 +19,7 @@ function counted(one: string, two: string, few: string, many: string, n: number)
 export const counts = {
   questions: (n: number) => counted("سؤال", "سؤالان", "أسئلة", "سؤالًا", n),
   modules: (n: number) =>
-    n === 0 ? "لا وحدات" : n === 1 ? "وحدة واحدة" : n === 2 ? "وحدتان" : plural.select(n) === "few" ? `${n} وحدات` : `${n} وحدة`,
+    n === 0 ? "لا توجد موضوعات" : n === 1 ? "موضوع واحد" : n === 2 ? "موضوعان" : plural.select(n) === "few" ? `${n} موضوعات` : `${n} موضوعًا`,
 };
 
 export const common = {
@@ -39,6 +39,7 @@ export const common = {
   confirm: "تأكيد",
   cancel: "إلغاء",
   selectOption: "اختر",
+  selectCategoryFirst: "اختر التصنيف أولًا",
   loading: "جارٍ التحميل",
   retry: "حاول مرة أخرى",
   breadcrumb: "مسار التنقل",
@@ -49,7 +50,7 @@ export const common = {
   allLevels: "كل المستويات",
   filterByLevel: "التصفية حسب المستوى",
   topic: "الموضوع",
-  module: "الوحدة",
+  module: "الموضوع",
   noAnswer: "لم تُضف إجابة بعد.",
   code: "كود",
   copyCode: "نسخ الكود",
@@ -60,15 +61,25 @@ export const common = {
 
 export const errors = {
   generic: "حدث خطأ غير متوقع.",
+  badRequest: "تعذر تنفيذ الطلب. تحقق من البيانات المدخلة.",
+  validationFailed: "يرجى مراجعة الحقول المحددة والمحاولة مرة أخرى.",
   login: "تعذر تسجيل الدخول.",
   network: "تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مرة أخرى.",
   timeout: "استغرق الطلب وقتًا أطول من المتوقع. حاول مرة أخرى.",
   server: "حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.",
+  serviceUnavailable: "الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.",
   unauthorized: "يرجى تسجيل الدخول للمتابعة.",
   forbidden: "ليس لديك صلاحية لتنفيذ هذه العملية.",
   notFound: "العنوان المطلوب غير موجود.",
   conflict: "تعذر الحفظ لتعارضه مع بيانات أخرى. أعد تحميل الصفحة ثم حاول مرة أخرى.",
+  rateLimited: "تم تجاوز الحد المسموح من المحاولات. انتظر قليلًا ثم حاول مرة أخرى.",
   tooLarge: "حجم الملف يتجاوز الحد المسموح به (2 ميجابايت).",
   unsupported: "صيغة البيانات المرسلة غير مدعومة.",
   sessionExpired: "انتهت صلاحية جلستك، يرجى تسجيل الدخول مرة أخرى.",
+  loadFailedTitle: "تعذر تحميل المحتوى",
+  loadFailedDesc: "لم نتمكن من الاتصال بالخادم في الوقت الحالي.",
+  sectionFailedDesc: "حاول مرة أخرى بعد قليل.",
+  accessDeniedTitle: "غير مصرح بالوصول",
+  accessDeniedDesc: "ليس لديك صلاحية لعرض هذه الصفحة.",
+  backHome: "العودة إلى الرئيسية",
 };

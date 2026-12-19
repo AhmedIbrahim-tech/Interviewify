@@ -3,7 +3,7 @@ using API.Extensions;
 using API.Services;
 using Application.Abstractions;
 using Application;
-using Infrastructure.Data;
+using Infrastructure.Data.Seeding;
 using Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,16 +20,6 @@ builder.Services.AddLoginRateLimiting(builder.Configuration);
 var app = builder.Build();
 
 await DbSeeder.SeedAsync(app);
-
-// Sample drafts are opt-in and never outside Development: `dotnet run --project API -- --seed-drafts`.
-if (args.Contains("--seed-drafts"))
-{
-    if (!app.Environment.IsDevelopment())
-        throw new InvalidOperationException("Sample draft questions can only be seeded in Development.");
-    var (added, skipped) = await DraftQuestionSeeder.SeedAsync(app.Services);
-    Console.WriteLine($"Draft questions: {added} added, {skipped} already present.");
-    return;
-}
 
 if (app.Environment.IsDevelopment())
 {
@@ -49,5 +39,4 @@ app.MapControllers();
 
 app.Run();
 
-/// <summary>Visible to the integration tests.</summary>
 public partial class Program;

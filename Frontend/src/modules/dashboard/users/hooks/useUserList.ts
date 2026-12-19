@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import type { ViewMode } from '@/shared/components/DataGrid';
+import { useViewMode } from '@/shared/hooks/useViewMode';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { fetchRoles } from '@/store/slices/lookup.slice';
 import { userService } from '@/modules/dashboard/users/services/user.service';
@@ -26,7 +26,7 @@ export function useUserList() {
         }
     }, [user, router]);
 
-    const [viewMode, setViewMode] = useState<ViewMode>('table');
+    const [viewMode, setViewMode] = useViewMode({ storageKey: 'interviewify.dashboard.users.viewMode.v1' });
 
     const { params, setQuery } = useUrlQuery();
     const { draft, setDraft, search } = useSearchBox();

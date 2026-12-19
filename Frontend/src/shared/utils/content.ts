@@ -7,9 +7,7 @@ export function questionTitle(q: Titled) {
   const arabic = q.titleAr?.trim();
   return arabic
     ? ({
-        text: bidi(arabic)
-          .replace(/(\w(?:\(\)|\?|\+))/g, "$1\u200E")
-          .replace(/([A-Za-z0-9+#.*()[\]<>_/-]+)(?![\u200E\u2066-\u2069])(?=[؟،؛])/g, "$1\u200E"),
+        text: bidi(arabic),
         dir: "rtl",
         lang: "ar",
       } as const)

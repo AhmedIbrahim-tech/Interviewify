@@ -31,8 +31,7 @@ dotnet run --project Backend/API --launch-profile https
 cd Frontend; pnpm install; pnpm dev
 # Production client and end to end
 dotnet build Backend/API -c Release; pnpm --dir Frontend build; pnpm --dir Frontend start -p 3100   # then in another shell: pnpm --dir Frontend test:e2e
-# Draft questions (already run; idempotent)
-dotnet run --project Backend/API -- --seed-drafts
+# Question seeding runs automatically on startup in Development via DbSeeder + QuestionSeeder
 ```
 
 Development sign-in: `admin@interviewify.local`; the password is in `Backend/Infrastructure/Data/DbSeeder.cs`.
@@ -117,3 +116,10 @@ Next: finish final E2E at E2E_APP=http://localhost:3000, admin authenticated bro
 
 ## Browser evidence checkpoint — current :3000 runtime
 Captured six real Reader screenshots under docs/redesign/evidence/examples-20261219/reader-{light,dark}-{390,768,1440}.png. All six viewport/theme combinations: RTL, practical example/code visible, no horizontal document overflow. Browser audit of all 73 published question detail responses: recorded separately in final verification; 93-question database coverage remains 105 examples. Final-source E2E session 90049 still running after admin CRUD checks passed; do not claim final result until collected. Manual authenticated Admin visual check remains pending.
+
+
+## Final Readiness Checkpoint (2026-12-19)
+- **Completed & Verified (`T44`–`T50`):** 49 of 50 approved tasks `VERIFIED` (98.0%). Only **T30 (Repository cleanup and delivery readiness)** remains `BLOCKED` awaiting explicit owner approval.
+- **Verification Strategy:** Permanent `Verification Strategy & Usage Optimization` registered in `AGENTS.md` and `OWNER-DECISIONS.md`.
+- **Changed files in final batch:** `Frontend/src/shared/utils/{arabicPlural.ts,arabicPlural.test.ts,bidi.ts,content.ts,content.test.ts}`, `Frontend/src/shared/components/{QuestionExamplesAccordion.tsx,CustomSelect.tsx,CustomSelect.test.tsx}`, `Frontend/src/modules/questions/views/{QuestionDetailView.tsx,QuestionDetailView.test.tsx}`, `Frontend/src/i18n/ar/{dashboard.ts,public.ts}`, `Frontend/src/app/{globals.css,styles/public.css,styles/study.css,styles/kit.css}`, `AGENTS.md`, `docs/handover/*`, `docs/redesign/TRACKER.md`.
+- **Next action:** Present final readiness report and await explicit owner approval for `T30` (Repository Cleanup & Delivery Readiness). No commit, push, merge, or deployment performed.

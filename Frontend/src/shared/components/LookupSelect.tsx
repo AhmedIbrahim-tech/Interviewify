@@ -1,6 +1,7 @@
 "use client";
 
 import { roleLabel, bidiSafe } from '@/i18n/ar/dashboard';
+import { common } from '@/i18n/ar/common';
 import React, { useEffect } from 'react';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import {
@@ -52,8 +53,7 @@ export const LookupSelect: React.FC<LookupSelectProps> = ({
                     if (lookups.categories.length === 0) await dispatch(fetchCategories());
                     break;
                 case 'subCategories':
-                    // Always refetch subcategories if parent changes, otherwise stick to what we have
-                    await dispatch(fetchSubCategories(parentId));
+                    if (parentId) await dispatch(fetchSubCategories(parentId));
                     break;
                 case 'users':
                     if (lookups.users.length === 0) await dispatch(fetchUsers());
@@ -67,17 +67,20 @@ export const LookupSelect: React.FC<LookupSelectProps> = ({
         fetchIfNeeded();
     }, [dispatch, type, parentId, lookups.roles.length, lookups.categories.length, lookups.users.length, lookups.statuses.length]);
 
-    const options = type === 'roles'
-        ? lookups.roles.map((o) => ({ ...o, label: roleLabel(o.value) }))
-        : (lookups[type] || []).map((o) => ({ ...o, label: bidiSafe(o.label) }));
+    const missingParent = type === 'subCategories' && !parentId;
+    const options = missingParent
+        ? []
+        : type === 'roles'
+            ? lookups.roles.map((o) => ({ ...o, label: roleLabel(o.value) }))
+            : (lookups[type] || []).map((o) => ({ ...o, label: bidiSafe(o.label) }));
 
     return (
         <CustomSelect
             options={options}
-            value={value}
+            value={missingParent ? '' : value}
             onChange={onChange}
-            placeholder={placeholder}
-            disabled={disabled}
+            placeholder={missingParent ? common.selectCategoryFirst : placeholder}
+            disabled={disabled || missingParent}
             label={label}
             className={className}
         />

@@ -30,8 +30,12 @@ describe('API errors', () => {
 
     it('never shows English or an empty body to the reader', () => {
         expect(toApiError(failed(500, '<html>Server Error</html>')).message).toBe(errors.server);
+        expect(toApiError(failed(503, null)).message).toBe(errors.serviceUnavailable);
+        expect(toApiError(failed(429, null)).message).toBe(errors.rateLimited);
+        expect(toApiError(failed(422, null)).message).toBe(errors.validationFailed);
         expect(toApiError(failed(403, { message: 'Forbidden' })).message).toBe(errors.forbidden);
         expect(toApiError(failed(400, null), 'بديل').message).toBe('بديل');
+        expect(toApiError(failed(400, null)).message).toBe(errors.badRequest);
         expect(toApiError(new TypeError('x is undefined')).message).toBe(errors.generic);
     });
 

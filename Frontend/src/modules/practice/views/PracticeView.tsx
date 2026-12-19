@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Eye, X } from "lucide-react";
 import { AnswerContent } from "@/shared/components/AnswerContent";
 import { LevelBadge } from "@/shared/components/LevelBadge";
+import { ErrorState } from "@/shared/components/states";
 import { common, counts } from "@/i18n/ar/common";
 import { practice as t, ratingLabels } from "@/i18n/ar/study";
 import { bidi } from "@/shared/utils/bidi";
@@ -149,10 +150,7 @@ export function PracticeView() {
       </header>
       <main id="main" className="session__main">
         {session.error ? (
-          <div className="alert" role="alert">
-            <span>{session.error.message}</span>
-            <button type="button" className="btn btn--sm" onClick={session.reload}>{common.retry}</button>
-          </div>
+          <ErrorState description={session.error.message} onRetry={session.reload} />
         ) : !list || !loaded ? (
           <div className="skeleton-list" aria-busy="true" aria-label={t.loading}>
             <span className="skeleton h-8" />

@@ -9,7 +9,7 @@ import { QUESTION_LEVELS } from '@/shared/constants/questionLevels';
 import type { QuestionLevel } from '@/shared/constants/questionLevels';
 import { useAppSelector } from '@/store/hooks';
 import { toApiError, unwrap } from '@/lib/api/errors';
-import { questionCreate, questionUpdate, toQuestionExampleForm, toQuestionForm, type QuestionExampleForm, type QuestionForm as FormData } from '@/shared/utils/formPayloads';
+import { questionCreate, questionUpdate, toQuestionExampleForm, toQuestionForm, toQuestionReferenceForm, type QuestionExampleForm, type QuestionForm as FormData, type QuestionReferenceForm } from '@/shared/utils/formPayloads';
 import { questionService } from '@/shared/services/question.service';
 import { FieldError, invalidProps } from '@/shared/components/FieldError';
 import { notify } from '@/shared/utils/notify';
@@ -18,6 +18,7 @@ import { useQuestionDetail } from '@/modules/dashboard/questions/hooks/useQuesti
 import { Skeletons } from '@/shared/components/states';
 import { arabicValidity } from '@/shared/utils/validity';
 import { QuestionExamplesEditor } from '@/modules/dashboard/questions/components/QuestionExamplesEditor';
+import { QuestionReferencesEditor } from '@/modules/dashboard/questions/components/QuestionReferencesEditor';
 import { t, bidiSafe } from '@/i18n/ar/dashboard';
 
 const SNIPPETS = [
@@ -90,6 +91,8 @@ function QuestionFields({ detail, onClose, onSaved, onDirty }: { detail: Questio
     const [saving, setSaving] = useState(false);
     const [examples, setExamples] = useState<QuestionExampleForm[]>(() => (detail?.examples ?? []).map(toQuestionExampleForm));
     const [examplesDirty, setExamplesDirty] = useState(false);
+    const [references, setReferences] = useState<QuestionReferenceForm[]>(() => (detail?.references ?? []).map(toQuestionReferenceForm));
+    const [referencesDirty, setReferencesDirty] = useState(false);
     const [error, setError] = useState('');
     const [fields, setFields] = useState<Record<string, string>>({});
     const set = (patch: Partial<FormData>) => {
@@ -100,6 +103,11 @@ function QuestionFields({ detail, onClose, onSaved, onDirty }: { detail: Questio
         onDirty();
         setExamplesDirty(true);
         setExamples(next);
+    };
+    const handleReferencesChange = (next: QuestionReferenceForm[]) => {
+        onDirty();
+        setReferencesDirty(true);
+        setReferences(next);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -114,8 +122,16 @@ function QuestionFields({ detail, onClose, onSaved, onDirty }: { detail: Questio
         try {
             await unwrap(
                 detail
-                    ? questionService.update(Number(detail.id), questionUpdate(formData, detail, examplesDirty ? examples : undefined))
-                    : questionService.create(questionCreate(formData, examples)),
+                    ? questionService.update(
+                        Number(detail.id),
+                        questionUpdate(
+                            formData,
+                            detail,
+                            examplesDirty ? examples : undefined,
+                            referencesDirty ? references : undefined,
+                        ),
+                    )
+                    : questionService.create(questionCreate(formData, examples, references)),
                 t.questions.saveFailed,
             );
             notify.success(detail ? t.questions.updated : t.questions.created_);
@@ -162,6 +178,7 @@ function QuestionFields({ detail, onClose, onSaved, onDirty }: { detail: Questio
                 </div>
                 <AnswerField lang="ar" error={fields.answerAr} value={formData.answerAr} onChange={(answerAr) => set({ answerAr })} />
                 <QuestionExamplesEditor examples={examples} onChange={handleExamplesChange} />
+                <QuestionReferencesEditor references={references} onChange={handleReferencesChange} />
                 <label className="switch">
                     <input type="checkbox" role="switch" checked={formData.isActive} onChange={(e) => set({ isActive: e.target.checked })} />
                     <span>

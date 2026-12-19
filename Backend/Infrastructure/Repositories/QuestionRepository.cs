@@ -48,6 +48,17 @@ public sealed class QuestionRepository(ApplicationDbContext context) : IQuestion
         return ordered.ThenBy(q => q.Id).ToPagedAsync(request, cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<int, int>> GetExampleCountsAsync(IEnumerable<int> questionIds, CancellationToken cancellationToken = default)
+    {
+        var ids = questionIds.Distinct().ToArray();
+        if (ids.Length == 0) return new Dictionary<int, int>();
+        return await context.QuestionExamples
+            .Where(e => ids.Contains(e.QuestionId))
+            .GroupBy(e => e.QuestionId)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count, cancellationToken);
+    }
+
     public async Task<QuestionStatusCountsResponse> GetStatusCountsAsync(CancellationToken cancellationToken = default)
     {
         var total = await context.Questions.CountAsync(cancellationToken);
@@ -60,6 +71,7 @@ public sealed class QuestionRepository(ApplicationDbContext context) : IQuestion
             .Include(q => q.Category)
             .Include(q => q.SubCategory)
             .Include(q => q.Examples.OrderBy(e => e.DisplayOrder).ThenBy(e => e.Id))
+            .Include(q => q.References.OrderBy(r => r.DisplayOrder).ThenBy(r => r.Id))
             .FirstOrDefaultAsync(q => q.Id == id, cancellationToken);
 
     public async Task<Question?> GetByIdForUpdateAsync(int id, CancellationToken cancellationToken = default) =>
@@ -67,6 +79,7 @@ public sealed class QuestionRepository(ApplicationDbContext context) : IQuestion
             .Include(q => q.Category)
             .Include(q => q.SubCategory)
             .Include(q => q.Examples.OrderBy(e => e.DisplayOrder).ThenBy(e => e.Id))
+            .Include(q => q.References.OrderBy(r => r.DisplayOrder).ThenBy(r => r.Id))
             .FirstOrDefaultAsync(q => q.Id == id, cancellationToken);
 
     public async Task AddAsync(Question entity, CancellationToken cancellationToken = default) =>

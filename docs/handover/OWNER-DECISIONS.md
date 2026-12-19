@@ -49,6 +49,36 @@
 - **Question Reader Final UI/UX Refinements (T43):** Add visible horizontal module progress bar above the question synchronized with sidebar progress, slightly reduce question title size (`clamp(1.5rem, 3vw, 2.125rem)`) with improved RTL line-height/wrapping, style completed sidebar indicators (`CircleCheck` in `--mint-deep`) independently of active item highlighting, isolate mixed Arabic/English punctuation (`؟`, `،`, `؛`), and update completion button labels/icons to `"فهمت السؤال"` (`Circle`) / `"تم الفهم"` (`CircleCheck`).
 - **Sticky Sidebar (T44 — Owner Approved):** Make the desktop question navigation sidebar sticky while scrolling through long answers, keeping its position, dimensions, independent scroll, and collapse/expand preference without overlapping header/footer.
 - **Practical Examples ("أمثلة تطبيقية") (T45 & T46):** Add persistent `QuestionExample` entity/table (multiple examples per question, types: `PracticalExample`, `CodeExample`, `RealWorldScenario`, `CommonMistakes`, optional code snippet & language, display order) with EF Core migration preserving existing data, CQRS/MediatR CRUD & ordering, partial-update safety, draft authorization, Admin Dashboard management + preview, Question Reader Accordion section (`"أمثلة تطبيقية"` after answer & before `"فهمت السؤال"`, hidden when answer is hidden or no examples), and enrich existing question bank with accurate Arabic/English practical examples.
+- **Question Reader & Platform Refinements (T47 — Owner Approved 2026-12-19):**
+  - Center main content horizontally when the sidebar is collapsed, remove unused sidebar space, maintain comfortable max reading width, and ensure smooth layout transitions.
+  - Extend the main progress bar across the full question content width, synchronized with the sidebar progress bar and immediate completion updates.
+  - Automatically expand the first practical example when the answer becomes visible, keep subsequent examples collapsed, preserve manual expand/collapse, hide all when answer is hidden, and reuse the shared Accordion in Question Reader and Admin Details.
+  - Fix spacing between Arabic words and English technical terminology, punctuation placement, and bidirectional text rendering consistently across the platform without altering technical meaning or code.
+  - Slightly reduce question title font size with improved line-height, wrapping, visual hierarchy, and responsive typography.
+  - Replace the numeric badge beside `"أمثلة تطبيقية"` with a readable Arabic count (`"مثال واحد"`, `"مثالان"`, `"3 أمثلة"`, `"11 مثالًا"`) using a reusable Arabic pluralization utility.
+  - Move the sidebar toggle closer to the sidebar itself (intuitive in both expanded and collapsed states), preserving button design, persisted preference, sticky sidebar, and mobile drawer (supersedes previous instruction to keep toggle in its original position).
+  - Remove original English question/answer content (`"النص الأصلي بالإنجليزية"`, original titles/answers in UI, admin forms, validation, and API responses) while preserving existing DB columns and English technical terms/categories/modules/code.
+- **Verification Strategy & Usage Optimization (Permanent Rule — 2026-12-19):**
+  - Task-level: run only targeted tests/checks for changed functionality; avoid repeating full suites after every minor change.
+  - Batch-level: group related tasks into logical batches and run comprehensive checks (backend/frontend builds & tests, TypeScript, ESLint, E2E/regression) once per batch.
+  - Visual & Impeccable: group related visual improvements before running Impeccable (`doctor`, `audit`, `critique`) and capturing representative screenshots; avoid redundant browser sessions.
+  - Continuous documentation: update task trackers and handover docs before and after every task/milestone (`IMPLEMENTED` vs `VERIFIED`, changed files, actual results, deferred checks, blockers, next action).
+  - Final delivery gate: one comprehensive verification cycle before final delivery, with Repository Cleanup (`T30`) last.
+- **Dark Mode Refinement & Shared Feedback System (T48 & T49 — Owner Approved 2026-12-19):**
+  - Refine Dark Mode using neutral charcoal surfaces (`#171717` background, `#1f1f21` band, `#282528` card/elevated surface, `#FFF8F0` warm cream text/borders, `#2EE6A6` primary accent, `#FF5A7A` error accent), avoiding pure black and purple undertones, preserving difficulty colors, Neo-Brutalism borders/shadows, and Light Mode.
+  - Establish a unified Shared Feedback System (`ErrorState`, `InlineAlert`, `EmptyState`, `AccessDeniedState`, `Skeletons`, `ConfirmModal`, `NotifyToaster` with Lucide icons, and HTTP `400/401/403/404/409/413/415/422/429/500/503`/network/timeout Arabic handling without misleading network messages on server errors).
+- **Arabic Module Terminology Update (Owner Approved 2026-12-19):**
+  - Replace user-facing Arabic Module terminology across the entire platform: `"الوحدة"` → `"الموضوع"`, `"الوحدات"` → `"الموضوعات"`, `"كل الوحدات"` → `"كل الموضوعات"`, `"اختر الوحدة"` → `"اختر الموضوع"`, `"ابحث في أسئلة الوحدة"` → `"ابحث في أسئلة الموضوع"`, `"أول سؤال في هذه الوحدة"` → `"أول سؤال في هذا الموضوع"`, `"آخر سؤال في هذه الوحدة"` → `"آخر سؤال في هذا الموضوع"`.
+  - Keep Category distinct as `"التصنيف"` and preserve internal `Module` / `SubCategory` entity, DB schema, API contracts, and routes.
+- **Persistent View Preferences & Question Card Redesign (T51 — Owner Approved 2026-12-19):**
+  - Persist `table`/`grid` `ViewMode` independently per page (`questions`, `categories`, `users`) in `localStorage` via `useSyncExternalStore` without hydration flash, defaulting to `table`.
+  - Adopt the first Question Card design: header (`LevelBadge` + `StatusBadge`), content (balanced title, separate `التصنيف` and `الموضوع` lines, `ExamplesCount` via `formatExamplesCount`), footer (creation date, divider, View/Edit buttons, three-dot `popover` action menu), and Neo-Brutalism micro-interactions (`150ms–250ms`, `prefers-reduced-motion` compliant).
+- **Question References & Angular Question Bank (T52 — Owner Approved 2026-12-19):**
+  - Implement reusable `QuestionReference` entity (`20261219165924_AddQuestionReferences`), HTTP/HTTPS validation, partial-update safety, `"المصادر والمراجع"` Reader/Admin Details section, and `QuestionReferencesEditor`.
+  - Curate 60 supplied Angular questions (preserving original Arabic teaching style, removing series commentary, correcting technical accuracy, merging 4 duplicates into 56 unique self-contained questions across 15 topics, 60 practical examples/common mistakes, 65 official `angular.dev` references, source attribution `https://lnkd.in/dcPQtQVD`), imported as Draft (`IsActive = false`) via idempotent Development `AngularQuestionSeeder`.
+- **Category-Based Automatic Seeding (T54 — Owner Approved 2026-12-19):**
+  - Remove `--seed-questions`, `--seed-angular`, and `--seed-drafts` CLI flags; `DbSeeder` automatically runs `QuestionSeeder` and `QuestionExampleSeeder` on startup in `Development` only (zero question seeding in `Production`).
+  - `QuestionSeeder` groups all `*.seed.json` files by category and skips any category that already contains >= 1 question (Draft or Published), using per-category transactions and `sp_getapplock` concurrency protection.
 
 ## Pending (final cleanup only)
 

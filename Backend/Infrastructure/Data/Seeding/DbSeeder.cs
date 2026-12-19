@@ -1,35 +1,44 @@
 using Domain.Entities;
 using Domain.Enums;
+using Infrastructure.Data.Seeding.Seeders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
-namespace Infrastructure.Data;
+namespace Infrastructure.Data.Seeding;
 
 public static class DbSeeder
 {
     public const string AdminEmail = "admin@interviewify.local";
     private const string TestUserEmail = "user@interviewify.local";
 
-    public static async Task SeedAsync(IHost app)
+    public static async Task SeedAsync(IHost app, CancellationToken cancellationToken = default)
     {
         using var scope = app.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var env = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
         var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        var logger = scope.ServiceProvider.GetService<ILoggerFactory>()?.CreateLogger("Infrastructure.Data.Seeding.DbSeeder");
 
         if (context.Database.IsRelational() && config.GetValue("Database:ApplyMigrationsOnStartup", true))
-            await context.Database.MigrateAsync();
+            await context.Database.MigrateAsync(cancellationToken);
 
-        // The sample accounts have published passwords, so they are created for local development only.
+        // Sample accounts and question seeding execute in local Development only.
         if (env.IsDevelopment())
+        {
             await SeedUsersAsync(context);
-        await SeedCategoriesAsync(context);
-        await SeedSubCategoriesAsync(context);
-        await SeedQuestionsAsync(context);
-        if (env.IsDevelopment())
-            await QuestionExampleSeeder.SeedAsync(context);
+            await SeedCategoriesAsync(context);
+            await SeedSubCategoriesAsync(context);
+            await SeedQuestionsAsync(context);
+
+            var examplesAdded = await QuestionExampleSeeder.SeedAsync(context, cancellationToken);
+            if (examplesAdded > 0)
+                logger?.LogInformation("Seeded {ExamplesAdded} question examples.", examplesAdded);
+
+            await QuestionSeeder.SeedFromDirectoryAsync(context, logger: logger, cancellationToken: cancellationToken);
+        }
     }
 
     private static async Task SeedUsersAsync(ApplicationDbContext context)

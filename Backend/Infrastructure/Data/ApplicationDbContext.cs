@@ -11,6 +11,7 @@ public sealed class ApplicationDbContext : DbContext
     public DbSet<SubCategory> SubCategories => Set<SubCategory>();
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<QuestionExample> QuestionExamples => Set<QuestionExample>();
+    public DbSet<QuestionReference> QuestionReferences => Set<QuestionReference>();
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 

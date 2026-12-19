@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { ViewMode } from '@/shared/components/DataGrid';
+import { useEffect } from 'react';
+import { useViewMode } from '@/shared/hooks/useViewMode';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { fetchCategories, fetchSubCategories } from '@/store/slices/lookup.slice';
 import { questionService } from '@/shared/services/question.service';
@@ -21,12 +21,12 @@ export function useQuestionList(editorOpen: boolean) {
     const { categories, subCategories } = useAppSelector(state => state.lookups);
     const { params, setQuery } = useUrlQuery();
     const { draft, setDraft, search } = useSearchBox();
-    const [viewMode, setViewMode] = useState<ViewMode>('table');
+    const [viewMode, setViewMode] = useViewMode({ storageKey: 'interviewify.dashboard.questions.viewMode.v1' });
 
     const status = isAdmin ? readOption(params, 'status', STATUSES) : undefined;
     const level = readInt(params, 'level', 0, 3);
     const categoryId = readInt(params, 'categoryId');
-    const subCategoryId = readInt(params, 'subCategoryId');
+    const subCategoryId = categoryId ? readInt(params, 'subCategoryId') : undefined;
     const sort = readSort(params, SORTS, 'CreatedAt', 'desc');
     const page = readPage(params);
     const pageSize = readPageSize(params);

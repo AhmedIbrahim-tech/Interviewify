@@ -3,6 +3,8 @@ using Application.Features.Questions.DTOs.Responses;
 using Application.Features.Questions.Mapping;
 using Domain.Entities;
 
+using Application.Features.Questions.Validators;
+
 namespace Application.Features.Questions.Commands.UpdateQuestion;
 
 public sealed record UpdateQuestionCommand(int Id, UpdateQuestionRequest Body) : IRequest<GenericBaseResponse<QuestionResponse>>;
@@ -76,6 +78,36 @@ public sealed class UpdateQuestionCommandHandler(
                 }
             }
         }
+        if (request.Body.References != null)
+        {
+            var incoming = request.Body.References;
+            var incomingIds = incoming.Where(x => x.Id is > 0).Select(x => x.Id!.Value).ToHashSet();
+            foreach (var toRemove in entity.References.Where(r => !incomingIds.Contains(r.Id)).ToList())
+                entity.References.Remove(toRemove);
+
+            for (var i = 0; i < incoming.Count; i++)
+            {
+                var item = incoming[i];
+                var order = item.DisplayOrder > 0 ? item.DisplayOrder : i + 1;
+                var existing = item.Id is > 0 ? entity.References.FirstOrDefault(r => r.Id == item.Id.Value) : null;
+                if (existing != null)
+                {
+                    existing.Title = item.Title.Trim();
+                    existing.Url = item.Url.Trim();
+                    existing.DisplayOrder = order;
+                }
+                else
+                {
+                    entity.References.Add(new QuestionReference
+                    {
+                        QuestionId = entity.Id,
+                        Title = item.Title.Trim(),
+                        Url = item.Url.Trim(),
+                        DisplayOrder = order,
+                    });
+                }
+            }
+        }
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var updated = await repository.GetByIdAsync(request.Id, cancellationToken);
@@ -97,5 +129,6 @@ public sealed class UpdateQuestionCommandValidator : AbstractValidator<UpdateQue
         RuleFor(x => x.Body.SubCategoryId).GreaterThan(0).When(x => x.Body.SubCategoryId != null).WithName(FieldNames.Arabic("SubCategoryId"));
         RuleFor(x => x.Body.Level).IsInEnum();
         RuleForEach(x => x.Body.Examples).SetValidator(new QuestionExampleItemValidator()).When(x => x.Body.Examples != null);
+        RuleForEach(x => x.Body.References).SetValidator(new QuestionReferenceItemValidator()).When(x => x.Body.References != null);
     }
 }

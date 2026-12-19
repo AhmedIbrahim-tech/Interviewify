@@ -21,8 +21,11 @@ describe('list query strings', () => {
     });
 
     it('always asks the public bank for published questions only', () => {
-        expect(bankQuery(params('q=linq&level=0&categoryId=2&page=3&isActive=false'))).toMatchObject({
-            search: 'linq', level: 0, categoryId: 2, page: 3, pageSize: 10, isActive: true,
+        expect(bankQuery(params('q=linq&level=0&categoryId=2&subCategoryId=5&page=3&isActive=false'))).toMatchObject({
+            search: 'linq', level: 0, categoryId: 2, subCategoryId: 5, page: 3, pageSize: 10, isActive: true,
+        });
+        expect(bankQuery(params('subCategoryId=5'))).toMatchObject({
+            categoryId: undefined, subCategoryId: undefined,
         });
     });
 

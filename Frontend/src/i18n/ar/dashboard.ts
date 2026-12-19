@@ -1,36 +1,18 @@
+import { arabicCount } from '@/shared/utils/arabicPlural';
+import { bidi } from '@/shared/utils/bidi';
+
 /**
  * Every user-facing string of the dashboard (Arabic, the only supported language today).
  * A future locale is a second object of type `DashboardStrings`.
- * Terms: category = تصنيف، module = وحدة، question = سؤال، published = منشور، draft = مسودة.
+ * Terms: category = تصنيف، module = موضوع، question = سؤال، published = منشور، draft = مسودة.
  */
 
-interface PluralForms {
-    zero: string;
-    one: string;
-    two: string;
-    /** 3 to 10 */
-    few: string;
-    /** 11 and above */
-    many: string;
-}
-
-function counter({ zero, one, two, few, many }: PluralForms) {
-    const rules = new Intl.PluralRules('ar');
-    return (n: number): string => {
-        const category = rules.select(n);
-        if (category === 'zero') return zero;
-        if (category === 'one') return one;
-        if (category === 'two') return two;
-        return `${n} ${category === 'few' ? few : many}`;
-    };
-}
-
 const counts = {
-    categories: counter({ zero: 'لا توجد تصنيفات', one: 'تصنيف واحد', two: 'تصنيفان', few: 'تصنيفات', many: 'تصنيفًا' }),
-    modules: counter({ zero: 'لا توجد وحدات', one: 'وحدة واحدة', two: 'وحدتان', few: 'وحدات', many: 'وحدة' }),
-    questions: counter({ zero: 'لا توجد أسئلة', one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالًا' }),
-    users: counter({ zero: 'لا يوجد مستخدمون', one: 'مستخدم واحد', two: 'مستخدمان', few: 'مستخدمين', many: 'مستخدمًا' }),
-    admins: counter({ zero: 'لا يوجد مديرون', one: 'مدير واحد', two: 'مديران', few: 'مديرين', many: 'مديرًا' }),
+    categories: arabicCount({ zero: 'لا توجد تصنيفات', one: 'تصنيف واحد', two: 'تصنيفان', few: 'تصنيفات', many: 'تصنيفًا' }),
+    modules: arabicCount({ zero: 'لا توجد موضوعات', one: 'موضوع واحد', two: 'موضوعان', few: 'موضوعات', many: 'موضوعًا', other: 'موضوع' }),
+    questions: arabicCount({ zero: 'لا توجد أسئلة', one: 'سؤال واحد', two: 'سؤالان', few: 'أسئلة', many: 'سؤالًا' }),
+    users: arabicCount({ zero: 'لا يوجد مستخدمون', one: 'مستخدم واحد', two: 'مستخدمان', few: 'مستخدمين', many: 'مستخدمًا' }),
+    admins: arabicCount({ zero: 'لا يوجد مديرون', one: 'مدير واحد', two: 'مديران', few: 'مديرين', many: 'مديرًا' }),
 };
 
 const ar = {
@@ -107,80 +89,80 @@ const ar = {
         viewAll: 'عرض كل التصنيفات',
         loadingCategories: 'جارٍ تحميل التصنيفات',
         emptyTitle: 'لا توجد تصنيفات بعد',
-        emptyText: 'أنشئ تصنيفًا، ثم أضف إليه الوحدات والأسئلة.',
+        emptyText: 'أنشئ تصنيفًا، ثم أضف إليه الموضوعات والأسئلة.',
         addCategory: 'إضافة تصنيف',
         name: 'الاسم',
-        modules: 'الوحدات',
+        modules: 'الموضوعات',
         state: 'الحالة',
         workOn: 'ابدأ العمل',
         questionsDetail: 'اكتب الإجابات وعدّلها وانشرها',
-        categoriesTitle: 'التصنيفات والوحدات',
+        categoriesTitle: 'التصنيفات والموضوعات',
         categoriesDetail: 'نظّم محتوى المنهج',
         usersDetail: 'أضف المستخدمين وحدّد أدوارهم',
     },
     categories: {
-        title: 'التصنيفات والوحدات',
-        subtitle: 'التصنيف موضوع رئيسي، وتنقسم داخله الوحدات التي تضم الأسئلة.',
+        title: 'التصنيفات والموضوعات',
+        subtitle: 'التصنيف قسم رئيسي، وتندرج تحته الموضوعات التي تضم الأسئلة.',
         listLabel: 'القائمة',
         categoriesTab: 'التصنيفات',
-        modulesTab: 'الوحدات',
+        modulesTab: 'الموضوعات',
         searchCategories: 'ابحث في التصنيفات',
-        searchModules: 'ابحث في الوحدات',
+        searchModules: 'ابحث في الموضوعات',
         addCategory: 'إضافة تصنيف',
-        addModule: 'إضافة وحدة',
+        addModule: 'إضافة موضوع',
         category: 'التصنيف',
-        module: 'الوحدة',
-        modules: 'الوحدات',
+        module: 'الموضوع',
+        modules: 'الموضوعات',
         state: 'الحالة',
         noMatchCategories: (term: string) => `لا يوجد تصنيف يطابق «${term}»`,
-        noMatchModules: (term: string) => `لا توجد وحدة تطابق «${term}»`,
+        noMatchModules: (term: string) => `لا يوجد موضوع يطابق «${term}»`,
         allStates: 'كل الحالات',
         allCategories: 'كل التصنيفات',
         noMatchFilters: 'لا توجد نتائج تطابق عوامل التصفية',
         clearFilters: 'إزالة عوامل التصفية',
         noCategoriesTitle: 'لا توجد تصنيفات بعد',
-        noCategoriesText: 'التصنيف موضوع رئيسي. أضف داخله وحدات لتضم الأسئلة.',
-        noModulesTitle: 'لا توجد وحدات بعد',
-        noModulesText: 'تنتمي كل وحدة إلى تصنيف وتضم أسئلته.',
-        showModules: (count: string) => `عرض الوحدات (${count})`,
-        showModulesOf: (count: string, name: string) => `عرض وحدات ${name}: ${count}`,
+        noCategoriesText: 'التصنيف قسم رئيسي. أضف داخله موضوعات لتضم الأسئلة.',
+        noModulesTitle: 'لا توجد موضوعات بعد',
+        noModulesText: 'ينتمي كل موضوع إلى تصنيف ويضم أسئلته.',
+        showModules: (count: string) => `عرض الموضوعات (${count})`,
+        showModulesOf: (count: string, name: string) => `عرض موضوعات ${name}: ${count}`,
         editCategory: 'تعديل التصنيف',
         newCategory: 'تصنيف جديد',
-        categoryHelp: 'التصنيف موضوع رئيسي. أضف داخله وحدات للأسئلة.',
+        categoryHelp: 'التصنيف قسم رئيسي. أضف داخله موضوعات للأسئلة.',
         categoryName: 'اسم التصنيف',
         categoryNamePlaceholder: 'مثال: Advanced C#',
         description: 'الوصف',
         descriptionPlaceholder: 'ما الذي سيتعلمه المتقدم في هذا التصنيف',
         activeSwitch: 'نشط (يظهر في الموقع)',
-        noModulesYet: 'لا توجد وحدات بعد.',
+        noModulesYet: 'لا توجد موضوعات بعد.',
         noDescription: 'لا يوجد وصف بعد.',
         saveCategory: 'حفظ التصنيف',
         createCategory: 'إنشاء التصنيف',
-        editModule: 'تعديل الوحدة',
-        newModule: 'وحدة جديدة',
-        moduleHelp: 'تنتمي الوحدة إلى تصنيف وتضم الأسئلة.',
+        editModule: 'تعديل الموضوع',
+        newModule: 'موضوع جديد',
+        moduleHelp: 'ينتمي الموضوع إلى تصنيف ويضم الأسئلة.',
         parent: 'التصنيف الرئيسي',
         selectCategory: 'اختر تصنيفًا',
-        moduleName: 'اسم الوحدة',
+        moduleName: 'اسم الموضوع',
         moduleNamePlaceholder: 'مثال: ASP.NET Middleware',
-        saveModule: 'حفظ الوحدة',
-        createModule: 'إنشاء الوحدة',
+        saveModule: 'حفظ الموضوع',
+        createModule: 'إنشاء الموضوع',
         chooseParent: 'اختر التصنيف الرئيسي ثم احفظ مرة أخرى.',
         deleteCategory: 'حذف التصنيف',
-        deleteModule: 'حذف الوحدة',
+        deleteModule: 'حذف الموضوع',
         confirmDeleteCategory: 'هل تريد حذف هذا التصنيف؟ لا يمكن التراجع عن هذا الإجراء.',
-        confirmDeleteModule: 'هل تريد حذف هذه الوحدة؟ لا يمكن التراجع عن هذا الإجراء.',
+        confirmDeleteModule: 'هل تريد حذف هذا الموضوع؟ لا يمكن التراجع عن هذا الإجراء.',
         categoryCreated: 'تم إنشاء التصنيف',
         categoryUpdated: 'تم حفظ التصنيف',
         categoryDeleted: 'تم حذف التصنيف',
-        moduleCreated: 'تم إنشاء الوحدة',
-        moduleUpdated: 'تم حفظ الوحدة',
-        moduleDeleted: 'تم حذف الوحدة',
+        moduleCreated: 'تم إنشاء الموضوع',
+        moduleUpdated: 'تم حفظ الموضوع',
+        moduleDeleted: 'تم حذف الموضوع',
         categorySaveFailed: 'تعذّر حفظ التصنيف.',
-        moduleSaveFailed: 'تعذّر حفظ الوحدة.',
+        moduleSaveFailed: 'تعذّر حفظ الموضوع.',
         deleteFailed: 'تعذّر الحذف.',
         loadFailed: 'تعذّر تحميل التصنيفات.',
-        modulesLoadFailed: 'تعذّر تحميل الوحدات.',
+        modulesLoadFailed: 'تعذّر تحميل الموضوعات.',
     },
     questions: {
         title: 'الأسئلة',
@@ -190,13 +172,13 @@ const ar = {
         all: 'الكل',
         publishedTab: 'منشورة',
         drafts: 'مسودات',
-        search: 'ابحث في العنوان أو الإجابة أو التصنيف أو الوحدة',
+        search: 'ابحث في العنوان أو الإجابة أو التصنيف أو الموضوع',
         level: 'المستوى',
         category: 'التصنيف',
-        module: 'الوحدة',
+        module: 'الموضوع',
         allLevels: 'كل المستويات',
         allCategories: 'كل التصنيفات',
-        allModules: 'كل الوحدات',
+        allModules: 'كل الموضوعات',
         reset: 'إزالة عوامل التصفية',
         question: 'السؤال',
         created: 'تاريخ الإنشاء',
@@ -223,18 +205,16 @@ const ar = {
         loadingAnswer: 'جارٍ تحميل الإجابة',
         createdOn: (date: string) => `أُنشئ في ${date}`,
         noArabicAnswer: 'لا توجد إجابة بعد.',
-        sourceText: 'النص الأصلي بالإنجليزية',
         editTitle: 'تعديل السؤال',
         newTitle: 'سؤال جديد',
         editorHelp: 'تدعم الإجابات Markdown وكتل الكود.',
         selectCategory: 'اختر تصنيفًا',
-        selectModule: 'اختر وحدة',
+        selectCategoryFirst: 'اختر التصنيف أولًا',
+        selectModule: 'اختر الموضوع',
         titleAr: 'عنوان السؤال',
         titleArPlaceholder: 'اكتب سؤال المقابلة بالعربية',
         answerAr: 'الإجابة',
         answerArPlaceholder: 'الإجابة النموذجية أو الشرح. يمكنك استخدام Markdown وكتل الكود.',
-        titleEn: 'العنوان الأصلي بالإنجليزية',
-        answerEn: 'الإجابة الأصلية بالإنجليزية',
         preview: 'معاينة',
         hidePreview: 'إخفاء المعاينة',
         nothingToPreview: 'لا يوجد ما يمكن معاينته بعد.',
@@ -244,7 +224,7 @@ const ar = {
         published: 'منشور',
         visible: 'يظهر هذا السؤال للمتقدمين.',
         savedAsDraft: 'سيُحفظ مسودة.',
-        chooseModule: 'اختر التصنيف والوحدة ثم احفظ مرة أخرى.',
+        chooseModule: 'اختر التصنيف والموضوع ثم احفظ مرة أخرى.',
         save: 'حفظ السؤال',
         create: 'إنشاء السؤال',
         created_: 'تم إنشاء السؤال',
@@ -356,4 +336,4 @@ export const formatDate = (value: string) => dateFormat.format(new Date(value));
 export const roleLabel = (role: string) => t.roles[role] ?? role;
 
 /** Display only: keeps "C#", "F#", "C++", "Equals()" and "int?" from flipping inside right-to-left text. */
-export const bidiSafe = (value: string) => value.replace(/([#+]+|(?<=\w)(?:\(\)|\?))(?![A-Za-z0-9#+])/g, '$1\u200E');
+export const bidiSafe = (value: string) => bidi(value);

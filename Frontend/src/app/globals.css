@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "./styles/kit.css";
+@import "./styles/public.css";
+@import "./styles/study.css";
+@import "./styles/dashboard.css";
+
+/* Ink & Cream design tokens. See Client/DESIGN.md. */
+:root {
+  color-scheme: light;
+  --cream: #fff8f0;
+  --band: #f6eee4;
+  --sheet: #ffffff;
+  --ink: #1a1523;
+  --ink-2: #4a4252;
+  --ink-3: #655c6c;
+  --shadow: #1a1523;
+  --mint: #2ee6a6;
+  --sun: #ffe566;
+  --lime: #d6e673;
+  --coral: #ff6b88;
+  --on-accent: #1a1523;
+  --mint-deep: #0a6b49;
+  --mint-soft: color-mix(in srgb, var(--mint) 22%, var(--sheet));
+  --coral-deep: #a81f42;
+  --coral-soft: color-mix(in srgb, var(--coral) 16%, var(--sheet));
+  --sun-soft: color-mix(in srgb, var(--sun) 20%, var(--sheet));
+  --focus: var(--ink);
+  --overlay: rgb(26 21 35 / 0.55);
+
+  --bw: 2px;
+  --line: var(--bw) solid var(--ink);
+  --hair: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+  --sh-1: 2px 3px 0 var(--shadow);
+  --sh-2: 4px 5px 0 var(--shadow);
+  --sh-3: 6px 8px 0 var(--shadow);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 180ms;
+
+  /* Borders by role, so a theme can quieten surfaces and dividers without touching controls. */
+  --surface-line: var(--line);
+  --divider-color: var(--ink);
+  --divider: var(--bw) solid var(--divider-color);
+  --accent-border: var(--ink);
+
+  --btn-bw: var(--bw);
+  --btn-shadow: var(--sh-1);
+  --btn-shadow-hover: var(--sh-2);
+  --btn-hover-move: translate(-1px, -1px);
+  --btn-press-move: translate(2px, 3px);
+
+  --selected-bg: var(--mint-soft);
+  --violet: #c4b5fd;
+  --icon-plate: #ffffff;
+  --shimmer: rgb(255 255 255 / 0.45);
+
+  /* Code blocks are dark in both themes. */
+  --code-bg: #1a1523;
+  --code-ink: #f6eee8;
+  --code-keyword: #6ff0c2;
+  --code-string: #ff9db0;
+  --code-number: #ffe566;
+  --code-comment: #ada3ac;
+}
+
+.dark {
+  color-scheme: dark;
+  /* The values of the owner's portfolio dark theme. */
+  --cream: #141315;
+  --band: #1c1b1e;
+  --sheet: #242226;
+  --ink: #f6eee8;
+  --ink-2: #d6cfcb;
+  --ink-3: #aba39f;
+  --shadow: #4d4852;
+  --coral: #ff6b88;
+  --mint-deep: #2ee6a6;
+  --coral-deep: #ff8fa6;
+  --mint-soft: color-mix(in srgb, var(--mint) 18%, var(--sheet));
+  --coral-soft: color-mix(in srgb, var(--coral) 18%, var(--sheet));
+  --sun-soft: color-mix(in srgb, var(--sun) 16%, var(--sheet));
+  --overlay: rgb(0 0 0 / 0.72);
+  --focus: var(--mint);
+
+  /* Cream outlines stay on controls; containers and dividers use the portfolio's soft line. */
+  --line-soft: rgb(246 238 232 / 0.18);
+  --surface-line: var(--bw) solid var(--line-soft);
+  --divider-color: var(--line-soft);
+  --divider: var(--bw) solid var(--divider-color);
+  --accent-border: var(--on-accent);
+
+  --btn-bw: 3px;
+  --btn-shadow: var(--sh-2);
+  --btn-shadow-hover: var(--sh-1);
+  --btn-hover-move: translate(2px, 2px);
+  --btn-press-move: translate(4px, 5px);
+
+  --selected-bg: color-mix(in srgb, var(--mint) 11%, var(--sheet));
+  --shimmer: rgb(255 255 255 / 0.25);
+  --code-bg: #1c1b1e;
+}
+
+/*
+ * Family names are written out so next/font's Arial-based metric fallbacks (which carry Arabic glyphs)
+ * never sit in front of Cairo. Latin uses Nunito/Bricolage; Arabic falls through to Cairo.
+ */
+:root {
+  --stack-body: "Nunito", var(--font-arabic), system-ui, sans-serif;
+  --stack-display: "Bricolage Grotesque", var(--font-arabic), sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--stack-body);
+  --font-display: var(--stack-display);
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-sheet: var(--sheet);
+  --color-band: var(--band);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--stack-body);
+    font-weight: 500;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--stack-display);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  [dir="rtl"], :lang(ar) { letter-spacing: 0; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  ::selection { background: var(--sun); color: var(--on-accent); }
+  input, textarea { caret-color: currentColor; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 40%, transparent) transparent; }
+  button:not(:disabled), select:not(:disabled), label[for], [role="button"] { cursor: pointer; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .spinner {
+    animation: pulse 1.6s ease-in-out infinite !important;
+    animation-iteration-count: infinite !important;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+}
+
+/* Unlayered on purpose: sonner's stylesheet is unlayered, so the layered toast rules in kit.css never reach it. */
+html.dark [data-sonner-toaster] [data-sonner-toast] { border: 2px solid var(--ink); border-radius: var(--r-md); background: var(--sheet); color: var(--ink); box-shadow: var(--sh-2); font-family: inherit; font-weight: 700; }
+html.dark [data-sonner-toaster] [data-sonner-toast][data-type="success"] { background: var(--mint-soft); border-color: var(--mint); }
+html.dark [data-sonner-toaster] [data-sonner-toast][data-type="error"] { background: var(--coral-soft); border-color: var(--coral); }
+html.dark [data-sonner-toaster] [data-sonner-toast][data-type="warning"] { background: var(--sun-soft); border-color: var(--sun); }
+html.dark [data-sonner-toaster] [data-sonner-toast] [data-close-button] { background: var(--sheet); color: var(--ink); border: 1.5px solid var(--ink); }

@@ -1,0 +1,765 @@
+[
+  {
+    "QuestionTitle": "What is the difference between value types and reference types in C#?",
+    "Title": "تأثير النسخ بين struct و class",
+    "Explanation": "عند تمرير `struct` (Value Type) إلى دالة أو إسناده لمتغير آخر يتم نسخ القيمة كاملة، بينما تمرير `class` (Reference Type) ينسخ المرجع فقط لنفس الكائن في الـ Heap.",
+    "Code": "var s1 = new PointStruct { X = 10 };\nvar s2 = s1;\ns2.X = 99; // s1.X == 10\nvar c1 = new PointClass { X = 10 };\nvar c2 = c1;\nc2.X = 99; // c1.X == 99\n\nstruct PointStruct { public int X; }\nclass PointClass { public int X; }",
+    "Language": "csharp",
+    "Type": 1,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between value types and reference types in C#?",
+    "Title": "تجنب الـ Boxing غير المقصود مع Value Types",
+    "Explanation": "عند إضافة int إلى ArrayList، وهي فئة مجموعة غير عامة تخزن object، يحدث Boxing وتنسخ القيمة إلى كائن. استخدام List<int> يتجنب Boxing للعناصر المخزنة. لا يعني استعمال generic interface وحده تجنب كل حالات Boxing.",
+    "Code": "// خطأ شائع يسبب Boxing متكرر\nvar list = new System.Collections.ArrayList();\nfor (int i = 0; i < 1000; i++) list.Add(i);\n\n// البديل الصحيح باستخدام Generic Collection\nvar typed = new List<int>(1000);\nfor (int i = 0; i < 1000; i++) typed.Add(i);",
+    "Language": "csharp",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "Explain the difference between var, object, and dynamic.",
+    "Title": "اختيار نوع نتيجة الحساب",
+    "Explanation": "عند كتابة `var total = 10` يستنتج Compiler النوع `int` ولا يصبح المتغير ديناميكيًا. إذا خزّنت القيمة في `object` تحتاج إلى تحويل مناسب قبل الجمع؛ أما `dynamic` فيؤجل التحقق من العملية إلى runtime وقد يرمي استثناء عند استدعاء عضو غير موجود.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are the SOLID principles?",
+    "Title": "تطبيق Dependency Inversion في خدمة الإشعارات",
+    "Explanation": "بدلاً من ربط خدمة الطلبات مباشرةً بـ `SmtpEmailSender`، نعتمد على واجهة `INotificationSender` مما يسهل الاختبار وتبديل قناة الإرسال لاحقاً.",
+    "Code": "public interface INotificationSender\n{\n    Task SendAsync(string to, string message, CancellationToken ct);\n}\n\npublic sealed class OrderService(INotificationSender sender)\n{\n    public Task CompleteAsync(string email, CancellationToken ct) =>\n        sender.SendAsync(email, \"تم تأكيد طلبك\", ct);\n}",
+    "Language": "csharp",
+    "Type": 0,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are the SOLID principles?",
+    "Title": "انتهاك Single Responsibility في المتحكمات",
+    "Explanation": "وضع منطق التحقق والحسابات وإرسال البريد داخل `Controller` واحد يجعل الصيانة صعبة؛ الأفضل فصل كل مسؤولية في Validator وHandler أو خدمة مستقلة.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "What is the difference between Task.Run and async/await?",
+    "Title": "استخدام async/await للعمليات المرتبطة بـ I/O بدون Task.Run",
+    "Explanation": "في ASP.NET Core، تغليف استدعاء قاعدة البيانات أو HTTP بـ `Task.Run` يهدر Thread إضافياً من الـ ThreadPool دون فائدة لأن العملية تنتظر I/O أصلاً.",
+    "Code": "// غير مستحسن في ASP.NET Core\npublic async Task<User?> GetSlowAsync(int id) =>\n    await Task.Run(() => _db.Users.FindAsync(id).AsTask());\n\n// الصحيح: تحرير الـ Thread أثناء انتظار قاعدة البيانات\npublic Task<User?> GetFastAsync(int id, CancellationToken ct) =>\n    _db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);",
+    "Language": "csharp",
+    "Type": 1,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between Task.Run and async/await?",
+    "Title": "متى نحتاج Task.Run فعلياً؟",
+    "Explanation": "يُستخدم `Task.Run` في تطبيقات الواجهة (UI) لتنفيذ حسابات ثقيلة على المعالج (CPU-bound) مثل معالجة الصور حتى لا تتجمد واجهة المستخدم.",
+    "Type": 2,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "What is the request pipeline and how does middleware work?",
+    "Title": "ترتيب تنفيذ Middleware ذهاباً وإياباً",
+    "Explanation": "سجل OnStarting قبل استدعاء next لإضافة header قبل بدء الاستجابة. القيمة تقيس الزمن حتى بدء headers وليست مدة إرسال body بالكامل. تعديل headers بعد await next قد يفشل إذا بدأت الاستجابة.",
+    "Code": "app.Use(async (context, next) =>\n{\n    var sw = System.Diagnostics.Stopwatch.StartNew();\n    context.Response.OnStarting(() =>\n    {\n        context.Response.Headers[\"X-Elapsed-Ms\"] = sw.ElapsedMilliseconds.ToString();\n        return Task.CompletedTask;\n    });\n    await next(context);\n});",
+    "Language": "csharp",
+    "Type": 1,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the request pipeline and how does middleware work?",
+    "Title": "تعديل الـ Response بعد بدء الإرسال",
+    "Explanation": "محاولة تعديل Headers أو StatusCode بعد استدعاء `next(context)` وبدء كتابة الـ Body تسبب `InvalidOperationException`؛ تحقق دائماً من `context.Response.HasStarted`.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "Describe the built-in DI service lifetimes in ASP.NET Core.",
+    "Title": "اختيار Lifetime مناسب لكل خدمة في ASP.NET Core",
+    "Explanation": "تُضبط الخدمات عديمة الحالة التي تقرأ إعدادات فقط كـ Singleton، وخدمات التعامل مع `DbContext` كـ Scoped لكل طلب HTTP، والخدمات الخفيفة المستقلة كـ Transient.",
+    "Code": "builder.Services.AddSingleton<IClock, SystemClock>();\nbuilder.Services.AddScoped<IOrderRepository, OrderRepository>();\nbuilder.Services.AddTransient<IEmailFormatter, EmailFormatter>();",
+    "Language": "csharp",
+    "Type": 0,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Describe the built-in DI service lifetimes in ASP.NET Core.",
+    "Title": "مشكلة Captive Dependency عند حقن Scoped داخل Singleton",
+    "Explanation": "حقن خدمة `Scoped` (مثل `ApplicationDbContext`) داخل خدمة `Singleton` يبقيها حية طوال عمر التطبيق ويسبب أخطاء تزامن؛ فعّل `ValidateScopes` في Development لاكتشافها مبكراً.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "What is the difference between IQueryable and IEnumerable in EF Core?",
+    "Title": "فلترة البيانات في SQL Server بدلاً من الذاكرة",
+    "Explanation": "تطبيق `Where` و`Take` على `IQueryable` يترجم إلى `WHERE` و`TOP` في SQL، أما التحويل المبكر إلى `IEnumerable` فيجلب كل الصفوف إلى ذاكرة التطبيق أولاً.",
+    "Code": "// IQueryable: ينفذ الفلترة والترتيب في SQL\nvar topAdmins = await db.Users\n    .Where(u => u.IsActive && u.Role == \"Admin\")\n    .OrderBy(u => u.Id)\n    .Take(10)\n    .ToListAsync(ct);",
+    "Language": "csharp",
+    "Type": 1,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between IQueryable and IEnumerable in EF Core?",
+    "Title": "استدعاء ToList() قبل Where()",
+    "Explanation": "من أكثر أخطاء الأداء شيوعاً استدعاء `ToListAsync()` ثم `Where(...)` مما يحمّل جدولاً كاملاً في الذاكرة قبل التصفية.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "What is the difference between INNER JOIN and LEFT JOIN?",
+    "Title": "عرض كل التصنيفات حتى التي لا تحتوي على أسئلة",
+    "Explanation": "عند بناء صفحة إحصائيات التصنيفات نستخدم `LEFT JOIN` مع `COUNT(q.Id)` حتى لا تختفي التصنيفات الفارغة، مع الانتباه لعدّ `q.Id` وليس `*`.",
+    "Code": "SELECT c.Id, c.Name, COUNT(q.Id) AS QuestionsCount\nFROM Categories c\nLEFT JOIN Questions q ON q.CategoryId = c.Id AND q.IsActive = 1\nGROUP BY c.Id, c.Name, c.DisplayOrder\nORDER BY c.DisplayOrder, c.Id;",
+    "Language": "sql",
+    "Type": 0,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between INNER JOIN and LEFT JOIN?",
+    "Title": "تحويل LEFT JOIN إلى INNER JOIN بالخطأ عبر WHERE",
+    "Explanation": "وضع شرط على الجدول الأيمن داخل `WHERE` (مثل `WHERE q.IsActive = 1`) يحذف الصفوف التي قيمتها `NULL`؛ ضع الشرط داخل جملة `ON` بدلاً من ذلك.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "Explain the event loop and how async code runs in JavaScript.",
+    "Title": "ترتيب تنفيذ Microtasks مقابل Macrotasks",
+    "Explanation": "تُنفذ Microtasks (مثل `Promise.then`) فور انتهاء الـ Call Stack الحالي وقبل أي Macrotask (مثل `setTimeout`) حتى لو كان المؤقت `0ms`.",
+    "Code": "console.log(\"1\");\nsetTimeout(() => console.log(\"2\"), 0);\nPromise.resolve().then(() => console.log(\"3\"));\nconsole.log(\"4\");\n// الناتج: 1 ثم 4 ثم 3 ثم 2",
+    "Language": "javascript",
+    "Type": 1,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain the event loop and how async code runs in JavaScript.",
+    "Title": "حجب Event Loop بحلقات متزامنة ثقيلة",
+    "Explanation": "تنفيذ حلقة حسابية طويلة بشكل متزامن يمنع معالجة النقرات وتحديث الواجهة؛ قسّم العمل أو انقله إلى Web Worker عند الحاجة.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "What are the main layers in Clean Architecture?",
+    "Title": "اتجاه التبعيات بين الطبقات باستخدام Interfaces",
+    "Explanation": "طبقة `Application` تعرّف واجهة `IQuestionRepository` دون معرفة EF Core، وتقوم طبقة `Infrastructure` بتنفيذها وربطها عبر Dependency Injection.",
+    "Code": "// في Application/Abstractions\npublic interface IUnitOfWork\n{\n    Task<int> SaveChangesAsync(CancellationToken ct = default);\n}",
+    "Language": "csharp",
+    "Type": 0,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are the main layers in Clean Architecture?",
+    "Title": "استيراد DbContext داخل طبقة Application أو Controllers",
+    "Explanation": "الوصول المباشر إلى `ApplicationDbContext` من الـ Controller يكسر حدود Clean Architecture ويصعّب الاختبار والتبديل.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "What is boxing and unboxing?",
+    "Title": "نسخ قيمة السعر إلى object واستعادتها",
+    "Explanation": "عند إسناد `int` إلى `object` يحدث Boxing وتُنسخ القيمة إلى كائن. تغيير المتغير الأصلي لاحقًا لا يغيّر النسخة. لاستعادتها يجب Unboxing إلى النوع الأصلي `int` أولًا؛ التحويل المباشر من الكائن إلى `long` يرمي `InvalidCastException` حتى لو كانت القيمة صغيرة. استخدام `List<int>` بدل مجموعة من `object` يتجنب Boxing لعناصر الأعداد.",
+    "Code": "int price = 42;\r\nobject boxed = price;\r\nprice = 99;\r\nint original = (int)boxed; // 42\r\nlong widened = (long)(int)boxed; // 42\r\n// (long)boxed throws InvalidCastException: boxed value is Int32.",
+    "Language": "csharp",
+    "Type": 1,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain nullable value types (e.g. int?).",
+    "Title": "عمر اختياري في نموذج التسجيل",
+    "Explanation": "استخدم `int? age = null` لتمييز العمر غير المدخل عن الصفر. التعبير `age ?? 18` يعطي قيمة افتراضية دون تعديل المتغير نفسه. افحص `HasValue` أو استخدم pattern matching قبل قراءة `Value` لتجنب الاستثناء عند غياب القيمة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are string interpolation and verbatim strings?",
+    "Title": "بناء رسالة ومسار ملف",
+    "Explanation": "إذا كان `name` يحمل اسم المستخدم، فإن `$\"مرحبًا {name}\"` يدرج الاسم في النص. لمسار Windows يمكن استخدام `@\"C:\\Reports\\daily.txt\"` دون مضاعفة backslash. لا تستخدم String Interpolation لبناء SQL من مدخلات المستخدم؛ استخدم parameters.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between == and Equals()?",
+    "Title": "مقارنة قيمتين مخزنتين في object",
+    "Explanation": "إذا كان `object a = 1000` و`object b = 1000` فهما كائنان منفصلان نتيجة Boxing؛ `a == b` يقارن المراجع ويعطي false بينما `a.Equals(b)` يقارن قيمة العدد ويعطي true. استخدم `object.Equals(a, b)` عندما يحتمل أن يكون أحدهما null.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are pattern matching and switch expressions (C# 8+)?",
+    "Title": "تصنيف طلب حسب قيمته",
+    "Explanation": "يمكن كتابة `total switch { < 0 => \"غير صالح\", 0 => \"مجاني\", _ => \"مدفوع\" }` لتغطية كل الحالات. ترتيب الأنماط مهم، ووجود `_` يمنع غياب حالة. هذا مناسب لقواعد صغيرة؛ لا تنقل workflow كاملًا إلى switch متشعب.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain encapsulation, inheritance, and polymorphism in C#.",
+    "Title": "حماية رصيد حساب وتعدد طرق الإشعار",
+    "Explanation": "اجعل رصيد الحساب ذا setter خاص وعدّله عبر `Withdraw` التي ترفض السحب غير المسموح؛ هذا Encapsulation. يمكن تنفيذ عقد `INotifier` بإشعار بريد وآخر رسائل ثم استدعاء `Send` عبر العقد؛ الاختيار الفعلي للتنفيذ هو Polymorphism دون معرفة المستدعي بالتفاصيل.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between abstract class and interface?",
+    "Title": "عقد دفع وسلوك مشترك",
+    "Explanation": "عرّف `IPaymentGateway` لعقد الدفع الذي تنفذه بوابات مختلفة، ويمكن لفئة واحدة تنفيذ عقود أخرى معه. استخدم abstract class عندما تحتاج إلى حالة مشتركة وقواعد تنفيذ موروثة. الفئة لا ترث إلا فئة أساس واحدة؛ لا تجعل وراثة مشتركة شرطًا لمجرد توفير عقد.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Describe the Repository and Unit of Work patterns.",
+    "Title": "حفظ طلب وبنوده كوحدة واحدة",
+    "Explanation": "في إنشاء طلب، جهّز الطلب وبنوده عبر repositories ثم نفّذ `SaveChanges` ضمن Unit of Work واحدة. إذا فشل حفظ بند يجب ألا يبقى طلب ناقص. لا تجعل كل repository يحفظ مستقلًا إذا كانت العملية تتطلب atomicity؛ EF Core DbContext يوفر أساس هذه الوحدة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the Factory pattern and when would you use it?",
+    "Title": "اختيار قناة إرسال الإشعار",
+    "Explanation": "تستقبل Notification Factory نوع القناة وتعيد تنفيذ `INotifier` المسجل للبريد أو الرسائل. المستدعي يستخدم العقد بدل إنشاء الفئات مباشرة. أعد خطأ واضحًا للقناة غير المعروفة، ولا تجعل Factory تنشئ dependency graph كاملًا بدل DI container.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain dependency injection and constructor injection.",
+    "Title": "اختبار خدمة إنشاء طلب",
+    "Explanation": "تستقبل `OrderService` عقد `IPaymentGateway` في constructor. في الإنتاج يُحقن التنفيذ الحقيقي، وفي الاختبار يُحقن fake يعيد نتيجة محددة. تبقى قواعد إنشاء الطلب نفسها دون اتصال بشبكة الدفع، ولا تحتاج الخدمة إلى استدعاء service locator.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is LINQ and what are deferred execution and immediate execution?",
+    "Title": "ملاحظة توقيت تنفيذ الاستعلام",
+    "Explanation": "عرّف `var adults = people.Where(p => p.Age >= 18)` ثم أضف شخصًا للقائمة قبل التعداد؛ يظهر في النتيجة لأن التنفيذ مؤجل. تنفيذ `ToList()` قبل الإضافة يثبت قائمة النتائج حينها. لا تفترض أن إعادة تعداد IQueryable مجانية؛ قد تنفّذ SQL ثانية.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain the difference between IEnumerable and ICollection and IList.",
+    "Title": "اختيار عقد لمجموعة نتائج",
+    "Explanation": "إذا كانت الدالة تعرض نتائج للقراءة والتعداد فقط فأعد `IEnumerable<T>`. إذا احتاج المستهلك إلى إضافة وحذف وعدّ مباشر فالعقد `ICollection<T>` أنسب. استخدم `IList<T>` عندما يحتاج وصولًا بفهرس؛ العقد لا يضمن أن الوصول في كل تنفيذ له التعقيد نفسه.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "When would you use Dictionary vs List?",
+    "Title": "البحث عن منتج برقم فريد",
+    "Explanation": "إذا بحثت مرارًا عن المنتج باستخدام Id فأنشئ `Dictionary<int, Product>` للوصول المتوقع في O(1)، بدل تكرار `List.Find` بتكلفة O(n). استخدم List للترتيب والتكرار والبيانات الصغيرة؛ Dictionary يتطلب مفاتيح فريدة ويستهلك ذاكرة إضافية.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between Select and SelectMany?",
+    "Title": "جمع بنود عدة طلبات",
+    "Explanation": "يعطي `orders.Select(o => o.Items)` تسلسل مجموعات البنود. للحصول على تسلسل واحد من جميع البنود استخدم `orders.SelectMany(o => o.Items)`. وإذا احتجت رقم الطلب مع كل بند فاستخدم overload التي تجمع العنصر الأب والابن في النتيجة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is ConfigureAwait(false) and when should you use it?",
+    "Title": "كود مكتبة ينتظر I/O",
+    "Explanation": "داخل مكتبة لا تعتمد على UI context، يمكن انتظار قراءة HTTP باستخدام `await ...ConfigureAwait(false)`. هذا يتجنب طلب استكمال التنفيذ على السياق الملتقط عندما يوجد؛ لا يعني إنشاء thread جديد. ASP.NET Core لا يثبت SynchronizationContext افتراضيًا، لذلك لا تفترض تحسنًا تلقائيًا هناك.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain lock, Monitor, and SemaphoreSlim.",
+    "Title": "منع تداخل تحديث مورد",
+    "Explanation": "لزيادة عداد داخل قسم متزامن قصير استخدم `lock`. إذا كان القسم ينتظر عملية async فاستخدم `SemaphoreSlim.WaitAsync` مع `Release` داخل finally؛ لا تستخدم await داخل lock. SemaphoreSlim داخل عملية واحدة لا يحمي موردًا بين عدة خوادم.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is a deadlock and how can you avoid it?",
+    "Title": "قفلان بترتيب متعاكس",
+    "Explanation": "إذا أمسك thread بالقفل A وانتظر B، وأمسك آخر B وانتظر A، يتوقف الاثنان. حدّد ترتيبًا موحدًا لاكتساب الأقفال مثل ترتيب أرقام الحسابات. في كود async تجنب `.Result` و`.Wait()`؛ استخدام await لا يعالج وحده دورة انتظار موارد متبادلة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between ActionResult and IActionResult?",
+    "Title": "إرجاع منتج أو نتيجة عدم العثور",
+    "Explanation": "في endpoint يرجع DTO منتج، استخدم `ActionResult<ProductResponse>` ليظهر نوع النجاح مع إمكانية إرجاع `NotFound()`. استخدم `IActionResult` عندما تتنوع نتائج HTTP دون عقد بيانات محدد. في Interviewify حافظ على عقد response المشترك بدل تغيير شكل JSON.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain model binding and validation in ASP.NET Core.",
+    "Title": "رفض كمية غير صالحة قبل التنفيذ",
+    "Explanation": "يربط Model Binding قيمة `quantity` من جسم JSON بطلب إنشاء بند. إذا كانت الكمية صفرًا يرفضها validator ويعيد 400 قبل تنفيذ منطق الحفظ. أما تجاوز الكمية للمخزون الحالي فيحتاج تحققًا من حالة العمل أيضًا؛ صلاحية شكل الطلب لا تكفي.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are API versioning strategies?",
+    "Title": "تطوير endpoint دون كسر المستهلكين",
+    "Explanation": "عند تغيير شكل سعر المنتج تغييرًا غير متوافق، أبقِ `/api/v1/products` للمستهلك القديم وقدّم v2 بعقد جديد. وثّق نهاية دعم v1 واختبر العقدين. تغيير رقم الإصدار وحده لا يمنع الكسر إذا بقيت البيانات القديمة تُعاد بصيغة جديدة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "How do you implement global exception handling in ASP.NET Core?",
+    "Title": "إخفاء تفاصيل فشل قاعدة البيانات",
+    "Explanation": "إذا تعطل اتصال قاعدة البيانات أثناء طلب، يسجل معالج الاستثناء المركزي التفاصيل داخليًا مع traceId ويعيد 500 برسالة عربية عامة. لا تُرجع connection string أو stack trace للمستخدم. أخطاء التحقق المتوقعة تبقى 400 بدل تحويل كل فشل إلى استثناء عام.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the order of middleware that you should typically use?",
+    "Title": "حماية endpoint حسب هوية المستخدم",
+    "Explanation": "في pipeline تحتاج إلى تحديد endpoint ثم Authentication ثم Authorization قبل التنفيذ؛ Authorization يعتمد على الهوية التي بنتها Authentication. ضع معالج الاستثناء مبكرًا ليلتقط أخطاء ما بعده، وطبّق CORS في موضعه المناسب قبل التفويض للطلبات عبر origins.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "How would you create custom middleware?",
+    "Title": "قياس زمن الطلب",
+    "Explanation": "في middleware ابدأ Stopwatch، ثم استدعِ `await next(context)` وسجل الزمن داخل finally حتى عند فشل ما بعده. لا تقرأ جسم الطلب كاملًا دون حاجة، ولا تسجل كلمات المرور. كتابة response قبل next قد تمنع تعديل headers لاحقًا.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "When would you use Transient vs Scoped vs Singleton?",
+    "Title": "عمر خدمة مرتبطة بطلب HTTP",
+    "Explanation": "سجّل DbContext بوصفه Scoped بحيث تشترك خدمات الطلب في وحدة تتبع واحدة. اجعل خدمة تنسيق خفيفة عديمة الحالة Transient عند الحاجة، وذاكرة cache مشتركة Singleton إذا كانت thread-safe. لا تحقن DbContext مباشرة داخل Singleton.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between AddDbContext and AddDbContextPool?",
+    "Title": "إعادة استخدام DbContext بأمان",
+    "Explanation": "في API كثيف الطلبات قد يقلل `AddDbContextPool` تكلفة إنشاء السياق بإعادة استخدام instances بعد تصفير حالته الداخلية. لا تخزن tenantId متغيرًا في السياق وتفترض إعادة ضبطه تلقائيًا. قس الأداء أولًا؛ pooling ليس connection pooling ولا يعالج SQL بطيئة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between authentication and authorization?",
+    "Title": "دخول مستخدم ومحاولة إدارة سؤال",
+    "Explanation": "قد يحمل المستخدم token صحيحًا فيُعرف من هو: Authentication. إذا حاول حذف سؤال وهو ليس Admin يرفض Authorization العملية بـ403. غياب هوية صالحة يؤدي عادةً إلى 401؛ تسجيل الدخول لا يمنح صلاحيات الإدارة تلقائيًا.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain JWT bearer authentication flow.",
+    "Title": "التحقق من access token في طلب محمي",
+    "Explanation": "بعد تسجيل الدخول يرسل العميل access token في Authorization header. يتحقق الخادم من التوقيع وissuer وaudience ومدة الصلاحية قبل بناء الهوية، ثم يطبق سياسة الصلاحيات. قراءة claims على العميل لا تثبت صحة token ولا تغني عن التحقق بالخادم.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are policy-based authorization and requirement handlers?",
+    "Title": "سياسة تعديل المورد المملوك",
+    "Explanation": "يمكن لسياسة `CanEditDocument` السماح للمالك أو للمشرف. يفحص requirement handler هوية المستخدم ومالك المستند الحالي. لا تعتمد على إخفاء زر التعديل؛ يجب استدعاء فحص الصلاحيات عند endpoint لكل مورد.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is change tracking and when is it used?",
+    "Title": "تعديل اسم منتج متتبع",
+    "Explanation": "حمّل منتجًا باستخدام DbContext، عدّل الاسم ثم احفظ؛ يكتشف Change Tracker التغيير ويرسل UPDATE. قراءة قائمة عرض باستخدام AsNoTracking لا تجهز العناصر للحفظ تلقائيًا. تجنب تحميل graph ضخم متتبع لمجرد عرض أسماء المنتجات.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain eager loading, explicit loading, and lazy loading.",
+    "Title": "تحميل طلب وبنوده",
+    "Explanation": "استخدم `Include(o => o.Items)` عندما تحتاج البنود مع الطلب منذ البداية. استخدم explicit loading عند قرار لاحق يحتاج العلاقة. Lazy loading قد يطلق استعلامًا لكل طلب أثناء العرض؛ تحقق من عدد الاستعلامات بدل افتراض أن navigation property موجودة في الذاكرة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the N+1 query problem and how do you fix it?",
+    "Title": "حل مشكلة N+1 باستخدام Select Projection أو Include",
+    "Explanation": "بدلاً من تنفيذ استعلام منفصل لقائمة الأمثلة داخل حلقة `foreach`، نستخدم `Include` أو إسقاط مباشر بـ `Select` لجلب البيانات المطلوبة دفعة واحدة.",
+    "Code": "// استعلام واحد يجلب السؤال مع عدد أمثلته\nvar summary = await db.Questions\n    .AsNoTracking()\n    .Select(q => new { q.Id, q.TitleAr, ExamplesCount = q.Examples.Count })\n    .ToListAsync(ct);",
+    "Language": "csharp",
+    "Type": 0,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the N+1 query problem and how do you fix it?",
+    "Title": "الاعتماد على Lazy Loading داخل حلقات التكرار",
+    "Explanation": "تفعيل Lazy Loading مع الدوران على نتائج كبيرة يطلق عشرات الاستعلامات الصامتة لقاعدة البيانات؛ راقب الاستعلامات أثناء التطوير لاكتشافها.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "What are EF Core migrations and how do you add one?",
+    "Title": "إضافة حقل اختياري دون فقد الصفوف",
+    "Explanation": "بعد إضافة خاصية اختيارية في model أنشئ migration وراجع أن Up تضيف العمود ولا تحذف جدولًا أو تعيد إنشاءه دون داعٍ. اختبر script على نسخة مستعادة قبل التطبيق. إضافة عمود non-null لجدول ممتلئ تحتاج خطة backfill أو قيمة افتراضية مدروسة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "How do you handle sensitive data in migrations (e.g. connection strings)?",
+    "Title": "مراجعة migration قبل مشاركتها",
+    "Explanation": "إذا احتوى script مولد على connection string أو كلمة مرور فلا تضعه في المستودع. migration تصف تغييرات schema ولا تحتاج عادةً إلى تضمين بيانات الاتصال. راجع الملفات وlogs ومخرجات CI؛ حذف السر من الملف الأخير لا يزيله من التاريخ.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is a shadow property and when would you use it?",
+    "Title": "تاريخ تعديل لا يظهر في entity",
+    "Explanation": "يمكن تعريف `LastModifiedAt` بوصفه shadow property وضبطه عبر ChangeTracker عند الحفظ، دون إضافة property للفئة. للاستعلام عنه استخدم `EF.Property<DateTime>(entity, \"LastModifiedAt\")` ضمن استعلام EF. لا تحاول الوصول إليه كخاصية C# عادية غير موجودة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "How do you log or inspect the SQL generated by EF Core?",
+    "Title": "فهم SQL قبل تحسين الاستعلام",
+    "Explanation": "احصل على `ToQueryString()` لاستعلام IQueryable في أثناء التشخيص لفحص joins والفلترة. استخدم logging لالتقاط الاستعلام المنفذ وقياس مدته. لا تفعّل sensitive data logging في بيئة تعرض بيانات العملاء؛ افحص execution plan عند الحاجة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are compiled queries and when are they useful?",
+    "Title": "استعلام يتكرر آلاف المرات",
+    "Explanation": "في مسار ساخن يبحث دائمًا عن طلب برقم، قد يساعد compiled query في تقليل كلفة معالجة تعبير LINQ. مرر رقم الطلب parameter بدل بناء استعلام مختلف كل مرة. EF يخزّن خطط ترجمة كثيرة أصلًا؛ قس الفرق ولا تتوقع إصلاح بطء الشبكة أو الفهارس.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "How would you optimize a slow EF Core query?",
+    "Title": "صفحة منتجات بطيئة",
+    "Explanation": "ابدأ بقياس SQL وexecution plan وعدد الصفوف. اعرض DTO صغيرًا باستخدام Select، وفلتر ورتّب وصفّح في قاعدة البيانات مع tie-breaker ثابت. أضف فهرسًا مناسبًا بعد القياس؛ نقل ToList قبل Where يجلب صفوفًا لا تحتاجها.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between WHERE and HAVING?",
+    "Title": "عملاء تجاوز مجموع طلباتهم حدًا معينًا",
+    "Explanation": "استخدم WHERE لاستبعاد الطلبات الملغاة قبل التجميع، ثم GROUP BY CustomerId وHAVING SUM(Total) > 1000 لتصفية مجموعات العملاء. وضع شرط aggregate في WHERE غير صحيح لأنه يُطبّق قبل تكوين المجموعة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain CTEs (Common Table Expressions) and when to use them.",
+    "Title": "تقسيم تقرير إلى خطوات مفهومة",
+    "Explanation": "عرّف CTE لحساب إجمالي الطلبات لكل عميل ثم انضم إليها مع Customers لإظهار الأسماء. CTE تسهّل قراءة استعلام واحد وليست جدولًا مؤقتًا محفوظًا تلقائيًا. لا تفترض أنها تحسن الأداء لمجرد فصل SQL إلى مراحل.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are window functions? Give examples.",
+    "Title": "ترقيم طلبات كل عميل",
+    "Explanation": "استخدم `ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY CreatedAt DESC, Id DESC)` ثم اختر الصف رقم 1 للحصول على أحدث طلب لكل عميل. Id يكسر تعادل التاريخ ويجعل النتيجة حتمية. بخلاف GROUP BY تبقى تفاصيل صف الطلب متاحة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is a clustered vs non-clustered index?",
+    "Title": "إنشاء Non-Clustered Index لتحسين البحث المتكرر",
+    "Explanation": "الجدول يملك Clustered Index واحداً (غالباً على `Id`) يحدد الترتيب الفيزيائي، ويمكن إضافة Non-Clustered Index على الأعمدة المستخدمة بكثرة في `WHERE` و`ORDER BY`.",
+    "Code": "-- Illustrative index: inspect existing indexes before creating it.\nCREATE NONCLUSTERED INDEX IX_Examples_Question_Order_Demo\nON QuestionExamples (QuestionId, DisplayOrder);",
+    "Language": "sql",
+    "Type": 1,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is a clustered vs non-clustered index?",
+    "Title": "الإفراط في إضافة الفهارس على جداول كثيرة الكتابة",
+    "Explanation": "كل Index إضافي يبطئ عمليات `INSERT` و`UPDATE` و`DELETE` لأن SQL Server يلتزم بتحديث شجرة الفهرس مع كل تعديل.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "When would an index not help or even hurt performance?",
+    "Title": "فهرس لا يخدم شرط البحث",
+    "Explanation": "عند البحث بـ`LIKE '%term%'` لا يمكن عادةً تنفيذ seek تقليدي على B-tree من بداية القيمة. كل فهرس إضافي يزيد كلفة INSERT وUPDATE ومساحة التخزين. راجع workload والانتقائية بدل فهرسة كل عمود.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is a covering index?",
+    "Title": "تغطية قائمة طلبات عميل",
+    "Explanation": "لاستعلام يفلتر CustomerId ويرتب CreatedAt ويعرض Total، قد يناسب فهرس `(CustomerId, CreatedAt) INCLUDE (Total)`. عمود INCLUDE يغطي العرض ولا يدخل في ترتيب مفتاح الفهرس. تحقق من plan ومن كلفة الكتابة قبل اعتماده.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are ACID properties?",
+    "Title": "تحويل مبلغ بين حسابين",
+    "Explanation": "نفّذ خصم المبلغ وإضافته داخل transaction واحدة: إما ينجحان معًا أو يُلغيان معًا. أضف قيودًا تمنع رصيدًا غير مسموح، واختر isolation مناسبًا للعمليات المتزامنة. Atomicity لا تغني عن قواعد العمل ولا عن النسخ الاحتياطية.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain isolation levels (e.g. Read Committed, Serializable).",
+    "Title": "منع تكرار حجز آخر مقعد",
+    "Explanation": "قراءة توفر المقعد ثم تحديثه في خطوتين بلا حماية قد تسمح بحجز مزدوج. يمكن استخدام تحديث مشروط بعدد المقاعد والتحقق من affected rows أو transaction بعزل مناسب. Serializable قد يمنع phantoms لكنه يزيد blocking؛ اختر بناءً على سيناريو التنافس.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between let, const, and var?",
+    "Title": "المتغيرات داخل تكرار مؤجل",
+    "Explanation": "عند استخدام `let i` داخل for يحصل كل callback على binding خاص بالدورة، بينما `var i` يشترك في binding ذي function scope. `const` يمنع إعادة إسناد المرجع لكنه لا يجمد خصائص object؛ تعديل `user.name` يظل ممكنًا.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain closures and a practical use.",
+    "Title": "عداد مستقل لكل مكوّن",
+    "Explanation": "دالة `makeCounter` تنشئ متغير count وتعيد دالة تزيده. تحتفظ الدالة الداخلية بالوصول للمتغير حتى بعد انتهاء استدعاء makeCounter؛ هذا Closure. كل استدعاء factory ينشئ حالة مستقلة، وقد تحتفظ closures الكبيرة بمراجع في الذاكرة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are Promises and async/await?",
+    "Title": "تحميل بيانات ومعالجة الفشل",
+    "Explanation": "داخل دالة async انتظر fetch ثم افحص `response.ok` قبل قراءة JSON؛ fetch لا يرفض Promise تلقائيًا لمجرد حالة HTTP 404. استخدم try/catch لفشل الشبكة أو parsing. شغّل طلبات مستقلة بالتوازي عندما لا يعتمد أحدها على الآخر.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the virtual DOM and how does React use it?",
+    "Title": "تحديث عداد دون استبدال الصفحة",
+    "Explanation": "عندما تتغير state في React يُنتج render وصفًا جديدًا للواجهة ثم تطبّق مرحلة commit تغييرات DOM اللازمة. ليست كل إعادة render استبدالًا لكل العناصر. استخدم keys مستقرة حتى تطابق React هوية عناصر القائمة عبر الترتيب والإضافة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain React hooks: useState and useEffect.",
+    "Title": "تنظيف الاشتراكات داخل useEffect لتجنب تسرب الذاكرة",
+    "Explanation": "عند إضافة مستمع أحداث أو طلب شبكة داخل `useEffect`، أرجع دالة تنظيف (`cleanup`) لإلغاء الطلب أو إزالة المستمع عند تفكيك المكون.",
+    "Code": "useEffect(() => {\n  const controller = new AbortController();\n  fetch(\"/api/questions\", { signal: controller.signal });\n  return () => controller.abort();\n}, []);",
+    "Language": "typescript",
+    "Type": 1,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain React hooks: useState and useEffect.",
+    "Title": "نسيان مصفوفة الاعتماديات أو تمرير دالة متغيرة في useEffect",
+    "Explanation": "ترك مصفوفة الاعتماديات فارغة بينما تقرأ قيمة متغيرة يسبب قراءة قيمة قديمة (Stale Closure)، وإهمال المصفوفة تماماً يشغل التأثير بعد كل Render.",
+    "Type": 3,
+    "DisplayOrder": 2
+  },
+  {
+    "QuestionTitle": "What is the difference between controlled and uncontrolled components?",
+    "Title": "حقل بحث مرتبط بالحالة",
+    "Explanation": "في controlled input مرّر `value={query}` وحدثه داخل onChange؛ تصبح state مصدر الحقيقة. في uncontrolled input استخدم defaultValue واقرأ ref عند الحاجة. لا تبدأ value بقيمة undefined ثم تحولها إلى string أثناء عمر الحقل.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "When would you use useMemo vs useCallback?",
+    "Title": "قائمة مفلترة وcallback لطفل",
+    "Explanation": "يمكن استخدام useMemo لحساب قائمة مفلترة مكلفة من items وquery، وuseCallback لتمرير مرجع دالة ثابت إلى طفل memoized. كلاهما تحسين أداء وليس شرطًا لصحة السلوك؛ تضمين dependencies الصحيحة يمنع stale closures.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are types vs interfaces in TypeScript?",
+    "Title": "وصف عقد مستخدم ونتيجة عملية",
+    "Explanation": "يمكن استخدام interface لوصف خصائص User وامتدادها، وtype للتعبير عن union مثل `Success | Failure`. كلاهما بنيوي في TypeScript، لكن interface تدعم declaration merging. لا تستخدم merging لإخفاء تعارض عقود غير مقصود.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Explain generics in TypeScript with an example.",
+    "Title": "دالة تحتفظ بنوع العنصر",
+    "Explanation": "عرّف `function first<T>(items: T[]): T | undefined { return items[0]; }`. عند تمرير string[] يُستنتج string، وعند تمرير Product[] يُستنتج Product. احتمال المصفوفة الفارغة ظاهر في return type بدل إخفائه بتحويل قسري.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is strict mode and why use it?",
+    "Title": "اكتشاف null قبل تشغيل التطبيق",
+    "Explanation": "مع strictNullChecks يجب فحص نتيجة بحث قد تكون undefined قبل قراءة خصائصها، ومع noImplicitAny لا يتحول parameter غير المعرّف ضمنيًا إلى any. strict لا يتحقق من JSON وقت التشغيل؛ البيانات الخارجية تحتاج validation أيضًا.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the Dependency Rule?",
+    "Title": "اتجاه اعتماد خدمة الطلبات",
+    "Explanation": "تعرف Application عقد `IOrderRepository` وتنفذه Infrastructure باستخدام EF Core. تعتمد Infrastructure على العقد الداخلي، ولا تستورد Domain DbContext أو HTTP client. هكذا يمكن تغيير التخزين دون نقل قواعد الطلب إلى طبقة قاعدة البيانات.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Why keep the domain free of infrastructure concerns?",
+    "Title": "قاعدة خصم مستقلة عن التخزين",
+    "Explanation": "ضع قاعدة حساب الخصم وحدوده في Domain بحيث تختبرها بأرقام وحالات عمل دون SQL أو شبكة. تتولى Infrastructure قراءة العروض وحفظ النتائج. حرية Domain من تفاصيل EF لا تعني أنها لا تستطيع تعريف هوية أو سلوك غني للكيانات.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What are the benefits and trade-offs of microservices?",
+    "Title": "فصل الدفع عن كتالوج المنتجات",
+    "Explanation": "فصل الخدمة يسمح بنشر وتوسيع الدفع مستقلًا، لكنه يضيف فشل الشبكة وتتبع العمليات وتناسقًا موزعًا. إذا كان الفريق صغيرًا وحدود المجال غير واضحة فـmodular monolith قد يحقق الفصل بتكلفة أقل. لا تقسّم كل جدول إلى خدمة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "How do microservices communicate? When sync vs async?",
+    "Title": "حجز طلب وإرسال إشعار",
+    "Explanation": "قد يحتاج تأكيد حجز المخزون استجابة متزامنة بمهلة واضحة، بينما إرسال رسالة بعد نجاح الطلب يناسب event غير متزامن. المستهلك يعالج تكرار الرسالة بأمان، وتوجد retries ومراقبة. لا تفترض أن async messaging تعطي exactly-once تلقائيًا.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the API Gateway pattern?",
+    "Title": "مدخل موحد لتطبيق الهاتف",
+    "Explanation": "يمكن للـAPI Gateway توجيه `/orders` و`/catalog` إلى خدمتين وتطبيق سياسات مشتركة مثل rate limits. لا تضع حساب الخصم وقواعد الطلب في Gateway. احرص على المراقبة والتوافر لأنه يقع على مسار كل طلب.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is CQRS?",
+    "Title": "فصل كتابة الطلب عن تقرير المبيعات",
+    "Explanation": "أمر CreateOrder يطبّق قواعد العمل ويحفظ الطلب، بينما Query لتقرير المبيعات تستخدم DTO وقراءة محسنة. CQRS لا تفرض قاعدتي بيانات ولا messaging؛ عند فصل read model قد تتأخر قراءة النتيجة ويجب توضيح ذلك للمستخدم.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is event sourcing in simple terms?",
+    "Title": "إعادة بناء رصيد من أحداث",
+    "Explanation": "بدل تخزين الرصيد فقط، خزّن أحداث AccountOpened وMoneyDeposited وMoneyWithdrawn وأعد تطبيقها بالترتيب لبناء الحالة. لا تعدّل الحدث القديم لتصحيح خطأ؛ أضف حدثًا تعويضيًا. replay يعيد الحالة ولا ينبغي أن يعيد إرسال رسائل خارجية.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "When would you choose CQRS or event sourcing?",
+    "Title": "اختيار مناسب لتطبيق بسيط ونظام تدقيق",
+    "Explanation": "كتالوج صغير بعمليات CRUD قد لا يحتاج Event Sourcing. نظام مالي يحتاج سجل تغيرات قابلًا للتتبع قد يستفيد منه مع تصميم لإصدارات الأحداث وإعادة البناء. CQRS يمكن تبنيه وحده؛ لا تجمعهما تلقائيًا دون متطلبات تبرر التكلفة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between const and readonly in C#?",
+    "Title": "ثابت وقت الترجمة وإعداد وقت الإنشاء",
+    "Explanation": "استخدم const لقيمة يمكن تحديدها وقت compilation، وreadonly لحقل يحدد عند declaration أو constructor. إذا كان readonly يحمل List فلا يمكن تبديل المرجع لاحقًا لكن يمكن إضافة عناصر إلى القائمة؛ readonly لا تعني immutable object.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Why is async void risky, and when is it acceptable?",
+    "Title": "استثناء داخل عملية async",
+    "Explanation": "اجعل خدمة الإرسال تعيد Task كي يستطيع المستدعي انتظارها والتقاط فشلها. async void يناسب event handlers المطلوبة بتوقيع void، لكن الاستثناءات لا تعود للمتصل عبر Task. لا تستخدمه لإطلاق عملية حفظ في الخلفية بلا تتبع.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between First, FirstOrDefault, Single and SingleOrDefault?",
+    "Title": "اختيار منتج بمعرّف فريد",
+    "Explanation": "إذا كانت النتيجة يجب أن تكون صفرًا أو واحدًا فاستخدم SingleOrDefault؛ تكرار النتائج يكشف خلل invariant باستثناء. FirstOrDefault يعيد أول نتيجة وقد يخفي التكرار. First وSingle يرميان عند عدم وجود عنصر، فلا تختَر بناءً على الاسم فقط.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the Strategy pattern?",
+    "Title": "تبديل حساب رسوم الشحن",
+    "Explanation": "عرّف عقد IShippingStrategy مع تنفيذ للشحن العادي وآخر للسريع، واختر الاستراتيجية حسب الطلب. تبقى خدمة checkout مستقلة عن معادلات الرسوم. Strategy يناسب تغيّر خوارزمية واحدة؛ لا يبرر إنشاء عشرات الفئات لقواعد ثابتة بسيطة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is a captive dependency?",
+    "Title": "DbContext داخل Singleton",
+    "Explanation": "إذا احتفظت خدمة Singleton بـScoped DbContext فسيعيش السياق أطول من الطلب وقد يستخدمه أكثر من thread. اجعل الخدمة Scoped أو أنشئ scope صريحًا لكل job عبر IServiceScopeFactory. لا تشارك السياق بين مهام متوازية.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between Use, Run and Map?",
+    "Title": "تمرير الطلب أو إنهاء المسار",
+    "Explanation": "استخدم Use لتسجيل زمن الطلب ثم استدعاء next، وRun لرد نهائي لا يمرر التنفيذ. Map ينشئ فرعًا لمسار مثل health. وضع Run قبل middleware أخرى في المسار نفسه يمنع وصول الطلب إليها.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Why use refresh tokens with short-lived access tokens?",
+    "Title": "انتهاء access token أثناء جلسة",
+    "Explanation": "عندما ينتهي access token يمكن للعميل طلب آخر باستخدام refresh token محفوظ بأمان. يتحقق الخادم من صلاحية refresh token وإلغائه ويطبق rotation وفق السياسة. عند logout ألغِ refresh token؛ انتهاء صلاحية access token الحالي يظل خاضعًا لآلية التحقق المعتمدة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What does the [ApiController] attribute do?",
+    "Title": "رفض JSON غير صالح",
+    "Explanation": "في Controller يحمل ApiController يمكن لفشل binding أو model validation إنتاج 400 قبل الدخول إلى action. ميّز ذلك عن تعارض بيانات يرجع 409. في مشروع يستخدم validation pipeline مخصصة اختبر عقد الخطأ الفعلي حتى لا تظهر صيغتان متعارضتان.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "When should you use AsNoTracking?",
+    "Title": "قائمة للعرض دون تعديل",
+    "Explanation": "في صفحة تعرض أسماء أحدث المنتجات فقط، استخدم projection إلى DTO وAsNoTracking عندما تعيد entities للقراءة. هذا يقلل كلفة تتبعها. إذا أردت تعديل عنصر لاحقًا فحمّله في سياق تتبع مناسب بدل توقع حفظ تغييرات عنصر غير متتبع تلقائيًا.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is Cartesian explosion and how does AsSplitQuery help?",
+    "Title": "طلب يحمل مجموعتي عناصر",
+    "Explanation": "عند Include لبنود الطلب ومرفقاته في استعلام واحد قد تتضاعف الصفوف بعدد البنود مضروبًا في المرفقات. AsSplitQuery يفصل التحميل ويقلل التضخم لكنه يزيد round trips وقد يرى حالات مختلفة عند تحديث متزامن. قيّم الاتساق والعزل المطلوبين.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "How do you apply migrations safely in production?",
+    "Title": "تطبيق migration قبل الإصدار",
+    "Explanation": "أنشئ script مراجعًا واختبره على نسخة مستعادة، وخذ backup متحققًا منه ثم طبّق بعملية نشر منضبطة. راقب الأقفال ومدة التنفيذ وتوافق النسخة القديمة والجديدة. لا تجعل تشغيل عدة instances يطبق migration إنتاجية تلقائيًا في الوقت نفسه.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is a composite index and why does column order matter?",
+    "Title": "فهرس لطلبات مستأجر خلال فترة",
+    "Explanation": "فهرس `(TenantId, CreatedAt)` مناسب عادةً لشرط مساواة على TenantId ونطاق على CreatedAt. البحث على CreatedAt وحده لا يستفيد بالقدر نفسه من ترتيب هذا المفتاح. اختر الترتيب بناءً على predicates وsort الفعلية وافحص الخطة.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between optimistic and pessimistic concurrency?",
+    "Title": "تحرير سجل من مستخدمين",
+    "Explanation": "يقرأ المستخدمان version نفسها؛ بعد حفظ الأول يرفض تحديث الثاني بشرط version القديمة ويعيد 409 ليعيد تحميل البيانات. هذا optimistic concurrency. pessimistic locking يحجز المورد أثناء المعاملة لكنه يرفع احتمال blocking وdeadlocks، فلا تبقِ transaction مفتوحة أثناء انتظار المستخدم.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between DELETE, TRUNCATE and DROP?",
+    "Title": "تنظيف بيانات تجريبية في بيئة معزولة",
+    "Explanation": "DELETE يزيل صفوفًا ويمكن تقييده بشرط، وTRUNCATE يزيل كل الصفوف بقيود وصلاحيات مختلفة وقد يعيد identity، وDROP يزيل تعريف الجدول نفسه. لا تنفذ أيًا منها على بيانات حقيقية لمجرد اختبار الفرق؛ استخدم قاعدة مؤقتة وراجع العلاقات أولًا.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between == and === in JavaScript?",
+    "Title": "تجنب التحويل الضمني في المقارنة",
+    "Explanation": "التعبير `0 == false` يعطي true بسبب coercion بينما `0 === false` يعطي false لأن النوع مختلف. استخدم === عادةً، وعالج التحويل المطلوب صراحةً عند قراءة قيمة نصية من input. كليهما يقارن object references لا محتوى الكائنات.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Why does React need a stable key in lists?",
+    "Title": "حفظ حالة صف بعد ترتيب القائمة",
+    "Explanation": "إذا كانت لكل مهمة خانة إدخال، فإن key برقم index قد تربط قيمة الإدخال بمهمة أخرى بعد الحذف أو الفرز. استخدم task.id ثابتًا. لا تولّد key عشوائية في render لأنها تعيد إنشاء العناصر وتفقد حالتها وتركيزها.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is the difference between unknown and any?",
+    "Title": "التحقق من قيمة خارجية قبل استخدامها",
+    "Explanation": "اجعل نتيجة JSON غير المعروفة unknown وافحص أنها object وتملك name نصية قبل استخدامها. any يتجاوز هذه الحماية ويسمح باستدعاء عضو غير موجود. type assertion لا ينفذ فحصًا runtime؛ استخدم validation فعلية لحدود النظام.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "Where should validation live in Clean Architecture?",
+    "Title": "توزيع التحقق بين الطبقات",
+    "Explanation": "افحص شكل CreateOrderRequest والحدود الأولية في Application validator، واحمِ invariant مثل منع كمية سالبة داخل Domain أيضًا. تحقق من توفر المخزون ضمن عملية العمل وبضمانات التزامن. UI validation لتحسين التجربة ولا يحل محل فحص الخادم.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What problem does the Outbox pattern solve?",
+    "Title": "حفظ طلب وحدث نشره بأمان",
+    "Explanation": "إذا حفظت الطلب ثم تعطلت العملية قبل إرسال الرسالة يفوت الإشعار. احفظ الطلب وOutbox message في transaction واحدة، ثم ينشر worker الرسالة ويعيد المحاولة. قد يحدث تسليم مكرر؛ اجعل المستهلك idempotent ولا تفترض أن Outbox تمنع كل تكرار.",
+    "Type": 2,
+    "DisplayOrder": 1
+  },
+  {
+    "QuestionTitle": "What is a projection in event sourcing?",
+    "Title": "بناء لوحة رصيد من أحداث",
+    "Explanation": "Projection تستهلك أحداث الإيداع والسحب وتحدث جدول رصيد للقراءة السريعة. احتفظ بمعرّف الحدث أو checkpoint لمنع تطبيقه مرتين. عند إعادة البناء أنشئ projection جديدة وأعد الأحداث بترتيب صحيح دون إطلاق آثار خارجية، ثم بدّل القراءة بعد التحقق.",
+    "Type": 2,
+    "DisplayOrder": 1
+  }
+]
